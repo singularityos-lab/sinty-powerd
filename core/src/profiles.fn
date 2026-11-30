@@ -1,0 +1,308 @@
+package sinty.power
+
+import std.format
+import std.text
+import sysfiles
+import texts
+
+// What this machine offers to trade speed for power: the platform
+// profile of the firmware, the energy preference of the processor, its
+// boost, and where the processor has none of those the scheduler.
+struct Backend {
+    root String
+    platform texts.List
+    cpuDriver String
+    eppFiles texts.List
+    eppChoices texts.List
+    boost String
+    boostOn String
+    governors texts.List
+    eas String
+    clamp String
+    devfreq texts.List
+
+    fn platformChoice(self, profile String) String {
+        var wanted = ""
+        if profile == PowerSaver() {
+            wanted = "low-power quiet cool"
+        }
+        if profile == Balanced() {
+            wanted = "balanced"
+        }
+        if profile == Performance() {
+            wanted = "performance"
+        }
+        firstOf(texts.Fields(wanted), self.platform, false)
+    }
+
+    fn eppFor(self, bias String) String {
+        var wanted = ""
+        if bias == "power" {
+            wanted = "power balance_power"
+        }
+        if bias == "balance-power" {
+            wanted = "balance_power balance_performance default"
+        }
+        if bias == "balance-performance" {
+            wanted = "balance_performance default"
+        }
+        if bias == "performance" {
+            wanted = "performance"
+        }
+        firstOf(texts.Fields(wanted), self.eppChoices, true)
+    }
+
+    fn eppChoice(self, profile String) String {
+        if profile == PowerSaver() return self.eppFor("power")
+        if profile == Performance() return self.eppFor("performance")
+        if profile == Balanced() return self.eppFor("balance-performance")
+        ""
+    }
+
+    // Lists the profiles the machine can be put in.
+    fn Profiles(self) ProfileList {
+        var out = ProfileList {
+            Names = texts.NewList()
+            CPUDrivers = texts.NewList()
+            PlatformDrivers = texts.NewList()
+            Drivers = texts.NewList()
+        }
+        const names = texts.Fields(PowerSaver() + " " + Balanced() + " " + Performance())
+        var index = 0
+        while index < names.Len() {
+            const name = names.At(index)
+            index += 1
+            var platform = ""
+            if self.platformChoice(name) != "" {
+                platform = "platform_profile"
+            }
+            var processor = ""
+            const prefers = self.eppFiles.Len() > 0 && self.eppChoice(name) != ""
+            if prefers || self.governors.Len() > 0 {
+                processor = text.Copy(self.cpuDriver)
+            }
+            var driver = "placeholder"
+            if processor != "" {
+                driver = text.Copy(processor)
+            }
+            if platform != "" {
+                driver = text.Copy(platform)
+            }
+            if platform != "" && processor != "" {
+                driver = "multiple"
+            }
+            if driver == "placeholder" && name == Performance() continue
+            out.Names.Append(text.Copy(name))
+            out.CPUDrivers.Append($processor)
+            out.PlatformDrivers.Append($platform)
+            out.Drivers.Append($driver)
+        }
+        out
+    }
+
+    // Reports whether the machine can be put in a profile.
+    fn Supports(self, profile String) bool {
+        self.Profiles().Names.Contains(profile)
+    }
+
+    fn applyScheduler(self, bias String) String {
+        if self.governors.Len() == 0 return ""
+        var errors = ""
+        var index = 0
+        while index < self.governors.Len() {
+            errors += putIfChanged(self.governors.At(index), "schedutil")
+            index += 1
+        }
+        if self.eas != "" {
+            var aware = "1"
+            if bias == "performance" {
+                aware = "0"
+            }
+            errors += putIfChanged(self.eas, aware)
+        }
+        if self.clamp != "" {
+            var share = 1024
+            if bias == "power" {
+                share = 640
+            }
+            if bias == "balance-power" {
+                share = 896
+            }
+            errors += putIfChanged(self.clamp, format.I32(share))
+        }
+        var wanted = "simple_ondemand"
+        if bias == "performance" {
+            wanted = "performance simple_ondemand"
+        }
+        index = 0
+        while index < self.devfreq.Len() {
+            const directory = self.devfreq.At(index)
+            index += 1
+            const offered = texts.Fields(sysfiles.Trimmed(directory + "/available_governors"))
+            const governor = firstOf(texts.Fields(wanted), offered, false)
+            if governor != "" {
+                errors += putIfChanged(directory + "/governor", governor)
+            }
+        }
+        errors
+    }
+
+    // Puts the machine in a platform profile with an energy bias and the
+    // processor boost on or off. Returns what could not be set, a line
+    // for each, or nothing when all of it was.
+    fn ApplySettings(self, platform String, bias String, boost bool) String {
+        if !self.Supports(platform) return "profile not available: " + platform
+        var errors = ""
+        const choice = self.platformChoice(platform)
+        if choice != "" {
+            const profile = self.root + "/sys/firmware/acpi/platform_profile"
+            errors += failure(sysfiles.Put(profile, choice))
+        }
+        const preference = self.eppFor(bias)
+        var index = 0
+        while preference != "" && index < self.eppFiles.Len() {
+            errors += failure(sysfiles.Put(self.eppFiles.At(index), preference))
+            index += 1
+        }
+        errors += self.applyScheduler(bias)
+        if self.boost == "" return errors
+        var value = text.Copy(self.boostOn)
+        if !boost && self.boostOn == "0" {
+            value = "1"
+        }
+        if !boost && self.boostOn == "1" {
+            value = "0"
+        }
+        if sysfiles.Trimmed(self.boost) != value {
+            errors += failure(sysfiles.Put(self.boost, value))
+        }
+        errors
+    }
+}
+
+// The profiles of a machine, one position for each: its name and the
+// drivers behind it, as power-profiles-daemon names them.
+struct ProfileList {
+    Names texts.List
+    CPUDrivers texts.List
+    PlatformDrivers texts.List
+    Drivers texts.List
+}
+
+// Returns the first wanted name that is offered. With `lenient`, a machine
+// that lists no offers takes the first wanted one.
+fn firstOf(wanted texts.List, offered texts.List, lenient bool) String {
+    var index = 0
+    while index < wanted.Len() {
+        const name = wanted.At(index)
+        index += 1
+        if (lenient && offered.Len() == 0) || offered.Contains(name) return name
+    }
+    ""
+}
+
+// Returns the reason a write failed as a line, or nothing.
+fn failure(outcome Result<void, String>) String {
+    match outcome {
+        Ok: ""
+        Err(reason): reason + "\n"
+    }
+}
+
+fn putIfChanged(path String, value String) String {
+    if sysfiles.Trimmed(path) == value return ""
+    failure(sysfiles.Put(path, value))
+}
+
+fn detectScheduler(&backend Backend) void {
+    const cpufreq = backend.root + "/sys/devices/system/cpu/cpufreq"
+    const policies = sysfiles.ChildrenWith(cpufreq, "policy")
+    var index = 0
+    while index < policies.Len() {
+        const directory = cpufreq + "/" + policies.At(index)
+        index += 1
+        const offered = texts.Fields(sysfiles.Trimmed(directory + "/scaling_available_governors"))
+        if offered.Contains("schedutil") {
+            backend.governors.Append(directory + "/scaling_governor")
+        }
+    }
+    if backend.governors.Len() == 0 return
+    const first = sysfiles.Parent(backend.governors.At(0))
+    backend.cpuDriver = sysfiles.Trimmed(first + "/scaling_driver")
+    if backend.cpuDriver == "" {
+        backend.cpuDriver = "cpufreq"
+    }
+    const aware = backend.root + "/proc/sys/kernel/sched_energy_aware"
+    if sysfiles.Trimmed(aware) != "" {
+        backend.eas = aware
+    }
+    const clamp = backend.root + "/proc/sys/kernel/sched_util_clamp_max"
+    if sysfiles.Trimmed(clamp) != "" {
+        backend.clamp = clamp
+    }
+    const devfreq = backend.root + "/sys/class/devfreq"
+    const devices = sysfiles.Children(devfreq)
+    index = 0
+    while index < devices.Len() {
+        const directory = devfreq + "/" + devices.At(index)
+        index += 1
+        if sysfiles.Trimmed(directory + "/available_governors") != "" {
+            backend.devfreq.Append(text.Copy(directory))
+        }
+    }
+}
+
+fn platformChoices() String {
+    "/sys/firmware/acpi/platform_profile_choices"
+}
+
+// Finds what the machine under a root offers.
+fn DetectBackend(root String) Backend {
+    var backend = Backend {
+        root = text.Copy(root)
+        platform = texts.Fields(sysfiles.Trimmed(root + platformChoices()))
+        cpuDriver = ""
+        eppFiles = texts.NewList()
+        eppChoices = texts.NewList()
+        boost = ""
+        boostOn = ""
+        governors = texts.NewList()
+        eas = ""
+        clamp = ""
+        devfreq = texts.NewList()
+    }
+    const cpufreq = root + "/sys/devices/system/cpu/cpufreq"
+    const policies = sysfiles.ChildrenWith(cpufreq, "policy")
+    var index = 0
+    while index < policies.Len() {
+        const file = cpufreq + "/" + policies.At(index) + "/energy_performance_preference"
+        index += 1
+        if sysfiles.Exists(file) {
+            backend.eppFiles.Append(text.Copy(file))
+        }
+    }
+    if backend.eppFiles.Len() > 0 {
+        const first = sysfiles.Parent(backend.eppFiles.At(0))
+        const offered = sysfiles.Trimmed(first + "/energy_performance_available_preferences")
+        backend.eppChoices = texts.Fields(offered)
+        backend.cpuDriver = sysfiles.Trimmed(first + "/scaling_driver")
+        if backend.cpuDriver == "" {
+            backend.cpuDriver = "intel_pstate"
+        }
+    }
+    if backend.eppFiles.Len() == 0 {
+        detectScheduler(&backend)
+    }
+    const turbo = root + "/sys/devices/system/cpu/intel_pstate/no_turbo"
+    const boost = root + "/sys/devices/system/cpu/cpufreq/boost"
+    if sysfiles.Trimmed(turbo) != "" {
+        backend.boost = turbo
+        backend.boostOn = "0"
+        return backend
+    }
+    if sysfiles.Trimmed(boost) != "" {
+        backend.boost = boost
+        backend.boostOn = "1"
+    }
+    backend
+}

@@ -1,0 +1,211 @@
+package sinty.power
+
+import linux
+import std.format
+import std.fs
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+// The brightness each display was left at, kept across restarts. A
+// display is known by a key taken from its EDID, or by the name of its
+// connector when it has none.
+struct BrightnessStore {
+    path String
+    entries sysfiles.Settings
+
+    // Returns the level of a display, from 0 to 1000, and how it is set:
+    // `backlight`, `ddc` or `software`; empty when the display is not
+    // known.
+    fn Get(self, key String) String {
+        self.entries.Get(key)
+    }
+
+    // Takes in lines of `key level method` and saves the whole store.
+    fn Merge(&self, lines String) Result<void, String> {
+        const incoming = ParseBrightness(lines)
+        if incoming.Len() == 0 return .Ok
+        var index = 0
+        while index < incoming.Len() {
+            const key = incoming.NameAt(index)
+            self.entries.Set(key, incoming.Get(key))
+            index += 1
+        }
+        if self.entries.Len() > 64 return .Err("too many displays")
+        var out = ""
+        const keys = self.entries.SortedNames()
+        index = 0
+        while index < keys.Len() {
+            out += keys.At(index) + " " + self.entries.Get(keys.At(index)) + "\n"
+            index += 1
+        }
+        if !sysfiles.MakeDirectories(sysfiles.Parent(self.path)) {
+            return .Err("mkdir " + sysfiles.Parent(self.path) + ": cannot create the directory")
+        }
+        sysfiles.WriteAtomic(self.path, out, 420)
+    }
+
+    // Gives every backlight of the machine the level its display was
+    // left at, and returns how many were set.
+    fn Restore(self, root String) i32 {
+        var restored = 0
+        const directory = root + "/sys/class/backlight"
+        const lights = sysfiles.Children(directory)
+        var index = 0
+        while index < lights.Len() {
+            const light = directory + "/" + lights.At(index)
+            index += 1
+            if restoreLight(self, root, light) {
+                restored += 1
+            }
+        }
+        restored
+    }
+}
+
+fn restoreLight(store BrightnessStore, root String, light String) bool {
+    const target = linux.ReadLink(light + "/device") else {
+        return false
+    }
+    const connector = sysfiles.Base(target)
+    var key = EdidKey(root + "/sys/class/drm/" + connector + "/edid")
+    const dash = text.Find(connector, "-")
+    if key == "" {
+        match dash {
+            None: {}
+            Some(at): {
+                if at > 0 {
+                    key = texts.Slice(connector, at + 1, text.ByteLen(connector))
+                }
+            }
+        }
+    }
+    const entry = texts.Fields(store.Get(key))
+    if entry.Len() != 2 || entry.At(1) != "backlight" return false
+    const level = parse.I64(entry.At(0)) else {
+        return false
+    }
+    const most = parse.I64(sysfiles.Trimmed(light + "/max_brightness")) else {
+        return false
+    }
+    if most <= 0 return false
+    var raw = level * most / 1000
+    if raw < 1 {
+        raw = 1
+    }
+    const written = sysfiles.Put(light + "/brightness", format.I64(raw))
+    match written {
+        Ok: true
+        Err(reason): false
+    }
+}
+
+fn keyCode(code u64) bool {
+    const letter = (code >= 97 && code <= 122) || (code >= 65 && code <= 90)
+    letter || (code >= 48 && code <= 57) || code == 45
+}
+
+fn validKey(key String) bool {
+    const size = text.ByteLen(key)
+    if size < 1 || size > 32 return false
+    var index u64 = 0
+    while index < size {
+        if !keyCode(texts.ByteAt(key, index)) return false
+        index += 1
+    }
+    true
+}
+
+// Reads a level as Go's `Atoi` does: digits with one sign before them.
+fn levelOf(value String) i64 {
+    var digits = text.Copy(value)
+    if text.StartsWith(digits, "+") {
+        digits = texts.Slice(digits, 1, text.ByteLen(digits))
+        if text.StartsWith(digits, "+") || text.StartsWith(digits, "-") return -1
+    }
+    const level = parse.I64(digits) else {
+        return -1
+    }
+    level
+}
+
+// Reads lines of `key level method`, at most 64, leaving out the ones
+// that are not well formed. Each key gives `level method`.
+fn ParseBrightness(lines String) sysfiles.Settings {
+    var out = sysfiles.NoSettings()
+    const all = texts.Split(lines, 10)
+    var index = 0
+    while index < all.Len() && index < 64 {
+        const fields = texts.Fields(all.At(index))
+        index += 1
+        if fields.Len() != 3 || !validKey(fields.At(0)) continue
+        const level = levelOf(fields.At(1))
+        if level < 0 || level > 1000 continue
+        const method = fields.At(2)
+        if method != "backlight" && method != "ddc" && method != "software" continue
+        out.Set(fields.At(0), format.I64(level) + " " + method)
+    }
+    out
+}
+
+// Opens the store kept in a file.
+fn OpenBrightness(path String) BrightnessStore {
+    var store = BrightnessStore { path = text.Copy(path) entries = sysfiles.NoSettings() }
+    const content = fs.ReadTextSync(path, 1048576) else {
+        return store
+    }
+    store.entries = ParseBrightness(content)
+    store
+}
+
+// Multiplies two numbers of 64 bits and keeps the low 64 bits.
+fn wrappingProduct(left u64, right u64) u64 {
+    const half u64 = 4294967296
+    const low = (left % half) * (right % half)
+    const upper = ((left / half) * (right % half)) % half
+    const lower = ((left % half) * (right / half)) % half
+    const crossed = upper + lower
+    const high = (crossed % half) * half
+    const most u64 = 18446744073709551615
+    const room = most - high
+    if low > room return low - room - 1
+    low + high
+}
+
+fn hexDigits(value u64) String {
+    const digits = "0123456789abcdef"
+    var out = ""
+    var rest = value
+    var count = 0
+    while count < 16 {
+        const digit = rest % 16
+        out = texts.Slice(digits, digit, digit + 1) + out
+        rest = rest / 16
+        count += 1
+    }
+    out
+}
+
+// Returns the key of a display from its EDID file: a hash of the bytes
+// that name the maker, the product and the serial. Empty when the file
+// is missing or too short.
+fn EdidKey(path String) String {
+    const edid = fs.ReadBytesSync(path, 65536) else {
+        return ""
+    }
+    const size = edid.Len() else {
+        return ""
+    }
+    if size < 18 return ""
+    var hash u64 = 14695981039346656037
+    var index u64 = 8
+    while index < 18 {
+        const byte = edid.At(index) else {
+            return ""
+        }
+        hash = wrappingProduct(hash ^ byte, 1099511628211)
+        index += 1
+    }
+    hexDigits(hash)
+}

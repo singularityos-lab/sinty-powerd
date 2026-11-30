@@ -1,0 +1,72 @@
+package sinty.power
+
+import std.json
+import std.text
+
+// Returns the object a JSON value is, or nothing for any other kind.
+fn objectOf($value json.Value) Option<own json.Object> {
+    match value {
+        Object(fields): .Some(fields)
+        Array(items): .None
+        Null: .None
+        Bool(flag): .None
+        Number(number): .None
+        Text(content): .None
+    }
+}
+
+// Returns the list a JSON value is, or nothing for any other kind.
+fn arrayOf($value json.Value) Option<own json.Array> {
+    match value {
+        Array(items): .Some(items)
+        Object(fields): .None
+        Null: .None
+        Bool(flag): .None
+        Number(number): .None
+        Text(content): .None
+    }
+}
+
+// Returns a JSON number as it was written, or nothing for any other
+// kind.
+fn numberOf($value json.Value) String {
+    match value {
+        Number(number): number
+        Array(items): ""
+        Object(fields): ""
+        Null: ""
+        Bool(flag): ""
+        Text(content): ""
+    }
+}
+
+// Returns a JSON text, or nothing for any other kind.
+fn textOf($value json.Value) String {
+    match value {
+        Text(content): content
+        Array(items): ""
+        Object(fields): ""
+        Null: ""
+        Bool(flag): ""
+        Number(number): ""
+    }
+}
+
+// Takes a member out of an object; a missing one comes back as null.
+fn memberOf(&object json.Object, name String) json.Value {
+    const taken = object.Take(name)
+    match taken {
+        None: .Null
+        Some(value): value
+    }
+}
+
+// Returns the name of the first member an object still holds, or
+// nothing when it holds none. Take the member to reach the next.
+fn nextKey(&object json.Object) String {
+    const key = object.FirstKey()
+    match key {
+        None: ""
+        Some(name): text.Copy(name)
+    }
+}

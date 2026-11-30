@@ -1,0 +1,269 @@
+package sinty.power
+
+import reals
+import std.format
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+// What keeps a machine awake, counted at one moment: how often each
+// process was scheduled, how long the processors spent in each idle
+// state, and how often each wakeup source fired.
+struct Snapshot {
+    at u64
+    procs table
+    idle sums
+    wakeups sums
+    packages sysfiles.Settings
+}
+
+fn startsWithDigit(name String) bool {
+    const first = texts.ByteAt(name, 0)
+    first >= 48 && first <= 57
+}
+
+fn snapshotProcs(root String) table {
+    var procs = newTable()
+    const names = sysfiles.Children(root + "/proc")
+    var index = 0
+    while index < names.Len() {
+        const pid = names.At(index)
+        index += 1
+        if !startsWithDigit(pid) continue
+        const number = parse.I64(pid) else {
+            continue
+        }
+        if number < 0 continue
+        var name = ""
+        var switches u64 = 0
+        const lines = texts.Split(sysfiles.Trimmed(root + "/proc/" + pid + "/status"), 10)
+        var line = 0
+        while line < lines.Len() {
+            const halves = texts.Cut(lines.At(line), ":")
+            line += 1
+            const value = texts.Trim(halves.After)
+            if halves.Before == "Name" {
+                name = text.Copy(value)
+            }
+            const voluntary = halves.Before == "voluntary_ctxt_switches"
+            if voluntary || halves.Before == "nonvoluntary_ctxt_switches" {
+                switches += wholeOf(value)
+            }
+        }
+        if name == "" continue
+        var fields = texts.NewList()
+        fields.Append(texts.Replace(name, texts.FromCode(31), "?"))
+        fields.Append(format.U64(switches))
+        procs.add(format.I64(number), row(fields))
+    }
+    procs
+}
+
+// Counts the processors that report their idle states.
+fn IdleCPUs(root String) i32 {
+    const base = root + "/sys/devices/system/cpu"
+    const cpus = sysfiles.ChildrenWith(base, "cpu")
+    var count = 0
+    var index = 0
+    while index < cpus.Len() {
+        const name = cpus.At(index)
+        index += 1
+        if !startsWithDigit(texts.Slice(name, 3, text.ByteLen(name))) continue
+        if sysfiles.Exists(base + "/" + name + "/cpuidle") {
+            count += 1
+        }
+    }
+    count
+}
+
+// Counts what keeps the machine under a root awake. `now` is a time in
+// microseconds.
+fn TakeSnapshot(root String, now u64) Snapshot {
+    var taken = Snapshot {
+        at = now
+        procs = snapshotProcs(root)
+        idle = newSums()
+        wakeups = newSums()
+        packages = sysfiles.NoSettings()
+    }
+    const base = root + "/sys/devices/system/cpu"
+    const cpus = sysfiles.ChildrenWith(base, "cpu")
+    var index = 0
+    while index < cpus.Len() {
+        const cpu = cpus.At(index)
+        index += 1
+        if !startsWithDigit(texts.Slice(cpu, 3, text.ByteLen(cpu))) continue
+        const directory = base + "/" + cpu + "/cpuidle"
+        const states = sysfiles.ChildrenWith(directory, "state")
+        var state = 0
+        while state < states.Len() {
+            const name = states.At(state)
+            state += 1
+            if !startsWithDigit(texts.Slice(name, 5, text.ByteLen(name))) continue
+            const kind = sysfiles.Trimmed(directory + "/" + name + "/name")
+            const spent = wholeOf(sysfiles.Trimmed(directory + "/" + name + "/time"))
+            taken.idle.add(kind, reals.OfUnsigned(spent))
+        }
+    }
+    const class = root + "/sys/class/wakeup"
+    const sources = sysfiles.ChildrenWith(class, "wakeup")
+    index = 0
+    while index < sources.Len() {
+        const directory = class + "/" + sources.At(index)
+        index += 1
+        const fired = wholeOf(sysfiles.Trimmed(directory + "/event_count"))
+        if fired > 0 {
+            taken.wakeups.add(sysfiles.Trimmed(directory + "/name"), reals.OfUnsigned(fired))
+        }
+    }
+    const residencies = texts.Fields(
+        "low_power_idle_cpu_residency_us low_power_idle_system_residency_us"
+    )
+    index = 0
+    while index < residencies.Len() {
+        const name = residencies.At(index)
+        index += 1
+        const value = sysfiles.Trimmed(base + "/cpuidle/" + name)
+        if value != "" {
+            taken.packages.Set(name, format.U64(wholeOf(value)))
+        }
+    }
+    taken
+}
+
+// Rates by name, to be listed from the highest.
+struct rates {
+    names texts.List
+    values texts.List
+
+    fn set(&self, name String, value f64) void {
+        const known = self.names.Find(name)
+        if known >= 0 {
+            self.names = self.names.WithoutAt(known)
+            self.values = self.values.WithoutAt(known)
+        }
+        self.names.Append(text.Copy(name))
+        self.values.Append(format.F64(value))
+    }
+
+    // Lists the rates above zero from the highest, at most `limit` of
+    // them, each as its name, the rate with one digit after the point
+    // and a unit.
+    fn top(self, limit i32, unit String) texts.List {
+        var names = texts.NewList()
+        var weights = texts.NewList()
+        var rows = texts.NewList()
+        var index = 0
+        while index < self.names.Len() {
+            const value = realOf(self.values.At(index))
+            const name = self.names.At(index)
+            index += 1
+            if value <= 0.0 continue
+            rows.Append(name + " " + reals.Fixed(value, 1) + unit)
+            names.Append($name)
+            weights.Append(format.F64(value))
+        }
+        const ordered = heaviestFirst(names, weights, rows, false)
+        var out = texts.NewList()
+        index = 0
+        while index < ordered.Len() && index < limit {
+            out.Append(ordered.At(index))
+            index += 1
+        }
+        out
+    }
+}
+
+fn newRates() rates {
+    rates { names = texts.NewList() values = texts.NewList() }
+}
+
+// Lists the processes scheduled most often between two snapshots, as
+// `name[pid] rate/s`.
+fn Wakers(first Snapshot, second Snapshot, limit i32) texts.List {
+    var found = newRates()
+    if second.at <= first.at return found.top(limit, "/s")
+    const span = secondsOf(second.at - first.at)
+    var index = 0
+    while index < second.procs.keys.Len() {
+        const pid = second.procs.keys.At(index)
+        const after = fieldsOf(second.procs.rows.At(index))
+        index += 1
+        const before = fieldsOf(first.procs.get(pid))
+        if before.Len() != 2 || before.At(0) != after.At(0) continue
+        const earlier = wholeOf(before.At(1))
+        const later = wholeOf(after.At(1))
+        if later < earlier continue
+        found.set(after.At(0) + "[" + pid + "]", reals.OfUnsigned(later - earlier) / span)
+    }
+    found.top(limit, "/s")
+}
+
+// Lists the wakeup sources that fired most often between two snapshots.
+fn WakeupSources(first Snapshot, second Snapshot, limit i32) texts.List {
+    var found = newRates()
+    if second.at <= first.at return found.top(limit, "/s")
+    const span = secondsOf(second.at - first.at)
+    const names = second.wakeups.distinct()
+    var index = 0
+    while index < names.Len() {
+        const name = names.At(index)
+        index += 1
+        const later = second.wakeups.total(name)
+        const earlier = first.wakeups.total(name)
+        if later >= earlier {
+            found.set(name, (later - earlier) / span)
+        }
+    }
+    found.top(limit, "/s")
+}
+
+// Lists the share of the time between two snapshots the processors
+// spent in each idle state, in hundredths.
+fn IdleShare(first Snapshot, second Snapshot, cpus i32) texts.List {
+    var found = newRates()
+    if second.at <= first.at || cpus == 0 return found.top(0, "%")
+    const span = secondsOf(second.at - first.at)
+    const names = second.idle.distinct()
+    var index = 0
+    while index < names.Len() {
+        const name = names.At(index)
+        index += 1
+        const later = second.idle.total(name)
+        const earlier = first.idle.total(name)
+        if later >= earlier {
+            const share = (later - earlier) / 1000000.0 / span / reals.Of(i64.From(cpus)) * 100.0
+            found.set(name, share)
+        }
+    }
+    index = 0
+    while index < second.packages.Len() {
+        const name = second.packages.NameAt(index)
+        index += 1
+        const later = wholeOf(second.packages.Get(name))
+        const earlier = wholeOf(first.packages.Get(name))
+        if later >= earlier {
+            found.set(name, reals.OfUnsigned(later - earlier) / 1000000.0 / span * 100.0)
+        }
+    }
+    found.top(found.names.Len(), "%")
+}
+
+// Lists what the kernel remembers of the last suspend.
+fn LastSuspend(root String) texts.List {
+    var out = texts.NewList()
+    const files = texts.Fields(
+        "mem_sleep pm_wakeup_irq suspend_stats/success suspend_stats/fail " +
+        "suspend_stats/last_failed_dev suspend_stats/last_hw_sleep suspend_stats/total_hw_sleep"
+    )
+    var index = 0
+    while index < files.Len() {
+        const value = sysfiles.Trimmed(root + "/sys/power/" + files.At(index))
+        if value != "" {
+            out.Append(files.At(index) + ": " + value)
+        }
+        index += 1
+    }
+    out
+}

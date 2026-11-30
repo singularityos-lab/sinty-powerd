@@ -1,0 +1,281 @@
+package sinty.power
+
+import reals
+import std.format
+import std.fs
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+fn scenarioBase() u64 {
+    1700000000
+}
+
+// Returns the time a step names in seconds as microseconds since 1970.
+fn stampOf(seconds String) u64 {
+    const value = parse.F64(seconds) else {
+        return scenarioBase() * 1000000
+    }
+    const micros = u64.From(reals.Whole(value * 1000000.0)) else {
+        return scenarioBase() * 1000000
+    }
+    scenarioBase() * 1000000 + micros
+}
+
+fn fixedText(value String) String {
+    const number = parse.F64(value) else {
+        return "?"
+    }
+    reals.Fixed(number, 6)
+}
+
+fn restOf(line String, words i32) String {
+    var rest = text.Copy(line)
+    var count = 0
+    while count < words {
+        const halves = texts.Cut(rest, " ")
+        if !halves.Found return ""
+        rest = text.Copy(halves.After)
+        count += 1
+    }
+    rest
+}
+
+fn prefixed(section String, lines texts.List) String {
+    var out = ""
+    var index = 0
+    while index < lines.Len() {
+        out += "    " + section + ": " + lines.At(index) + "\n"
+        index += 1
+    }
+    out
+}
+
+// The state a scenario runs on.
+struct scenario {
+    directory String
+    devices DeviceManager
+    guard Guard
+    tracker Tracker
+    last u64
+    first Snapshot
+    second Snapshot
+
+    fn deviceStep(&self, verb String, rest String) String {
+        if verb == "list" {
+            var out = ""
+            const awake = self.devices.Awake()
+            var index = 0
+            while index < awake.Len() {
+                out += "    " + awake.At(index) + "\n"
+                index += 1
+            }
+            return out
+        }
+        if verb == "apply" {
+            const flags = texts.Fields(rest)
+            self.devices.Apply(flags.At(0) == "1", flags.At(1) == "1", flags.At(2) == "1")
+        }
+        if verb == "links" {
+            self.devices.ApplyLinks(rest == "1")
+        }
+        if verb == "awake" {
+            self.devices.KeepAudioAwake(rest == "1")
+        }
+        if verb == "restore" {
+            self.devices.Restore()
+        }
+        if verb != "hold" return ""
+        var held = ""
+        if rest != "-" {
+            held = self.directory + "/" + rest
+        }
+        self.devices.Hold(held)
+        const shown = self.devices.Held()
+        var skip = text.ByteLen(self.directory)
+        if skip > text.ByteLen(shown) {
+            skip = text.ByteLen(shown)
+        }
+        "    held " + texts.Slice(shown, skip, text.ByteLen(shown)) + "\n"
+    }
+
+    fn guardStep(&self, verb String, rest String) String {
+        if verb == "detect" {
+            self.guard = DetectGuard(self.directory)
+        }
+        if !self.guard.Present return "    none\n"
+        if verb == "show" {
+            var out = "    kind=" + self.guard.Kind()
+            out += " temperature=" + format.I64(self.guard.Temperature())
+            out += " share=" + format.U64(self.guard.Share())
+            out += " near=" + format.I64(self.guard.Near())
+            out += " target=" + format.I64(self.guard.Target())
+            return out + " watched=" + format.Bool(self.guard.Watched()) + "\n"
+        }
+        if verb == "step" return "    limited=" + format.Bool(self.guard.Step()) + "\n"
+        if verb == "ceiling" {
+            const watts = parse.F64(rest) else {
+                return ""
+            }
+            self.guard.SetCeilingWatts(watts)
+        }
+        if verb == "reapply" {
+            self.guard.Reapply()
+        }
+        if verb == "restore" {
+            self.guard.Restore()
+        }
+        ""
+    }
+
+    fn usageStep(&self, verb String, rest String) String {
+        const state = self.directory + "/state/usage.json"
+        var out = ""
+        if verb == "new" {
+            self.tracker = NewTracker(self.directory)
+        }
+        if verb == "sample" {
+            self.last = stampOf(rest)
+            self.tracker.Sample(self.last)
+        }
+        if verb == "load" {
+            self.tracker.Load(state, stampOf(rest))
+        }
+        if verb == "save" {
+            const saved = self.tracker.Save(state)
+            match saved {
+                Ok: {
+                    out = "    ok\n"
+                }
+                Err(reason): {
+                    out = "    err\n"
+                }
+            }
+        }
+        var rows = texts.NewList()
+        if verb == "apps" {
+            rows = self.tracker.Apps()
+        }
+        if verb == "hot" {
+            rows = self.tracker.Hot(self.last)
+        }
+        if verb == "procs" {
+            rows = self.tracker.Processes(rest)
+        }
+        var index = 0
+        while index < rows.Len() {
+            const fields = texts.Split(rows.At(index), 31)
+            index += 1
+            if verb == "apps" {
+                out += "    app " + fields.At(0) + " " + fixedText(fields.At(1)) + " "
+                out += fixedText(fields.At(2)) + " " + fixedText(fields.At(3)) + " "
+                out += fields.At(4) + "\n"
+            }
+            if verb == "hot" {
+                const since = parse.U64(fields.At(4)) else {
+                    return out
+                }
+                out += "    hot " + fields.At(0) + " " + fields.At(1) + " " + fields.At(2) + " "
+                out += fixedText(fields.At(3)) + " " + format.U64(since - scenarioBase()) + "\n"
+            }
+            if verb == "procs" {
+                out += "    proc " + fields.At(0) + " " + fields.At(1) + " "
+                out += fixedText(fields.At(2)) + "\n"
+            }
+        }
+        out
+    }
+
+    fn diagnoseStep(&self, verb String, rest String) String {
+        const words = texts.Fields(rest)
+        if verb == "take" && words.At(0) == "a" {
+            self.first = TakeSnapshot(self.directory, stampOf(words.At(1)))
+        }
+        if verb == "take" && words.At(0) == "b" {
+            self.second = TakeSnapshot(self.directory, stampOf(words.At(1)))
+        }
+        if verb != "report" return ""
+        const cpus = IdleCPUs(self.directory)
+        var out = prefixed("wakers", Wakers(self.first, self.second, 15))
+        out += prefixed("wakeup-sources", WakeupSources(self.first, self.second, 10))
+        out += prefixed("idle", IdleShare(self.first, self.second, cpus))
+        out += "    cpus: " + format.I32(cpus) + "\n"
+        out + prefixed("suspend", LastSuspend(self.directory))
+    }
+
+    fn run(&self, line String) String {
+        const words = texts.Split(line, 32)
+        const verb = words.At(0)
+        if verb == "write" {
+            const path = self.directory + "/" + words.At(1)
+            var content = texts.Replace(restOf(line, 2), "\\n", "\n")
+            content = texts.Replace(content, "\\t", "\t")
+            // The steps that follow read the file back.
+            discard sysfiles.MakeDirectories(sysfiles.Parent(path))
+            // The same steps tell whether it was written.
+            discard sysfiles.Put(path, content + "\n")
+            return ""
+        }
+        if verb == "remove" {
+            // A file that is not there is as removed as one that was.
+            discard sysfiles.Remove(self.directory + "/" + words.At(1))
+            return ""
+        }
+        if verb == "show" {
+            const content = fs.ReadTextSync(self.directory + "/" + words.At(1), 1048576) else {
+                return "\n"
+            }
+            return content + "\n"
+        }
+        if verb == "tree" return dumpTree(self.directory + "/" + words.At(1), "")
+        if verb == "dev" return self.deviceStep(words.At(1), restOf(line, 2))
+        if verb == "guard" return self.guardStep(words.At(1), restOf(line, 2))
+        if verb == "use" return self.usageStep(words.At(1), restOf(line, 2))
+        if verb == "diag" return self.diagnoseStep(words.At(1), restOf(line, 2))
+        ""
+    }
+}
+
+test "devices, the thermal guard and usage match the reference step by step" {
+    const root = configured("POWER_SCENARIOS")
+    const reference = configured("POWER_SCENARIOS_REFERENCE")
+    if root == "" || reference == "" return
+    var out = ""
+    const names = sysfiles.Children(root).Sorted()
+    var index = 0
+    while index < names.Len() {
+        const name = names.At(index)
+        index += 1
+        const directory = root + "/" + name + "/tree"
+        var state = scenario {
+            directory = text.Copy(directory)
+            devices = NewDeviceManager(directory)
+            guard = DetectGuard(root + "/none")
+            tracker = NewTracker(directory)
+            last = scenarioBase() * 1000000
+            first = TakeSnapshot(root + "/none", 0)
+            second = TakeSnapshot(root + "/none", 0)
+        }
+        const script = fs.ReadTextSync(root + "/" + name + "/script", 16777216) else {
+            fail("a script cannot be read")
+            return
+        }
+        const lines = texts.Split(texts.Slice(script, 0, text.ByteLen(script) - 1), 10)
+        var step = 0
+        while step < lines.Len() {
+            out += name + " > " + lines.At(step) + "\n" + state.run(lines.At(step))
+            step += 1
+        }
+    }
+    const stage = configured("POWER_STAGE")
+    if stage != "" {
+        // The copy is only there to look at when the comparison fails.
+        discard sysfiles.WriteAtomic(stage, out, 420)
+    }
+    const expected = fs.ReadTextSync(reference, 67108864) else {
+        fail("the reference cannot be read")
+        return
+    }
+    expect(out == expected)
+}

@@ -1,0 +1,128 @@
+package sinty.power
+
+import std.text
+import sysfiles
+import texts
+
+// The three power profiles a desktop offers.
+fn PowerSaver() String {
+    "power-saver"
+}
+
+fn Balanced() String {
+    "balanced"
+}
+
+fn Performance() String {
+    "performance"
+}
+
+// Reports whether a text names a kind of device: `laptop`, `desktop`,
+// `phone`, `tv` or `headless`.
+fn KnownForm(form String) bool {
+    const laptop = form == "laptop" || form == "desktop"
+    laptop || form == "phone" || form == "tv" || form == "headless"
+}
+
+// Tells what kind of device the machine is: a laptop when its chassis
+// says so or it has a battery, else a desktop.
+fn DetectForm(root String) String {
+    const chassis = texts.Trim(kernelFile(root + "/sys/class/dmi/id/chassis_type"))
+    if texts.Fields("8 9 10 11 14 30 31 32").Contains(chassis) return "laptop"
+    const supplies = sysfiles.Children(root + "/sys/class/power_supply")
+    var index = 0
+    while index < supplies.Len() {
+        if text.StartsWith(supplies.At(index), "BAT") return "laptop"
+        index += 1
+    }
+    "desktop"
+}
+
+// What the policy looks at to decide.
+struct Situation {
+    Profile String
+    OnBattery bool
+    BatteryAware bool
+    Idle bool
+    Form String
+    Streaming bool
+    Encoder bool
+}
+
+// What the machine is set to.
+struct Settings {
+    // Names the platform profile.
+    Platform String
+    // Names the energy bias the processor is given: `performance`,
+    // `balance-performance`, `balance-power` or `power`.
+    Bias String
+    Boost bool
+    RuntimePM bool
+    AudioSaving bool
+    // Caps the power of the processor package in watts; 0 leaves it free.
+    PackageWatts f64
+    WirelessSave bool
+    WakeOnRadio bool
+    LinkSaving bool
+}
+
+// Returns the settings before any situation is known.
+fn NoSettings() Settings {
+    Settings {
+        Platform = ""
+        Bias = ""
+        Boost = false
+        RuntimePM = false
+        AudioSaving = false
+        PackageWatts = 0.0
+        WirelessSave = false
+        WakeOnRadio = false
+        LinkSaving = false
+    }
+}
+
+// Returns the power a kind of device may draw, or 0 for no limit.
+fn budgetOf(form String) f64 {
+    if form == "phone" return 6.0
+    if form == "headless" return 4.0
+    0.0
+}
+
+// Decides the settings for a situation.
+fn Decide(now Situation) Settings {
+    const saver = now.Profile == PowerSaver()
+    const fast = now.Profile == Performance()
+    const small = now.Form == "phone" || now.Form == "headless"
+    var out = NoSettings()
+    out.Platform = text.Copy(now.Profile)
+    out.Boost = !saver
+    out.WirelessSave = (now.OnBattery || saver || small) && !now.Streaming
+    out.WakeOnRadio = now.Form == "headless"
+    out.Bias = "balance-performance"
+    out.RuntimePM = !fast
+    out.AudioSaving = now.OnBattery || now.Form == "laptop" || now.Form == "desktop"
+    if now.OnBattery && now.BatteryAware {
+        out.Bias = "balance-power"
+    }
+    if fast {
+        out.Bias = "performance"
+        out.AudioSaving = false
+    }
+    if saver || (!fast && (now.Idle || now.Form == "headless")) {
+        out.Bias = "power"
+        out.RuntimePM = true
+        out.AudioSaving = true
+    }
+    if now.Form == "phone" || now.Form == "tv" {
+        out.RuntimePM = true
+        out.AudioSaving = now.Form == "phone" || now.OnBattery
+    }
+    if !fast {
+        out.PackageWatts = budgetOf(now.Form)
+    }
+    out.LinkSaving = !fast && (now.OnBattery || saver || now.Idle || small)
+    if now.Streaming && !now.Encoder && out.Bias == "power" {
+        out.Bias = "balance-power"
+    }
+    out
+}

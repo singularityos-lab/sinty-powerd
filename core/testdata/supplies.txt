@@ -1,0 +1,2404 @@
+01-full battery_BAT0 NativePath=BAT0
+01-full battery_BAT0 Vendor=SMP
+01-full battery_BAT0 Model=L22M3PG5
+01-full battery_BAT0 Serial=3093
+01-full battery_BAT0 Type=2
+01-full battery_BAT0 PowerSupply=true
+01-full battery_BAT0 HasHistory=true
+01-full battery_BAT0 HasStatistics=true
+01-full battery_BAT0 Online=false
+01-full battery_BAT0 Energy=49.8
+01-full battery_BAT0 EnergyEmpty=0
+01-full battery_BAT0 EnergyFull=49.8
+01-full battery_BAT0 EnergyFullDesign=57
+01-full battery_BAT0 EnergyRate=0
+01-full battery_BAT0 Voltage=12.937
+01-full battery_BAT0 ChargeCycles=334
+01-full battery_BAT0 Luminosity=0
+01-full battery_BAT0 TimeToEmpty=0
+01-full battery_BAT0 TimeToFull=0
+01-full battery_BAT0 Percentage=100
+01-full battery_BAT0 Temperature=0
+01-full battery_BAT0 IsPresent=true
+01-full battery_BAT0 State=4
+01-full battery_BAT0 IsRechargeable=true
+01-full battery_BAT0 Capacity=87.36842105263158
+01-full battery_BAT0 Technology=2
+01-full battery_BAT0 WarningLevel=1
+01-full battery_BAT0 BatteryLevel=1
+01-full battery_BAT0 IconName=battery-full-charged-symbolic
+01-full battery_BAT0 ChargeStartThreshold=75
+01-full battery_BAT0 ChargeEndThreshold=80
+01-full battery_BAT0 ChargeThresholdEnabled=false
+01-full battery_BAT0 ChargeThresholdSupported=true
+01-full battery_BAT0 ChargeThresholdSettingsSupported=3
+01-full battery_BAT0 VoltageMinDesign=11.52
+01-full battery_BAT0 VoltageMaxDesign=0
+01-full battery_BAT0 CapacityLevel=Normal
+01-full line_power_AC NativePath=AC
+01-full line_power_AC Vendor=
+01-full line_power_AC Model=
+01-full line_power_AC Serial=
+01-full line_power_AC Type=1
+01-full line_power_AC PowerSupply=true
+01-full line_power_AC HasHistory=false
+01-full line_power_AC HasStatistics=false
+01-full line_power_AC Online=true
+01-full line_power_AC Energy=0
+01-full line_power_AC EnergyEmpty=0
+01-full line_power_AC EnergyFull=0
+01-full line_power_AC EnergyFullDesign=0
+01-full line_power_AC EnergyRate=0
+01-full line_power_AC Voltage=0
+01-full line_power_AC ChargeCycles=-1
+01-full line_power_AC Luminosity=0
+01-full line_power_AC TimeToEmpty=0
+01-full line_power_AC TimeToFull=0
+01-full line_power_AC Percentage=0
+01-full line_power_AC Temperature=0
+01-full line_power_AC IsPresent=false
+01-full line_power_AC State=0
+01-full line_power_AC IsRechargeable=false
+01-full line_power_AC Capacity=0
+01-full line_power_AC Technology=0
+01-full line_power_AC WarningLevel=1
+01-full line_power_AC BatteryLevel=1
+01-full line_power_AC IconName=ac-adapter-symbolic
+01-full line_power_AC ChargeStartThreshold=0
+01-full line_power_AC ChargeEndThreshold=100
+01-full line_power_AC ChargeThresholdEnabled=false
+01-full line_power_AC ChargeThresholdSupported=false
+01-full line_power_AC ChargeThresholdSettingsSupported=0
+01-full line_power_AC VoltageMinDesign=0
+01-full line_power_AC VoltageMaxDesign=0
+01-full line_power_AC CapacityLevel=
+01-full DisplayDevice NativePath=
+01-full DisplayDevice Vendor=
+01-full DisplayDevice Model=
+01-full DisplayDevice Serial=
+01-full DisplayDevice Type=2
+01-full DisplayDevice PowerSupply=true
+01-full DisplayDevice HasHistory=false
+01-full DisplayDevice HasStatistics=false
+01-full DisplayDevice Online=false
+01-full DisplayDevice Energy=49.8
+01-full DisplayDevice EnergyEmpty=0
+01-full DisplayDevice EnergyFull=49.8
+01-full DisplayDevice EnergyFullDesign=0
+01-full DisplayDevice EnergyRate=0
+01-full DisplayDevice Voltage=0
+01-full DisplayDevice ChargeCycles=0
+01-full DisplayDevice Luminosity=0
+01-full DisplayDevice TimeToEmpty=0
+01-full DisplayDevice TimeToFull=0
+01-full DisplayDevice Percentage=100
+01-full DisplayDevice Temperature=0
+01-full DisplayDevice IsPresent=true
+01-full DisplayDevice State=4
+01-full DisplayDevice IsRechargeable=false
+01-full DisplayDevice Capacity=0
+01-full DisplayDevice Technology=0
+01-full DisplayDevice WarningLevel=1
+01-full DisplayDevice BatteryLevel=1
+01-full DisplayDevice IconName=battery-full-charged-symbolic
+01-full DisplayDevice ChargeStartThreshold=0
+01-full DisplayDevice ChargeEndThreshold=0
+01-full DisplayDevice ChargeThresholdEnabled=false
+01-full DisplayDevice ChargeThresholdSupported=false
+01-full DisplayDevice ChargeThresholdSettingsSupported=0
+01-full DisplayDevice VoltageMinDesign=0
+01-full DisplayDevice VoltageMaxDesign=0
+01-full DisplayDevice CapacityLevel=
+01-full on-battery=false form=laptop
+02-discharging battery_BAT0 NativePath=BAT0
+02-discharging battery_BAT0 Vendor=SMP
+02-discharging battery_BAT0 Model=L22M3PG5
+02-discharging battery_BAT0 Serial=3093
+02-discharging battery_BAT0 Type=2
+02-discharging battery_BAT0 PowerSupply=true
+02-discharging battery_BAT0 HasHistory=true
+02-discharging battery_BAT0 HasStatistics=true
+02-discharging battery_BAT0 Online=false
+02-discharging battery_BAT0 Energy=7.449
+02-discharging battery_BAT0 EnergyEmpty=0
+02-discharging battery_BAT0 EnergyFull=49.66
+02-discharging battery_BAT0 EnergyFullDesign=57
+02-discharging battery_BAT0 EnergyRate=8.5
+02-discharging battery_BAT0 Voltage=12.937
+02-discharging battery_BAT0 ChargeCycles=334
+02-discharging battery_BAT0 Luminosity=0
+02-discharging battery_BAT0 TimeToEmpty=3155
+02-discharging battery_BAT0 TimeToFull=0
+02-discharging battery_BAT0 Percentage=15
+02-discharging battery_BAT0 Temperature=0
+02-discharging battery_BAT0 IsPresent=true
+02-discharging battery_BAT0 State=2
+02-discharging battery_BAT0 IsRechargeable=true
+02-discharging battery_BAT0 Capacity=87.12280701754386
+02-discharging battery_BAT0 Technology=2
+02-discharging battery_BAT0 WarningLevel=3
+02-discharging battery_BAT0 BatteryLevel=1
+02-discharging battery_BAT0 IconName=battery-low-symbolic
+02-discharging battery_BAT0 ChargeStartThreshold=0
+02-discharging battery_BAT0 ChargeEndThreshold=100
+02-discharging battery_BAT0 ChargeThresholdEnabled=false
+02-discharging battery_BAT0 ChargeThresholdSupported=false
+02-discharging battery_BAT0 ChargeThresholdSettingsSupported=0
+02-discharging battery_BAT0 VoltageMinDesign=11.52
+02-discharging battery_BAT0 VoltageMaxDesign=0
+02-discharging battery_BAT0 CapacityLevel=Normal
+02-discharging line_power_AC NativePath=AC
+02-discharging line_power_AC Vendor=
+02-discharging line_power_AC Model=
+02-discharging line_power_AC Serial=
+02-discharging line_power_AC Type=1
+02-discharging line_power_AC PowerSupply=true
+02-discharging line_power_AC HasHistory=false
+02-discharging line_power_AC HasStatistics=false
+02-discharging line_power_AC Online=false
+02-discharging line_power_AC Energy=0
+02-discharging line_power_AC EnergyEmpty=0
+02-discharging line_power_AC EnergyFull=0
+02-discharging line_power_AC EnergyFullDesign=0
+02-discharging line_power_AC EnergyRate=0
+02-discharging line_power_AC Voltage=0
+02-discharging line_power_AC ChargeCycles=-1
+02-discharging line_power_AC Luminosity=0
+02-discharging line_power_AC TimeToEmpty=0
+02-discharging line_power_AC TimeToFull=0
+02-discharging line_power_AC Percentage=0
+02-discharging line_power_AC Temperature=0
+02-discharging line_power_AC IsPresent=false
+02-discharging line_power_AC State=0
+02-discharging line_power_AC IsRechargeable=false
+02-discharging line_power_AC Capacity=0
+02-discharging line_power_AC Technology=0
+02-discharging line_power_AC WarningLevel=1
+02-discharging line_power_AC BatteryLevel=1
+02-discharging line_power_AC IconName=ac-adapter-symbolic
+02-discharging line_power_AC ChargeStartThreshold=0
+02-discharging line_power_AC ChargeEndThreshold=100
+02-discharging line_power_AC ChargeThresholdEnabled=false
+02-discharging line_power_AC ChargeThresholdSupported=false
+02-discharging line_power_AC ChargeThresholdSettingsSupported=0
+02-discharging line_power_AC VoltageMinDesign=0
+02-discharging line_power_AC VoltageMaxDesign=0
+02-discharging line_power_AC CapacityLevel=
+02-discharging DisplayDevice NativePath=
+02-discharging DisplayDevice Vendor=
+02-discharging DisplayDevice Model=
+02-discharging DisplayDevice Serial=
+02-discharging DisplayDevice Type=2
+02-discharging DisplayDevice PowerSupply=true
+02-discharging DisplayDevice HasHistory=false
+02-discharging DisplayDevice HasStatistics=false
+02-discharging DisplayDevice Online=false
+02-discharging DisplayDevice Energy=7.449
+02-discharging DisplayDevice EnergyEmpty=0
+02-discharging DisplayDevice EnergyFull=49.66
+02-discharging DisplayDevice EnergyFullDesign=0
+02-discharging DisplayDevice EnergyRate=8.5
+02-discharging DisplayDevice Voltage=0
+02-discharging DisplayDevice ChargeCycles=0
+02-discharging DisplayDevice Luminosity=0
+02-discharging DisplayDevice TimeToEmpty=3155
+02-discharging DisplayDevice TimeToFull=0
+02-discharging DisplayDevice Percentage=15
+02-discharging DisplayDevice Temperature=0
+02-discharging DisplayDevice IsPresent=true
+02-discharging DisplayDevice State=2
+02-discharging DisplayDevice IsRechargeable=false
+02-discharging DisplayDevice Capacity=0
+02-discharging DisplayDevice Technology=0
+02-discharging DisplayDevice WarningLevel=3
+02-discharging DisplayDevice BatteryLevel=1
+02-discharging DisplayDevice IconName=battery-low-symbolic
+02-discharging DisplayDevice ChargeStartThreshold=0
+02-discharging DisplayDevice ChargeEndThreshold=0
+02-discharging DisplayDevice ChargeThresholdEnabled=false
+02-discharging DisplayDevice ChargeThresholdSupported=false
+02-discharging DisplayDevice ChargeThresholdSettingsSupported=0
+02-discharging DisplayDevice VoltageMinDesign=0
+02-discharging DisplayDevice VoltageMaxDesign=0
+02-discharging DisplayDevice CapacityLevel=
+02-discharging on-battery=true form=laptop
+03-critical battery_BAT0 NativePath=BAT0
+03-critical battery_BAT0 Vendor=SMP
+03-critical battery_BAT0 Model=L22M3PG5
+03-critical battery_BAT0 Serial=3093
+03-critical battery_BAT0 Type=2
+03-critical battery_BAT0 PowerSupply=true
+03-critical battery_BAT0 HasHistory=true
+03-critical battery_BAT0 HasStatistics=true
+03-critical battery_BAT0 Online=false
+03-critical battery_BAT0 Energy=1.9864
+03-critical battery_BAT0 EnergyEmpty=0
+03-critical battery_BAT0 EnergyFull=49.66
+03-critical battery_BAT0 EnergyFullDesign=57
+03-critical battery_BAT0 EnergyRate=12
+03-critical battery_BAT0 Voltage=12.937
+03-critical battery_BAT0 ChargeCycles=334
+03-critical battery_BAT0 Luminosity=0
+03-critical battery_BAT0 TimeToEmpty=596
+03-critical battery_BAT0 TimeToFull=0
+03-critical battery_BAT0 Percentage=4
+03-critical battery_BAT0 Temperature=0
+03-critical battery_BAT0 IsPresent=true
+03-critical battery_BAT0 State=2
+03-critical battery_BAT0 IsRechargeable=true
+03-critical battery_BAT0 Capacity=87.12280701754386
+03-critical battery_BAT0 Technology=2
+03-critical battery_BAT0 WarningLevel=4
+03-critical battery_BAT0 BatteryLevel=1
+03-critical battery_BAT0 IconName=battery-caution-symbolic
+03-critical battery_BAT0 ChargeStartThreshold=0
+03-critical battery_BAT0 ChargeEndThreshold=100
+03-critical battery_BAT0 ChargeThresholdEnabled=false
+03-critical battery_BAT0 ChargeThresholdSupported=false
+03-critical battery_BAT0 ChargeThresholdSettingsSupported=0
+03-critical battery_BAT0 VoltageMinDesign=11.52
+03-critical battery_BAT0 VoltageMaxDesign=0
+03-critical battery_BAT0 CapacityLevel=Normal
+03-critical line_power_AC NativePath=AC
+03-critical line_power_AC Vendor=
+03-critical line_power_AC Model=
+03-critical line_power_AC Serial=
+03-critical line_power_AC Type=1
+03-critical line_power_AC PowerSupply=true
+03-critical line_power_AC HasHistory=false
+03-critical line_power_AC HasStatistics=false
+03-critical line_power_AC Online=false
+03-critical line_power_AC Energy=0
+03-critical line_power_AC EnergyEmpty=0
+03-critical line_power_AC EnergyFull=0
+03-critical line_power_AC EnergyFullDesign=0
+03-critical line_power_AC EnergyRate=0
+03-critical line_power_AC Voltage=0
+03-critical line_power_AC ChargeCycles=-1
+03-critical line_power_AC Luminosity=0
+03-critical line_power_AC TimeToEmpty=0
+03-critical line_power_AC TimeToFull=0
+03-critical line_power_AC Percentage=0
+03-critical line_power_AC Temperature=0
+03-critical line_power_AC IsPresent=false
+03-critical line_power_AC State=0
+03-critical line_power_AC IsRechargeable=false
+03-critical line_power_AC Capacity=0
+03-critical line_power_AC Technology=0
+03-critical line_power_AC WarningLevel=1
+03-critical line_power_AC BatteryLevel=1
+03-critical line_power_AC IconName=ac-adapter-symbolic
+03-critical line_power_AC ChargeStartThreshold=0
+03-critical line_power_AC ChargeEndThreshold=100
+03-critical line_power_AC ChargeThresholdEnabled=false
+03-critical line_power_AC ChargeThresholdSupported=false
+03-critical line_power_AC ChargeThresholdSettingsSupported=0
+03-critical line_power_AC VoltageMinDesign=0
+03-critical line_power_AC VoltageMaxDesign=0
+03-critical line_power_AC CapacityLevel=
+03-critical DisplayDevice NativePath=
+03-critical DisplayDevice Vendor=
+03-critical DisplayDevice Model=
+03-critical DisplayDevice Serial=
+03-critical DisplayDevice Type=2
+03-critical DisplayDevice PowerSupply=true
+03-critical DisplayDevice HasHistory=false
+03-critical DisplayDevice HasStatistics=false
+03-critical DisplayDevice Online=false
+03-critical DisplayDevice Energy=1.9864
+03-critical DisplayDevice EnergyEmpty=0
+03-critical DisplayDevice EnergyFull=49.66
+03-critical DisplayDevice EnergyFullDesign=0
+03-critical DisplayDevice EnergyRate=12
+03-critical DisplayDevice Voltage=0
+03-critical DisplayDevice ChargeCycles=0
+03-critical DisplayDevice Luminosity=0
+03-critical DisplayDevice TimeToEmpty=596
+03-critical DisplayDevice TimeToFull=0
+03-critical DisplayDevice Percentage=4
+03-critical DisplayDevice Temperature=0
+03-critical DisplayDevice IsPresent=true
+03-critical DisplayDevice State=2
+03-critical DisplayDevice IsRechargeable=false
+03-critical DisplayDevice Capacity=0
+03-critical DisplayDevice Technology=0
+03-critical DisplayDevice WarningLevel=4
+03-critical DisplayDevice BatteryLevel=1
+03-critical DisplayDevice IconName=battery-caution-symbolic
+03-critical DisplayDevice ChargeStartThreshold=0
+03-critical DisplayDevice ChargeEndThreshold=0
+03-critical DisplayDevice ChargeThresholdEnabled=false
+03-critical DisplayDevice ChargeThresholdSupported=false
+03-critical DisplayDevice ChargeThresholdSettingsSupported=0
+03-critical DisplayDevice VoltageMinDesign=0
+03-critical DisplayDevice VoltageMaxDesign=0
+03-critical DisplayDevice CapacityLevel=
+03-critical on-battery=true form=laptop
+04-action battery_BAT0 NativePath=BAT0
+04-action battery_BAT0 Vendor=SMP
+04-action battery_BAT0 Model=L22M3PG5
+04-action battery_BAT0 Serial=3093
+04-action battery_BAT0 Type=2
+04-action battery_BAT0 PowerSupply=true
+04-action battery_BAT0 HasHistory=true
+04-action battery_BAT0 HasStatistics=true
+04-action battery_BAT0 Online=false
+04-action battery_BAT0 Energy=0.9932
+04-action battery_BAT0 EnergyEmpty=0
+04-action battery_BAT0 EnergyFull=49.66
+04-action battery_BAT0 EnergyFullDesign=57
+04-action battery_BAT0 EnergyRate=12
+04-action battery_BAT0 Voltage=12.937
+04-action battery_BAT0 ChargeCycles=334
+04-action battery_BAT0 Luminosity=0
+04-action battery_BAT0 TimeToEmpty=298
+04-action battery_BAT0 TimeToFull=0
+04-action battery_BAT0 Percentage=2
+04-action battery_BAT0 Temperature=0
+04-action battery_BAT0 IsPresent=true
+04-action battery_BAT0 State=2
+04-action battery_BAT0 IsRechargeable=true
+04-action battery_BAT0 Capacity=87.12280701754386
+04-action battery_BAT0 Technology=2
+04-action battery_BAT0 WarningLevel=5
+04-action battery_BAT0 BatteryLevel=1
+04-action battery_BAT0 IconName=battery-caution-symbolic
+04-action battery_BAT0 ChargeStartThreshold=0
+04-action battery_BAT0 ChargeEndThreshold=100
+04-action battery_BAT0 ChargeThresholdEnabled=false
+04-action battery_BAT0 ChargeThresholdSupported=false
+04-action battery_BAT0 ChargeThresholdSettingsSupported=0
+04-action battery_BAT0 VoltageMinDesign=11.52
+04-action battery_BAT0 VoltageMaxDesign=0
+04-action battery_BAT0 CapacityLevel=Normal
+04-action line_power_AC NativePath=AC
+04-action line_power_AC Vendor=
+04-action line_power_AC Model=
+04-action line_power_AC Serial=
+04-action line_power_AC Type=1
+04-action line_power_AC PowerSupply=true
+04-action line_power_AC HasHistory=false
+04-action line_power_AC HasStatistics=false
+04-action line_power_AC Online=false
+04-action line_power_AC Energy=0
+04-action line_power_AC EnergyEmpty=0
+04-action line_power_AC EnergyFull=0
+04-action line_power_AC EnergyFullDesign=0
+04-action line_power_AC EnergyRate=0
+04-action line_power_AC Voltage=0
+04-action line_power_AC ChargeCycles=-1
+04-action line_power_AC Luminosity=0
+04-action line_power_AC TimeToEmpty=0
+04-action line_power_AC TimeToFull=0
+04-action line_power_AC Percentage=0
+04-action line_power_AC Temperature=0
+04-action line_power_AC IsPresent=false
+04-action line_power_AC State=0
+04-action line_power_AC IsRechargeable=false
+04-action line_power_AC Capacity=0
+04-action line_power_AC Technology=0
+04-action line_power_AC WarningLevel=1
+04-action line_power_AC BatteryLevel=1
+04-action line_power_AC IconName=ac-adapter-symbolic
+04-action line_power_AC ChargeStartThreshold=0
+04-action line_power_AC ChargeEndThreshold=100
+04-action line_power_AC ChargeThresholdEnabled=false
+04-action line_power_AC ChargeThresholdSupported=false
+04-action line_power_AC ChargeThresholdSettingsSupported=0
+04-action line_power_AC VoltageMinDesign=0
+04-action line_power_AC VoltageMaxDesign=0
+04-action line_power_AC CapacityLevel=
+04-action DisplayDevice NativePath=
+04-action DisplayDevice Vendor=
+04-action DisplayDevice Model=
+04-action DisplayDevice Serial=
+04-action DisplayDevice Type=2
+04-action DisplayDevice PowerSupply=true
+04-action DisplayDevice HasHistory=false
+04-action DisplayDevice HasStatistics=false
+04-action DisplayDevice Online=false
+04-action DisplayDevice Energy=0.9932
+04-action DisplayDevice EnergyEmpty=0
+04-action DisplayDevice EnergyFull=49.66
+04-action DisplayDevice EnergyFullDesign=0
+04-action DisplayDevice EnergyRate=12
+04-action DisplayDevice Voltage=0
+04-action DisplayDevice ChargeCycles=0
+04-action DisplayDevice Luminosity=0
+04-action DisplayDevice TimeToEmpty=298
+04-action DisplayDevice TimeToFull=0
+04-action DisplayDevice Percentage=2
+04-action DisplayDevice Temperature=0
+04-action DisplayDevice IsPresent=true
+04-action DisplayDevice State=2
+04-action DisplayDevice IsRechargeable=false
+04-action DisplayDevice Capacity=0
+04-action DisplayDevice Technology=0
+04-action DisplayDevice WarningLevel=5
+04-action DisplayDevice BatteryLevel=1
+04-action DisplayDevice IconName=battery-caution-symbolic
+04-action DisplayDevice ChargeStartThreshold=0
+04-action DisplayDevice ChargeEndThreshold=0
+04-action DisplayDevice ChargeThresholdEnabled=false
+04-action DisplayDevice ChargeThresholdSupported=false
+04-action DisplayDevice ChargeThresholdSettingsSupported=0
+04-action DisplayDevice VoltageMinDesign=0
+04-action DisplayDevice VoltageMaxDesign=0
+04-action DisplayDevice CapacityLevel=
+04-action on-battery=true form=laptop
+05-empty battery_BAT0 NativePath=BAT0
+05-empty battery_BAT0 Vendor=SMP
+05-empty battery_BAT0 Model=L22M3PG5
+05-empty battery_BAT0 Serial=3093
+05-empty battery_BAT0 Type=2
+05-empty battery_BAT0 PowerSupply=true
+05-empty battery_BAT0 HasHistory=true
+05-empty battery_BAT0 HasStatistics=true
+05-empty battery_BAT0 Online=false
+05-empty battery_BAT0 Energy=0
+05-empty battery_BAT0 EnergyEmpty=0
+05-empty battery_BAT0 EnergyFull=49.66
+05-empty battery_BAT0 EnergyFullDesign=57
+05-empty battery_BAT0 EnergyRate=0
+05-empty battery_BAT0 Voltage=12.937
+05-empty battery_BAT0 ChargeCycles=334
+05-empty battery_BAT0 Luminosity=0
+05-empty battery_BAT0 TimeToEmpty=0
+05-empty battery_BAT0 TimeToFull=0
+05-empty battery_BAT0 Percentage=0
+05-empty battery_BAT0 Temperature=0
+05-empty battery_BAT0 IsPresent=true
+05-empty battery_BAT0 State=3
+05-empty battery_BAT0 IsRechargeable=true
+05-empty battery_BAT0 Capacity=87.12280701754386
+05-empty battery_BAT0 Technology=2
+05-empty battery_BAT0 WarningLevel=5
+05-empty battery_BAT0 BatteryLevel=1
+05-empty battery_BAT0 IconName=battery-caution-symbolic
+05-empty battery_BAT0 ChargeStartThreshold=0
+05-empty battery_BAT0 ChargeEndThreshold=100
+05-empty battery_BAT0 ChargeThresholdEnabled=false
+05-empty battery_BAT0 ChargeThresholdSupported=false
+05-empty battery_BAT0 ChargeThresholdSettingsSupported=0
+05-empty battery_BAT0 VoltageMinDesign=11.52
+05-empty battery_BAT0 VoltageMaxDesign=0
+05-empty battery_BAT0 CapacityLevel=Normal
+05-empty DisplayDevice NativePath=
+05-empty DisplayDevice Vendor=
+05-empty DisplayDevice Model=
+05-empty DisplayDevice Serial=
+05-empty DisplayDevice Type=2
+05-empty DisplayDevice PowerSupply=true
+05-empty DisplayDevice HasHistory=false
+05-empty DisplayDevice HasStatistics=false
+05-empty DisplayDevice Online=false
+05-empty DisplayDevice Energy=0
+05-empty DisplayDevice EnergyEmpty=0
+05-empty DisplayDevice EnergyFull=49.66
+05-empty DisplayDevice EnergyFullDesign=0
+05-empty DisplayDevice EnergyRate=0
+05-empty DisplayDevice Voltage=0
+05-empty DisplayDevice ChargeCycles=0
+05-empty DisplayDevice Luminosity=0
+05-empty DisplayDevice TimeToEmpty=0
+05-empty DisplayDevice TimeToFull=0
+05-empty DisplayDevice Percentage=0
+05-empty DisplayDevice Temperature=0
+05-empty DisplayDevice IsPresent=true
+05-empty DisplayDevice State=2
+05-empty DisplayDevice IsRechargeable=false
+05-empty DisplayDevice Capacity=0
+05-empty DisplayDevice Technology=0
+05-empty DisplayDevice WarningLevel=5
+05-empty DisplayDevice BatteryLevel=1
+05-empty DisplayDevice IconName=battery-caution-symbolic
+05-empty DisplayDevice ChargeStartThreshold=0
+05-empty DisplayDevice ChargeEndThreshold=0
+05-empty DisplayDevice ChargeThresholdEnabled=false
+05-empty DisplayDevice ChargeThresholdSupported=false
+05-empty DisplayDevice ChargeThresholdSettingsSupported=0
+05-empty DisplayDevice VoltageMinDesign=0
+05-empty DisplayDevice VoltageMaxDesign=0
+05-empty DisplayDevice CapacityLevel=
+05-empty on-battery=true form=laptop
+06-charging battery_BAT1 NativePath=BAT1
+06-charging battery_BAT1 Vendor=SMP
+06-charging battery_BAT1 Model=L22M3PG5
+06-charging battery_BAT1 Serial=3093
+06-charging battery_BAT1 Type=2
+06-charging battery_BAT1 PowerSupply=true
+06-charging battery_BAT1 HasHistory=true
+06-charging battery_BAT1 HasStatistics=true
+06-charging battery_BAT1 Online=false
+06-charging battery_BAT1 Energy=24.83
+06-charging battery_BAT1 EnergyEmpty=0
+06-charging battery_BAT1 EnergyFull=49.66
+06-charging battery_BAT1 EnergyFullDesign=57
+06-charging battery_BAT1 EnergyRate=31.234
+06-charging battery_BAT1 Voltage=12.937
+06-charging battery_BAT1 ChargeCycles=334
+06-charging battery_BAT1 Luminosity=0
+06-charging battery_BAT1 TimeToEmpty=0
+06-charging battery_BAT1 TimeToFull=2862
+06-charging battery_BAT1 Percentage=50
+06-charging battery_BAT1 Temperature=0
+06-charging battery_BAT1 IsPresent=true
+06-charging battery_BAT1 State=1
+06-charging battery_BAT1 IsRechargeable=true
+06-charging battery_BAT1 Capacity=87.12280701754386
+06-charging battery_BAT1 Technology=2
+06-charging battery_BAT1 WarningLevel=1
+06-charging battery_BAT1 BatteryLevel=1
+06-charging battery_BAT1 IconName=battery-good-charging-symbolic
+06-charging battery_BAT1 ChargeStartThreshold=75
+06-charging battery_BAT1 ChargeEndThreshold=80
+06-charging battery_BAT1 ChargeThresholdEnabled=true
+06-charging battery_BAT1 ChargeThresholdSupported=true
+06-charging battery_BAT1 ChargeThresholdSettingsSupported=2
+06-charging battery_BAT1 VoltageMinDesign=11.52
+06-charging battery_BAT1 VoltageMaxDesign=0
+06-charging battery_BAT1 CapacityLevel=Normal
+06-charging line_power_AC NativePath=AC
+06-charging line_power_AC Vendor=
+06-charging line_power_AC Model=
+06-charging line_power_AC Serial=
+06-charging line_power_AC Type=1
+06-charging line_power_AC PowerSupply=true
+06-charging line_power_AC HasHistory=false
+06-charging line_power_AC HasStatistics=false
+06-charging line_power_AC Online=true
+06-charging line_power_AC Energy=0
+06-charging line_power_AC EnergyEmpty=0
+06-charging line_power_AC EnergyFull=0
+06-charging line_power_AC EnergyFullDesign=0
+06-charging line_power_AC EnergyRate=0
+06-charging line_power_AC Voltage=0
+06-charging line_power_AC ChargeCycles=-1
+06-charging line_power_AC Luminosity=0
+06-charging line_power_AC TimeToEmpty=0
+06-charging line_power_AC TimeToFull=0
+06-charging line_power_AC Percentage=0
+06-charging line_power_AC Temperature=0
+06-charging line_power_AC IsPresent=false
+06-charging line_power_AC State=0
+06-charging line_power_AC IsRechargeable=false
+06-charging line_power_AC Capacity=0
+06-charging line_power_AC Technology=0
+06-charging line_power_AC WarningLevel=1
+06-charging line_power_AC BatteryLevel=1
+06-charging line_power_AC IconName=ac-adapter-symbolic
+06-charging line_power_AC ChargeStartThreshold=0
+06-charging line_power_AC ChargeEndThreshold=100
+06-charging line_power_AC ChargeThresholdEnabled=false
+06-charging line_power_AC ChargeThresholdSupported=false
+06-charging line_power_AC ChargeThresholdSettingsSupported=0
+06-charging line_power_AC VoltageMinDesign=0
+06-charging line_power_AC VoltageMaxDesign=0
+06-charging line_power_AC CapacityLevel=
+06-charging DisplayDevice NativePath=
+06-charging DisplayDevice Vendor=
+06-charging DisplayDevice Model=
+06-charging DisplayDevice Serial=
+06-charging DisplayDevice Type=2
+06-charging DisplayDevice PowerSupply=true
+06-charging DisplayDevice HasHistory=false
+06-charging DisplayDevice HasStatistics=false
+06-charging DisplayDevice Online=false
+06-charging DisplayDevice Energy=24.83
+06-charging DisplayDevice EnergyEmpty=0
+06-charging DisplayDevice EnergyFull=49.66
+06-charging DisplayDevice EnergyFullDesign=0
+06-charging DisplayDevice EnergyRate=31.234
+06-charging DisplayDevice Voltage=0
+06-charging DisplayDevice ChargeCycles=0
+06-charging DisplayDevice Luminosity=0
+06-charging DisplayDevice TimeToEmpty=0
+06-charging DisplayDevice TimeToFull=2862
+06-charging DisplayDevice Percentage=50
+06-charging DisplayDevice Temperature=0
+06-charging DisplayDevice IsPresent=true
+06-charging DisplayDevice State=1
+06-charging DisplayDevice IsRechargeable=false
+06-charging DisplayDevice Capacity=0
+06-charging DisplayDevice Technology=0
+06-charging DisplayDevice WarningLevel=1
+06-charging DisplayDevice BatteryLevel=1
+06-charging DisplayDevice IconName=battery-good-charging-symbolic
+06-charging DisplayDevice ChargeStartThreshold=0
+06-charging DisplayDevice ChargeEndThreshold=0
+06-charging DisplayDevice ChargeThresholdEnabled=false
+06-charging DisplayDevice ChargeThresholdSupported=false
+06-charging DisplayDevice ChargeThresholdSettingsSupported=0
+06-charging DisplayDevice VoltageMinDesign=0
+06-charging DisplayDevice VoltageMaxDesign=0
+06-charging DisplayDevice CapacityLevel=
+06-charging on-battery=false form=laptop
+07-not-charging battery_BAT0 NativePath=BAT0
+07-not-charging battery_BAT0 Vendor=SMP
+07-not-charging battery_BAT0 Model=L22M3PG5
+07-not-charging battery_BAT0 Serial=3093
+07-not-charging battery_BAT0 Type=2
+07-not-charging battery_BAT0 PowerSupply=true
+07-not-charging battery_BAT0 HasHistory=true
+07-not-charging battery_BAT0 HasStatistics=true
+07-not-charging battery_BAT0 Online=false
+07-not-charging battery_BAT0 Energy=39.728
+07-not-charging battery_BAT0 EnergyEmpty=0
+07-not-charging battery_BAT0 EnergyFull=49.66
+07-not-charging battery_BAT0 EnergyFullDesign=57
+07-not-charging battery_BAT0 EnergyRate=0
+07-not-charging battery_BAT0 Voltage=12.937
+07-not-charging battery_BAT0 ChargeCycles=334
+07-not-charging battery_BAT0 Luminosity=0
+07-not-charging battery_BAT0 TimeToEmpty=0
+07-not-charging battery_BAT0 TimeToFull=0
+07-not-charging battery_BAT0 Percentage=80
+07-not-charging battery_BAT0 Temperature=0
+07-not-charging battery_BAT0 IsPresent=true
+07-not-charging battery_BAT0 State=5
+07-not-charging battery_BAT0 IsRechargeable=true
+07-not-charging battery_BAT0 Capacity=87.12280701754386
+07-not-charging battery_BAT0 Technology=2
+07-not-charging battery_BAT0 WarningLevel=1
+07-not-charging battery_BAT0 BatteryLevel=1
+07-not-charging battery_BAT0 IconName=battery-full-charging-symbolic
+07-not-charging battery_BAT0 ChargeStartThreshold=0
+07-not-charging battery_BAT0 ChargeEndThreshold=100
+07-not-charging battery_BAT0 ChargeThresholdEnabled=false
+07-not-charging battery_BAT0 ChargeThresholdSupported=false
+07-not-charging battery_BAT0 ChargeThresholdSettingsSupported=0
+07-not-charging battery_BAT0 VoltageMinDesign=11.52
+07-not-charging battery_BAT0 VoltageMaxDesign=0
+07-not-charging battery_BAT0 CapacityLevel=Normal
+07-not-charging line_power_AC NativePath=AC
+07-not-charging line_power_AC Vendor=
+07-not-charging line_power_AC Model=
+07-not-charging line_power_AC Serial=
+07-not-charging line_power_AC Type=1
+07-not-charging line_power_AC PowerSupply=true
+07-not-charging line_power_AC HasHistory=false
+07-not-charging line_power_AC HasStatistics=false
+07-not-charging line_power_AC Online=true
+07-not-charging line_power_AC Energy=0
+07-not-charging line_power_AC EnergyEmpty=0
+07-not-charging line_power_AC EnergyFull=0
+07-not-charging line_power_AC EnergyFullDesign=0
+07-not-charging line_power_AC EnergyRate=0
+07-not-charging line_power_AC Voltage=0
+07-not-charging line_power_AC ChargeCycles=-1
+07-not-charging line_power_AC Luminosity=0
+07-not-charging line_power_AC TimeToEmpty=0
+07-not-charging line_power_AC TimeToFull=0
+07-not-charging line_power_AC Percentage=0
+07-not-charging line_power_AC Temperature=0
+07-not-charging line_power_AC IsPresent=false
+07-not-charging line_power_AC State=0
+07-not-charging line_power_AC IsRechargeable=false
+07-not-charging line_power_AC Capacity=0
+07-not-charging line_power_AC Technology=0
+07-not-charging line_power_AC WarningLevel=1
+07-not-charging line_power_AC BatteryLevel=1
+07-not-charging line_power_AC IconName=ac-adapter-symbolic
+07-not-charging line_power_AC ChargeStartThreshold=0
+07-not-charging line_power_AC ChargeEndThreshold=100
+07-not-charging line_power_AC ChargeThresholdEnabled=false
+07-not-charging line_power_AC ChargeThresholdSupported=false
+07-not-charging line_power_AC ChargeThresholdSettingsSupported=0
+07-not-charging line_power_AC VoltageMinDesign=0
+07-not-charging line_power_AC VoltageMaxDesign=0
+07-not-charging line_power_AC CapacityLevel=
+07-not-charging DisplayDevice NativePath=
+07-not-charging DisplayDevice Vendor=
+07-not-charging DisplayDevice Model=
+07-not-charging DisplayDevice Serial=
+07-not-charging DisplayDevice Type=2
+07-not-charging DisplayDevice PowerSupply=true
+07-not-charging DisplayDevice HasHistory=false
+07-not-charging DisplayDevice HasStatistics=false
+07-not-charging DisplayDevice Online=false
+07-not-charging DisplayDevice Energy=39.728
+07-not-charging DisplayDevice EnergyEmpty=0
+07-not-charging DisplayDevice EnergyFull=49.66
+07-not-charging DisplayDevice EnergyFullDesign=0
+07-not-charging DisplayDevice EnergyRate=0
+07-not-charging DisplayDevice Voltage=0
+07-not-charging DisplayDevice ChargeCycles=0
+07-not-charging DisplayDevice Luminosity=0
+07-not-charging DisplayDevice TimeToEmpty=0
+07-not-charging DisplayDevice TimeToFull=0
+07-not-charging DisplayDevice Percentage=80
+07-not-charging DisplayDevice Temperature=0
+07-not-charging DisplayDevice IsPresent=true
+07-not-charging DisplayDevice State=5
+07-not-charging DisplayDevice IsRechargeable=false
+07-not-charging DisplayDevice Capacity=0
+07-not-charging DisplayDevice Technology=0
+07-not-charging DisplayDevice WarningLevel=1
+07-not-charging DisplayDevice BatteryLevel=1
+07-not-charging DisplayDevice IconName=battery-full-charging-symbolic
+07-not-charging DisplayDevice ChargeStartThreshold=0
+07-not-charging DisplayDevice ChargeEndThreshold=0
+07-not-charging DisplayDevice ChargeThresholdEnabled=false
+07-not-charging DisplayDevice ChargeThresholdSupported=false
+07-not-charging DisplayDevice ChargeThresholdSettingsSupported=0
+07-not-charging DisplayDevice VoltageMinDesign=0
+07-not-charging DisplayDevice VoltageMaxDesign=0
+07-not-charging DisplayDevice CapacityLevel=
+07-not-charging on-battery=false form=laptop
+08-not-charging-full battery_BAT0 NativePath=BAT0
+08-not-charging-full battery_BAT0 Vendor=SMP
+08-not-charging-full battery_BAT0 Model=L22M3PG5
+08-not-charging-full battery_BAT0 Serial=3093
+08-not-charging-full battery_BAT0 Type=2
+08-not-charging-full battery_BAT0 PowerSupply=true
+08-not-charging-full battery_BAT0 HasHistory=true
+08-not-charging-full battery_BAT0 HasStatistics=true
+08-not-charging-full battery_BAT0 Online=false
+08-not-charging-full battery_BAT0 Energy=49.5
+08-not-charging-full battery_BAT0 EnergyEmpty=0
+08-not-charging-full battery_BAT0 EnergyFull=49.66
+08-not-charging-full battery_BAT0 EnergyFullDesign=57
+08-not-charging-full battery_BAT0 EnergyRate=0
+08-not-charging-full battery_BAT0 Voltage=12.937
+08-not-charging-full battery_BAT0 ChargeCycles=334
+08-not-charging-full battery_BAT0 Luminosity=0
+08-not-charging-full battery_BAT0 TimeToEmpty=0
+08-not-charging-full battery_BAT0 TimeToFull=0
+08-not-charging-full battery_BAT0 Percentage=99
+08-not-charging-full battery_BAT0 Temperature=0
+08-not-charging-full battery_BAT0 IsPresent=true
+08-not-charging-full battery_BAT0 State=4
+08-not-charging-full battery_BAT0 IsRechargeable=true
+08-not-charging-full battery_BAT0 Capacity=87.12280701754386
+08-not-charging-full battery_BAT0 Technology=2
+08-not-charging-full battery_BAT0 WarningLevel=1
+08-not-charging-full battery_BAT0 BatteryLevel=1
+08-not-charging-full battery_BAT0 IconName=battery-full-charged-symbolic
+08-not-charging-full battery_BAT0 ChargeStartThreshold=0
+08-not-charging-full battery_BAT0 ChargeEndThreshold=100
+08-not-charging-full battery_BAT0 ChargeThresholdEnabled=false
+08-not-charging-full battery_BAT0 ChargeThresholdSupported=false
+08-not-charging-full battery_BAT0 ChargeThresholdSettingsSupported=0
+08-not-charging-full battery_BAT0 VoltageMinDesign=11.52
+08-not-charging-full battery_BAT0 VoltageMaxDesign=0
+08-not-charging-full battery_BAT0 CapacityLevel=Normal
+08-not-charging-full line_power_AC NativePath=AC
+08-not-charging-full line_power_AC Vendor=
+08-not-charging-full line_power_AC Model=
+08-not-charging-full line_power_AC Serial=
+08-not-charging-full line_power_AC Type=1
+08-not-charging-full line_power_AC PowerSupply=true
+08-not-charging-full line_power_AC HasHistory=false
+08-not-charging-full line_power_AC HasStatistics=false
+08-not-charging-full line_power_AC Online=true
+08-not-charging-full line_power_AC Energy=0
+08-not-charging-full line_power_AC EnergyEmpty=0
+08-not-charging-full line_power_AC EnergyFull=0
+08-not-charging-full line_power_AC EnergyFullDesign=0
+08-not-charging-full line_power_AC EnergyRate=0
+08-not-charging-full line_power_AC Voltage=0
+08-not-charging-full line_power_AC ChargeCycles=-1
+08-not-charging-full line_power_AC Luminosity=0
+08-not-charging-full line_power_AC TimeToEmpty=0
+08-not-charging-full line_power_AC TimeToFull=0
+08-not-charging-full line_power_AC Percentage=0
+08-not-charging-full line_power_AC Temperature=0
+08-not-charging-full line_power_AC IsPresent=false
+08-not-charging-full line_power_AC State=0
+08-not-charging-full line_power_AC IsRechargeable=false
+08-not-charging-full line_power_AC Capacity=0
+08-not-charging-full line_power_AC Technology=0
+08-not-charging-full line_power_AC WarningLevel=1
+08-not-charging-full line_power_AC BatteryLevel=1
+08-not-charging-full line_power_AC IconName=ac-adapter-symbolic
+08-not-charging-full line_power_AC ChargeStartThreshold=0
+08-not-charging-full line_power_AC ChargeEndThreshold=100
+08-not-charging-full line_power_AC ChargeThresholdEnabled=false
+08-not-charging-full line_power_AC ChargeThresholdSupported=false
+08-not-charging-full line_power_AC ChargeThresholdSettingsSupported=0
+08-not-charging-full line_power_AC VoltageMinDesign=0
+08-not-charging-full line_power_AC VoltageMaxDesign=0
+08-not-charging-full line_power_AC CapacityLevel=
+08-not-charging-full DisplayDevice NativePath=
+08-not-charging-full DisplayDevice Vendor=
+08-not-charging-full DisplayDevice Model=
+08-not-charging-full DisplayDevice Serial=
+08-not-charging-full DisplayDevice Type=2
+08-not-charging-full DisplayDevice PowerSupply=true
+08-not-charging-full DisplayDevice HasHistory=false
+08-not-charging-full DisplayDevice HasStatistics=false
+08-not-charging-full DisplayDevice Online=false
+08-not-charging-full DisplayDevice Energy=49.5
+08-not-charging-full DisplayDevice EnergyEmpty=0
+08-not-charging-full DisplayDevice EnergyFull=49.66
+08-not-charging-full DisplayDevice EnergyFullDesign=0
+08-not-charging-full DisplayDevice EnergyRate=0
+08-not-charging-full DisplayDevice Voltage=0
+08-not-charging-full DisplayDevice ChargeCycles=0
+08-not-charging-full DisplayDevice Luminosity=0
+08-not-charging-full DisplayDevice TimeToEmpty=0
+08-not-charging-full DisplayDevice TimeToFull=0
+08-not-charging-full DisplayDevice Percentage=99
+08-not-charging-full DisplayDevice Temperature=0
+08-not-charging-full DisplayDevice IsPresent=true
+08-not-charging-full DisplayDevice State=4
+08-not-charging-full DisplayDevice IsRechargeable=false
+08-not-charging-full DisplayDevice Capacity=0
+08-not-charging-full DisplayDevice Technology=0
+08-not-charging-full DisplayDevice WarningLevel=1
+08-not-charging-full DisplayDevice BatteryLevel=1
+08-not-charging-full DisplayDevice IconName=battery-full-charged-symbolic
+08-not-charging-full DisplayDevice ChargeStartThreshold=0
+08-not-charging-full DisplayDevice ChargeEndThreshold=0
+08-not-charging-full DisplayDevice ChargeThresholdEnabled=false
+08-not-charging-full DisplayDevice ChargeThresholdSupported=false
+08-not-charging-full DisplayDevice ChargeThresholdSettingsSupported=0
+08-not-charging-full DisplayDevice VoltageMinDesign=0
+08-not-charging-full DisplayDevice VoltageMaxDesign=0
+08-not-charging-full DisplayDevice CapacityLevel=
+08-not-charging-full on-battery=false form=laptop
+09-unknown-full battery_BAT0 NativePath=BAT0
+09-unknown-full battery_BAT0 Vendor=SMP
+09-unknown-full battery_BAT0 Model=L22M3PG5
+09-unknown-full battery_BAT0 Serial=3093
+09-unknown-full battery_BAT0 Type=2
+09-unknown-full battery_BAT0 PowerSupply=true
+09-unknown-full battery_BAT0 HasHistory=true
+09-unknown-full battery_BAT0 HasStatistics=true
+09-unknown-full battery_BAT0 Online=false
+09-unknown-full battery_BAT0 Energy=49.66
+09-unknown-full battery_BAT0 EnergyEmpty=0
+09-unknown-full battery_BAT0 EnergyFull=49.66
+09-unknown-full battery_BAT0 EnergyFullDesign=57
+09-unknown-full battery_BAT0 EnergyRate=0
+09-unknown-full battery_BAT0 Voltage=12.937
+09-unknown-full battery_BAT0 ChargeCycles=334
+09-unknown-full battery_BAT0 Luminosity=0
+09-unknown-full battery_BAT0 TimeToEmpty=0
+09-unknown-full battery_BAT0 TimeToFull=0
+09-unknown-full battery_BAT0 Percentage=100
+09-unknown-full battery_BAT0 Temperature=0
+09-unknown-full battery_BAT0 IsPresent=true
+09-unknown-full battery_BAT0 State=4
+09-unknown-full battery_BAT0 IsRechargeable=true
+09-unknown-full battery_BAT0 Capacity=87.12280701754386
+09-unknown-full battery_BAT0 Technology=2
+09-unknown-full battery_BAT0 WarningLevel=1
+09-unknown-full battery_BAT0 BatteryLevel=1
+09-unknown-full battery_BAT0 IconName=battery-full-charged-symbolic
+09-unknown-full battery_BAT0 ChargeStartThreshold=0
+09-unknown-full battery_BAT0 ChargeEndThreshold=100
+09-unknown-full battery_BAT0 ChargeThresholdEnabled=false
+09-unknown-full battery_BAT0 ChargeThresholdSupported=false
+09-unknown-full battery_BAT0 ChargeThresholdSettingsSupported=0
+09-unknown-full battery_BAT0 VoltageMinDesign=11.52
+09-unknown-full battery_BAT0 VoltageMaxDesign=0
+09-unknown-full battery_BAT0 CapacityLevel=Normal
+09-unknown-full DisplayDevice NativePath=
+09-unknown-full DisplayDevice Vendor=
+09-unknown-full DisplayDevice Model=
+09-unknown-full DisplayDevice Serial=
+09-unknown-full DisplayDevice Type=2
+09-unknown-full DisplayDevice PowerSupply=true
+09-unknown-full DisplayDevice HasHistory=false
+09-unknown-full DisplayDevice HasStatistics=false
+09-unknown-full DisplayDevice Online=false
+09-unknown-full DisplayDevice Energy=49.66
+09-unknown-full DisplayDevice EnergyEmpty=0
+09-unknown-full DisplayDevice EnergyFull=49.66
+09-unknown-full DisplayDevice EnergyFullDesign=0
+09-unknown-full DisplayDevice EnergyRate=0
+09-unknown-full DisplayDevice Voltage=0
+09-unknown-full DisplayDevice ChargeCycles=0
+09-unknown-full DisplayDevice Luminosity=0
+09-unknown-full DisplayDevice TimeToEmpty=0
+09-unknown-full DisplayDevice TimeToFull=0
+09-unknown-full DisplayDevice Percentage=100
+09-unknown-full DisplayDevice Temperature=0
+09-unknown-full DisplayDevice IsPresent=true
+09-unknown-full DisplayDevice State=4
+09-unknown-full DisplayDevice IsRechargeable=false
+09-unknown-full DisplayDevice Capacity=0
+09-unknown-full DisplayDevice Technology=0
+09-unknown-full DisplayDevice WarningLevel=1
+09-unknown-full DisplayDevice BatteryLevel=1
+09-unknown-full DisplayDevice IconName=battery-full-charged-symbolic
+09-unknown-full DisplayDevice ChargeStartThreshold=0
+09-unknown-full DisplayDevice ChargeEndThreshold=0
+09-unknown-full DisplayDevice ChargeThresholdEnabled=false
+09-unknown-full DisplayDevice ChargeThresholdSupported=false
+09-unknown-full DisplayDevice ChargeThresholdSettingsSupported=0
+09-unknown-full DisplayDevice VoltageMinDesign=0
+09-unknown-full DisplayDevice VoltageMaxDesign=0
+09-unknown-full DisplayDevice CapacityLevel=
+09-unknown-full on-battery=true form=laptop
+10-charge-counters battery_BAT0 NativePath=BAT0
+10-charge-counters battery_BAT0 Vendor=
+10-charge-counters battery_BAT0 Model=
+10-charge-counters battery_BAT0 Serial=
+10-charge-counters battery_BAT0 Type=2
+10-charge-counters battery_BAT0 PowerSupply=true
+10-charge-counters battery_BAT0 HasHistory=true
+10-charge-counters battery_BAT0 HasStatistics=true
+10-charge-counters battery_BAT0 Online=false
+10-charge-counters battery_BAT0 Energy=10.12
+10-charge-counters battery_BAT0 EnergyEmpty=0
+10-charge-counters battery_BAT0 EnergyFull=20.24
+10-charge-counters battery_BAT0 EnergyFullDesign=22
+10-charge-counters battery_BAT0 EnergyRate=2.925
+10-charge-counters battery_BAT0 Voltage=3.9
+10-charge-counters battery_BAT0 ChargeCycles=-1
+10-charge-counters battery_BAT0 Luminosity=0
+10-charge-counters battery_BAT0 TimeToEmpty=12455
+10-charge-counters battery_BAT0 TimeToFull=0
+10-charge-counters battery_BAT0 Percentage=50
+10-charge-counters battery_BAT0 Temperature=31.4
+10-charge-counters battery_BAT0 IsPresent=true
+10-charge-counters battery_BAT0 State=2
+10-charge-counters battery_BAT0 IsRechargeable=true
+10-charge-counters battery_BAT0 Capacity=92
+10-charge-counters battery_BAT0 Technology=1
+10-charge-counters battery_BAT0 WarningLevel=1
+10-charge-counters battery_BAT0 BatteryLevel=1
+10-charge-counters battery_BAT0 IconName=battery-good-symbolic
+10-charge-counters battery_BAT0 ChargeStartThreshold=0
+10-charge-counters battery_BAT0 ChargeEndThreshold=100
+10-charge-counters battery_BAT0 ChargeThresholdEnabled=false
+10-charge-counters battery_BAT0 ChargeThresholdSupported=false
+10-charge-counters battery_BAT0 ChargeThresholdSettingsSupported=0
+10-charge-counters battery_BAT0 VoltageMinDesign=0
+10-charge-counters battery_BAT0 VoltageMaxDesign=4.4
+10-charge-counters battery_BAT0 CapacityLevel=
+10-charge-counters DisplayDevice NativePath=
+10-charge-counters DisplayDevice Vendor=
+10-charge-counters DisplayDevice Model=
+10-charge-counters DisplayDevice Serial=
+10-charge-counters DisplayDevice Type=2
+10-charge-counters DisplayDevice PowerSupply=true
+10-charge-counters DisplayDevice HasHistory=false
+10-charge-counters DisplayDevice HasStatistics=false
+10-charge-counters DisplayDevice Online=false
+10-charge-counters DisplayDevice Energy=10.12
+10-charge-counters DisplayDevice EnergyEmpty=0
+10-charge-counters DisplayDevice EnergyFull=20.24
+10-charge-counters DisplayDevice EnergyFullDesign=0
+10-charge-counters DisplayDevice EnergyRate=2.925
+10-charge-counters DisplayDevice Voltage=0
+10-charge-counters DisplayDevice ChargeCycles=0
+10-charge-counters DisplayDevice Luminosity=0
+10-charge-counters DisplayDevice TimeToEmpty=12455
+10-charge-counters DisplayDevice TimeToFull=0
+10-charge-counters DisplayDevice Percentage=50
+10-charge-counters DisplayDevice Temperature=0
+10-charge-counters DisplayDevice IsPresent=true
+10-charge-counters DisplayDevice State=2
+10-charge-counters DisplayDevice IsRechargeable=false
+10-charge-counters DisplayDevice Capacity=0
+10-charge-counters DisplayDevice Technology=0
+10-charge-counters DisplayDevice WarningLevel=1
+10-charge-counters DisplayDevice BatteryLevel=1
+10-charge-counters DisplayDevice IconName=battery-good-symbolic
+10-charge-counters DisplayDevice ChargeStartThreshold=0
+10-charge-counters DisplayDevice ChargeEndThreshold=0
+10-charge-counters DisplayDevice ChargeThresholdEnabled=false
+10-charge-counters DisplayDevice ChargeThresholdSupported=false
+10-charge-counters DisplayDevice ChargeThresholdSettingsSupported=0
+10-charge-counters DisplayDevice VoltageMinDesign=0
+10-charge-counters DisplayDevice VoltageMaxDesign=0
+10-charge-counters DisplayDevice CapacityLevel=
+10-charge-counters on-battery=true form=laptop
+11-no-voltage-design battery_BAT0 NativePath=BAT0
+11-no-voltage-design battery_BAT0 Vendor=
+11-no-voltage-design battery_BAT0 Model=
+11-no-voltage-design battery_BAT0 Serial=
+11-no-voltage-design battery_BAT0 Type=2
+11-no-voltage-design battery_BAT0 PowerSupply=true
+11-no-voltage-design battery_BAT0 HasHistory=true
+11-no-voltage-design battery_BAT0 HasStatistics=true
+11-no-voltage-design battery_BAT0 Online=false
+11-no-voltage-design battery_BAT0 Energy=44.08
+11-no-voltage-design battery_BAT0 EnergyEmpty=0
+11-no-voltage-design battery_BAT0 EnergyFull=45.599999999999994
+11-no-voltage-design battery_BAT0 EnergyFullDesign=0
+11-no-voltage-design battery_BAT0 EnergyRate=11.399999999999999
+11-no-voltage-design battery_BAT0 Voltage=7.6
+11-no-voltage-design battery_BAT0 ChargeCycles=-1
+11-no-voltage-design battery_BAT0 Luminosity=0
+11-no-voltage-design battery_BAT0 TimeToEmpty=0
+11-no-voltage-design battery_BAT0 TimeToFull=480
+11-no-voltage-design battery_BAT0 Percentage=96.66666666666669
+11-no-voltage-design battery_BAT0 Temperature=0
+11-no-voltage-design battery_BAT0 IsPresent=true
+11-no-voltage-design battery_BAT0 State=1
+11-no-voltage-design battery_BAT0 IsRechargeable=true
+11-no-voltage-design battery_BAT0 Capacity=0
+11-no-voltage-design battery_BAT0 Technology=0
+11-no-voltage-design battery_BAT0 WarningLevel=1
+11-no-voltage-design battery_BAT0 BatteryLevel=1
+11-no-voltage-design battery_BAT0 IconName=battery-full-charging-symbolic
+11-no-voltage-design battery_BAT0 ChargeStartThreshold=0
+11-no-voltage-design battery_BAT0 ChargeEndThreshold=100
+11-no-voltage-design battery_BAT0 ChargeThresholdEnabled=false
+11-no-voltage-design battery_BAT0 ChargeThresholdSupported=false
+11-no-voltage-design battery_BAT0 ChargeThresholdSettingsSupported=0
+11-no-voltage-design battery_BAT0 VoltageMinDesign=0
+11-no-voltage-design battery_BAT0 VoltageMaxDesign=0
+11-no-voltage-design battery_BAT0 CapacityLevel=
+11-no-voltage-design DisplayDevice NativePath=
+11-no-voltage-design DisplayDevice Vendor=
+11-no-voltage-design DisplayDevice Model=
+11-no-voltage-design DisplayDevice Serial=
+11-no-voltage-design DisplayDevice Type=2
+11-no-voltage-design DisplayDevice PowerSupply=true
+11-no-voltage-design DisplayDevice HasHistory=false
+11-no-voltage-design DisplayDevice HasStatistics=false
+11-no-voltage-design DisplayDevice Online=false
+11-no-voltage-design DisplayDevice Energy=44.08
+11-no-voltage-design DisplayDevice EnergyEmpty=0
+11-no-voltage-design DisplayDevice EnergyFull=45.599999999999994
+11-no-voltage-design DisplayDevice EnergyFullDesign=0
+11-no-voltage-design DisplayDevice EnergyRate=11.399999999999999
+11-no-voltage-design DisplayDevice Voltage=0
+11-no-voltage-design DisplayDevice ChargeCycles=0
+11-no-voltage-design DisplayDevice Luminosity=0
+11-no-voltage-design DisplayDevice TimeToEmpty=0
+11-no-voltage-design DisplayDevice TimeToFull=480
+11-no-voltage-design DisplayDevice Percentage=96.66666666666669
+11-no-voltage-design DisplayDevice Temperature=0
+11-no-voltage-design DisplayDevice IsPresent=true
+11-no-voltage-design DisplayDevice State=1
+11-no-voltage-design DisplayDevice IsRechargeable=false
+11-no-voltage-design DisplayDevice Capacity=0
+11-no-voltage-design DisplayDevice Technology=0
+11-no-voltage-design DisplayDevice WarningLevel=1
+11-no-voltage-design DisplayDevice BatteryLevel=1
+11-no-voltage-design DisplayDevice IconName=battery-full-charging-symbolic
+11-no-voltage-design DisplayDevice ChargeStartThreshold=0
+11-no-voltage-design DisplayDevice ChargeEndThreshold=0
+11-no-voltage-design DisplayDevice ChargeThresholdEnabled=false
+11-no-voltage-design DisplayDevice ChargeThresholdSupported=false
+11-no-voltage-design DisplayDevice ChargeThresholdSettingsSupported=0
+11-no-voltage-design DisplayDevice VoltageMinDesign=0
+11-no-voltage-design DisplayDevice VoltageMaxDesign=0
+11-no-voltage-design DisplayDevice CapacityLevel=
+11-no-voltage-design on-battery=true form=laptop
+12-absent battery_BAT0 NativePath=BAT0
+12-absent battery_BAT0 Vendor=
+12-absent battery_BAT0 Model=
+12-absent battery_BAT0 Serial=
+12-absent battery_BAT0 Type=2
+12-absent battery_BAT0 PowerSupply=true
+12-absent battery_BAT0 HasHistory=true
+12-absent battery_BAT0 HasStatistics=true
+12-absent battery_BAT0 Online=false
+12-absent battery_BAT0 Energy=0
+12-absent battery_BAT0 EnergyEmpty=0
+12-absent battery_BAT0 EnergyFull=0
+12-absent battery_BAT0 EnergyFullDesign=0
+12-absent battery_BAT0 EnergyRate=0
+12-absent battery_BAT0 Voltage=0
+12-absent battery_BAT0 ChargeCycles=-1
+12-absent battery_BAT0 Luminosity=0
+12-absent battery_BAT0 TimeToEmpty=0
+12-absent battery_BAT0 TimeToFull=0
+12-absent battery_BAT0 Percentage=0
+12-absent battery_BAT0 Temperature=0
+12-absent battery_BAT0 IsPresent=false
+12-absent battery_BAT0 State=0
+12-absent battery_BAT0 IsRechargeable=true
+12-absent battery_BAT0 Capacity=0
+12-absent battery_BAT0 Technology=6
+12-absent battery_BAT0 WarningLevel=1
+12-absent battery_BAT0 BatteryLevel=1
+12-absent battery_BAT0 IconName=battery-missing-symbolic
+12-absent battery_BAT0 ChargeStartThreshold=0
+12-absent battery_BAT0 ChargeEndThreshold=100
+12-absent battery_BAT0 ChargeThresholdEnabled=false
+12-absent battery_BAT0 ChargeThresholdSupported=false
+12-absent battery_BAT0 ChargeThresholdSettingsSupported=0
+12-absent battery_BAT0 VoltageMinDesign=0
+12-absent battery_BAT0 VoltageMaxDesign=0
+12-absent battery_BAT0 CapacityLevel=
+12-absent line_power_AC NativePath=AC
+12-absent line_power_AC Vendor=
+12-absent line_power_AC Model=
+12-absent line_power_AC Serial=
+12-absent line_power_AC Type=1
+12-absent line_power_AC PowerSupply=true
+12-absent line_power_AC HasHistory=false
+12-absent line_power_AC HasStatistics=false
+12-absent line_power_AC Online=true
+12-absent line_power_AC Energy=0
+12-absent line_power_AC EnergyEmpty=0
+12-absent line_power_AC EnergyFull=0
+12-absent line_power_AC EnergyFullDesign=0
+12-absent line_power_AC EnergyRate=0
+12-absent line_power_AC Voltage=0
+12-absent line_power_AC ChargeCycles=-1
+12-absent line_power_AC Luminosity=0
+12-absent line_power_AC TimeToEmpty=0
+12-absent line_power_AC TimeToFull=0
+12-absent line_power_AC Percentage=0
+12-absent line_power_AC Temperature=0
+12-absent line_power_AC IsPresent=false
+12-absent line_power_AC State=0
+12-absent line_power_AC IsRechargeable=false
+12-absent line_power_AC Capacity=0
+12-absent line_power_AC Technology=0
+12-absent line_power_AC WarningLevel=1
+12-absent line_power_AC BatteryLevel=1
+12-absent line_power_AC IconName=ac-adapter-symbolic
+12-absent line_power_AC ChargeStartThreshold=0
+12-absent line_power_AC ChargeEndThreshold=100
+12-absent line_power_AC ChargeThresholdEnabled=false
+12-absent line_power_AC ChargeThresholdSupported=false
+12-absent line_power_AC ChargeThresholdSettingsSupported=0
+12-absent line_power_AC VoltageMinDesign=0
+12-absent line_power_AC VoltageMaxDesign=0
+12-absent line_power_AC CapacityLevel=
+12-absent DisplayDevice NativePath=
+12-absent DisplayDevice Vendor=
+12-absent DisplayDevice Model=
+12-absent DisplayDevice Serial=
+12-absent DisplayDevice Type=0
+12-absent DisplayDevice PowerSupply=false
+12-absent DisplayDevice HasHistory=false
+12-absent DisplayDevice HasStatistics=false
+12-absent DisplayDevice Online=false
+12-absent DisplayDevice Energy=0
+12-absent DisplayDevice EnergyEmpty=0
+12-absent DisplayDevice EnergyFull=0
+12-absent DisplayDevice EnergyFullDesign=0
+12-absent DisplayDevice EnergyRate=0
+12-absent DisplayDevice Voltage=0
+12-absent DisplayDevice ChargeCycles=0
+12-absent DisplayDevice Luminosity=0
+12-absent DisplayDevice TimeToEmpty=0
+12-absent DisplayDevice TimeToFull=0
+12-absent DisplayDevice Percentage=0
+12-absent DisplayDevice Temperature=0
+12-absent DisplayDevice IsPresent=false
+12-absent DisplayDevice State=0
+12-absent DisplayDevice IsRechargeable=false
+12-absent DisplayDevice Capacity=0
+12-absent DisplayDevice Technology=0
+12-absent DisplayDevice WarningLevel=1
+12-absent DisplayDevice BatteryLevel=1
+12-absent DisplayDevice IconName=
+12-absent DisplayDevice ChargeStartThreshold=0
+12-absent DisplayDevice ChargeEndThreshold=0
+12-absent DisplayDevice ChargeThresholdEnabled=false
+12-absent DisplayDevice ChargeThresholdSupported=false
+12-absent DisplayDevice ChargeThresholdSettingsSupported=0
+12-absent DisplayDevice VoltageMinDesign=0
+12-absent DisplayDevice VoltageMaxDesign=0
+12-absent DisplayDevice CapacityLevel=
+12-absent on-battery=false form=laptop
+13-two-batteries battery_BAT0 NativePath=BAT0
+13-two-batteries battery_BAT0 Vendor=SMP
+13-two-batteries battery_BAT0 Model=L22M3PG5
+13-two-batteries battery_BAT0 Serial=3093
+13-two-batteries battery_BAT0 Type=2
+13-two-batteries battery_BAT0 PowerSupply=true
+13-two-batteries battery_BAT0 HasHistory=true
+13-two-batteries battery_BAT0 HasStatistics=true
+13-two-batteries battery_BAT0 Online=false
+13-two-batteries battery_BAT0 Energy=49.66
+13-two-batteries battery_BAT0 EnergyEmpty=0
+13-two-batteries battery_BAT0 EnergyFull=49.66
+13-two-batteries battery_BAT0 EnergyFullDesign=57
+13-two-batteries battery_BAT0 EnergyRate=0
+13-two-batteries battery_BAT0 Voltage=12.937
+13-two-batteries battery_BAT0 ChargeCycles=334
+13-two-batteries battery_BAT0 Luminosity=0
+13-two-batteries battery_BAT0 TimeToEmpty=0
+13-two-batteries battery_BAT0 TimeToFull=0
+13-two-batteries battery_BAT0 Percentage=100
+13-two-batteries battery_BAT0 Temperature=0
+13-two-batteries battery_BAT0 IsPresent=true
+13-two-batteries battery_BAT0 State=4
+13-two-batteries battery_BAT0 IsRechargeable=true
+13-two-batteries battery_BAT0 Capacity=87.12280701754386
+13-two-batteries battery_BAT0 Technology=2
+13-two-batteries battery_BAT0 WarningLevel=1
+13-two-batteries battery_BAT0 BatteryLevel=1
+13-two-batteries battery_BAT0 IconName=battery-full-charged-symbolic
+13-two-batteries battery_BAT0 ChargeStartThreshold=0
+13-two-batteries battery_BAT0 ChargeEndThreshold=100
+13-two-batteries battery_BAT0 ChargeThresholdEnabled=false
+13-two-batteries battery_BAT0 ChargeThresholdSupported=false
+13-two-batteries battery_BAT0 ChargeThresholdSettingsSupported=0
+13-two-batteries battery_BAT0 VoltageMinDesign=11.52
+13-two-batteries battery_BAT0 VoltageMaxDesign=0
+13-two-batteries battery_BAT0 CapacityLevel=Normal
+13-two-batteries battery_BAT1 NativePath=BAT1
+13-two-batteries battery_BAT1 Vendor=SMP
+13-two-batteries battery_BAT1 Model=Second
+13-two-batteries battery_BAT1 Serial=3093
+13-two-batteries battery_BAT1 Type=2
+13-two-batteries battery_BAT1 PowerSupply=true
+13-two-batteries battery_BAT1 HasHistory=true
+13-two-batteries battery_BAT1 HasStatistics=true
+13-two-batteries battery_BAT1 Online=false
+13-two-batteries battery_BAT1 Energy=20
+13-two-batteries battery_BAT1 EnergyEmpty=0
+13-two-batteries battery_BAT1 EnergyFull=49.66
+13-two-batteries battery_BAT1 EnergyFullDesign=57
+13-two-batteries battery_BAT1 EnergyRate=9.1
+13-two-batteries battery_BAT1 Voltage=12.937
+13-two-batteries battery_BAT1 ChargeCycles=-1
+13-two-batteries battery_BAT1 Luminosity=0
+13-two-batteries battery_BAT1 TimeToEmpty=7912
+13-two-batteries battery_BAT1 TimeToFull=0
+13-two-batteries battery_BAT1 Percentage=40
+13-two-batteries battery_BAT1 Temperature=0
+13-two-batteries battery_BAT1 IsPresent=true
+13-two-batteries battery_BAT1 State=2
+13-two-batteries battery_BAT1 IsRechargeable=true
+13-two-batteries battery_BAT1 Capacity=87.12280701754386
+13-two-batteries battery_BAT1 Technology=2
+13-two-batteries battery_BAT1 WarningLevel=1
+13-two-batteries battery_BAT1 BatteryLevel=1
+13-two-batteries battery_BAT1 IconName=battery-good-symbolic
+13-two-batteries battery_BAT1 ChargeStartThreshold=0
+13-two-batteries battery_BAT1 ChargeEndThreshold=100
+13-two-batteries battery_BAT1 ChargeThresholdEnabled=false
+13-two-batteries battery_BAT1 ChargeThresholdSupported=false
+13-two-batteries battery_BAT1 ChargeThresholdSettingsSupported=0
+13-two-batteries battery_BAT1 VoltageMinDesign=11.52
+13-two-batteries battery_BAT1 VoltageMaxDesign=0
+13-two-batteries battery_BAT1 CapacityLevel=Normal
+13-two-batteries battery_hid_00_11_22_battery NativePath=hid-00:11:22-battery
+13-two-batteries battery_hid_00_11_22_battery Vendor=
+13-two-batteries battery_hid_00_11_22_battery Model=Magic Keyboard
+13-two-batteries battery_hid_00_11_22_battery Serial=
+13-two-batteries battery_hid_00_11_22_battery Type=6
+13-two-batteries battery_hid_00_11_22_battery PowerSupply=false
+13-two-batteries battery_hid_00_11_22_battery HasHistory=false
+13-two-batteries battery_hid_00_11_22_battery HasStatistics=false
+13-two-batteries battery_hid_00_11_22_battery Online=false
+13-two-batteries battery_hid_00_11_22_battery Energy=0
+13-two-batteries battery_hid_00_11_22_battery EnergyEmpty=0
+13-two-batteries battery_hid_00_11_22_battery EnergyFull=0
+13-two-batteries battery_hid_00_11_22_battery EnergyFullDesign=0
+13-two-batteries battery_hid_00_11_22_battery EnergyRate=0
+13-two-batteries battery_hid_00_11_22_battery Voltage=0
+13-two-batteries battery_hid_00_11_22_battery ChargeCycles=-1
+13-two-batteries battery_hid_00_11_22_battery Luminosity=0
+13-two-batteries battery_hid_00_11_22_battery TimeToEmpty=0
+13-two-batteries battery_hid_00_11_22_battery TimeToFull=0
+13-two-batteries battery_hid_00_11_22_battery Percentage=100
+13-two-batteries battery_hid_00_11_22_battery Temperature=0
+13-two-batteries battery_hid_00_11_22_battery IsPresent=true
+13-two-batteries battery_hid_00_11_22_battery State=4
+13-two-batteries battery_hid_00_11_22_battery IsRechargeable=true
+13-two-batteries battery_hid_00_11_22_battery Capacity=0
+13-two-batteries battery_hid_00_11_22_battery Technology=0
+13-two-batteries battery_hid_00_11_22_battery WarningLevel=1
+13-two-batteries battery_hid_00_11_22_battery BatteryLevel=1
+13-two-batteries battery_hid_00_11_22_battery IconName=battery-full-charged-symbolic
+13-two-batteries battery_hid_00_11_22_battery ChargeStartThreshold=0
+13-two-batteries battery_hid_00_11_22_battery ChargeEndThreshold=100
+13-two-batteries battery_hid_00_11_22_battery ChargeThresholdEnabled=false
+13-two-batteries battery_hid_00_11_22_battery ChargeThresholdSupported=false
+13-two-batteries battery_hid_00_11_22_battery ChargeThresholdSettingsSupported=0
+13-two-batteries battery_hid_00_11_22_battery VoltageMinDesign=0
+13-two-batteries battery_hid_00_11_22_battery VoltageMaxDesign=0
+13-two-batteries battery_hid_00_11_22_battery CapacityLevel=
+13-two-batteries battery_hidpp_battery_0 NativePath=hidpp_battery_0
+13-two-batteries battery_hidpp_battery_0 Vendor=Logitech
+13-two-batteries battery_hidpp_battery_0 Model=MX Master Mouse
+13-two-batteries battery_hidpp_battery_0 Serial=ab-12
+13-two-batteries battery_hidpp_battery_0 Type=5
+13-two-batteries battery_hidpp_battery_0 PowerSupply=false
+13-two-batteries battery_hidpp_battery_0 HasHistory=false
+13-two-batteries battery_hidpp_battery_0 HasStatistics=false
+13-two-batteries battery_hidpp_battery_0 Online=false
+13-two-batteries battery_hidpp_battery_0 Energy=0
+13-two-batteries battery_hidpp_battery_0 EnergyEmpty=0
+13-two-batteries battery_hidpp_battery_0 EnergyFull=0
+13-two-batteries battery_hidpp_battery_0 EnergyFullDesign=0
+13-two-batteries battery_hidpp_battery_0 EnergyRate=0
+13-two-batteries battery_hidpp_battery_0 Voltage=0
+13-two-batteries battery_hidpp_battery_0 ChargeCycles=-1
+13-two-batteries battery_hidpp_battery_0 Luminosity=0
+13-two-batteries battery_hidpp_battery_0 TimeToEmpty=0
+13-two-batteries battery_hidpp_battery_0 TimeToFull=0
+13-two-batteries battery_hidpp_battery_0 Percentage=63
+13-two-batteries battery_hidpp_battery_0 Temperature=0
+13-two-batteries battery_hidpp_battery_0 IsPresent=true
+13-two-batteries battery_hidpp_battery_0 State=2
+13-two-batteries battery_hidpp_battery_0 IsRechargeable=true
+13-two-batteries battery_hidpp_battery_0 Capacity=0
+13-two-batteries battery_hidpp_battery_0 Technology=0
+13-two-batteries battery_hidpp_battery_0 WarningLevel=1
+13-two-batteries battery_hidpp_battery_0 BatteryLevel=1
+13-two-batteries battery_hidpp_battery_0 IconName=battery-full-symbolic
+13-two-batteries battery_hidpp_battery_0 ChargeStartThreshold=0
+13-two-batteries battery_hidpp_battery_0 ChargeEndThreshold=100
+13-two-batteries battery_hidpp_battery_0 ChargeThresholdEnabled=false
+13-two-batteries battery_hidpp_battery_0 ChargeThresholdSupported=false
+13-two-batteries battery_hidpp_battery_0 ChargeThresholdSettingsSupported=0
+13-two-batteries battery_hidpp_battery_0 VoltageMinDesign=0
+13-two-batteries battery_hidpp_battery_0 VoltageMaxDesign=0
+13-two-batteries battery_hidpp_battery_0 CapacityLevel=
+13-two-batteries battery_p_nna NativePath=pénna
+13-two-batteries battery_p_nna Vendor=
+13-two-batteries battery_p_nna Model=Stylus
+13-two-batteries battery_p_nna Serial=
+13-two-batteries battery_p_nna Type=2
+13-two-batteries battery_p_nna PowerSupply=false
+13-two-batteries battery_p_nna HasHistory=false
+13-two-batteries battery_p_nna HasStatistics=false
+13-two-batteries battery_p_nna Online=false
+13-two-batteries battery_p_nna Energy=0
+13-two-batteries battery_p_nna EnergyEmpty=0
+13-two-batteries battery_p_nna EnergyFull=0
+13-two-batteries battery_p_nna EnergyFullDesign=0
+13-two-batteries battery_p_nna EnergyRate=0
+13-two-batteries battery_p_nna Voltage=0
+13-two-batteries battery_p_nna ChargeCycles=-1
+13-two-batteries battery_p_nna Luminosity=0
+13-two-batteries battery_p_nna TimeToEmpty=0
+13-two-batteries battery_p_nna TimeToFull=0
+13-two-batteries battery_p_nna Percentage=0
+13-two-batteries battery_p_nna Temperature=0
+13-two-batteries battery_p_nna IsPresent=true
+13-two-batteries battery_p_nna State=1
+13-two-batteries battery_p_nna IsRechargeable=true
+13-two-batteries battery_p_nna Capacity=0
+13-two-batteries battery_p_nna Technology=0
+13-two-batteries battery_p_nna WarningLevel=1
+13-two-batteries battery_p_nna BatteryLevel=1
+13-two-batteries battery_p_nna IconName=battery-caution-charging-symbolic
+13-two-batteries battery_p_nna ChargeStartThreshold=0
+13-two-batteries battery_p_nna ChargeEndThreshold=100
+13-two-batteries battery_p_nna ChargeThresholdEnabled=false
+13-two-batteries battery_p_nna ChargeThresholdSupported=false
+13-two-batteries battery_p_nna ChargeThresholdSettingsSupported=0
+13-two-batteries battery_p_nna VoltageMinDesign=0
+13-two-batteries battery_p_nna VoltageMaxDesign=0
+13-two-batteries battery_p_nna CapacityLevel=
+13-two-batteries line_power_ADP1 NativePath=ADP1
+13-two-batteries line_power_ADP1 Vendor=
+13-two-batteries line_power_ADP1 Model=
+13-two-batteries line_power_ADP1 Serial=
+13-two-batteries line_power_ADP1 Type=1
+13-two-batteries line_power_ADP1 PowerSupply=true
+13-two-batteries line_power_ADP1 HasHistory=false
+13-two-batteries line_power_ADP1 HasStatistics=false
+13-two-batteries line_power_ADP1 Online=false
+13-two-batteries line_power_ADP1 Energy=0
+13-two-batteries line_power_ADP1 EnergyEmpty=0
+13-two-batteries line_power_ADP1 EnergyFull=0
+13-two-batteries line_power_ADP1 EnergyFullDesign=0
+13-two-batteries line_power_ADP1 EnergyRate=0
+13-two-batteries line_power_ADP1 Voltage=0
+13-two-batteries line_power_ADP1 ChargeCycles=-1
+13-two-batteries line_power_ADP1 Luminosity=0
+13-two-batteries line_power_ADP1 TimeToEmpty=0
+13-two-batteries line_power_ADP1 TimeToFull=0
+13-two-batteries line_power_ADP1 Percentage=0
+13-two-batteries line_power_ADP1 Temperature=0
+13-two-batteries line_power_ADP1 IsPresent=false
+13-two-batteries line_power_ADP1 State=0
+13-two-batteries line_power_ADP1 IsRechargeable=false
+13-two-batteries line_power_ADP1 Capacity=0
+13-two-batteries line_power_ADP1 Technology=0
+13-two-batteries line_power_ADP1 WarningLevel=1
+13-two-batteries line_power_ADP1 BatteryLevel=1
+13-two-batteries line_power_ADP1 IconName=ac-adapter-symbolic
+13-two-batteries line_power_ADP1 ChargeStartThreshold=0
+13-two-batteries line_power_ADP1 ChargeEndThreshold=100
+13-two-batteries line_power_ADP1 ChargeThresholdEnabled=false
+13-two-batteries line_power_ADP1 ChargeThresholdSupported=false
+13-two-batteries line_power_ADP1 ChargeThresholdSettingsSupported=0
+13-two-batteries line_power_ADP1 VoltageMinDesign=0
+13-two-batteries line_power_ADP1 VoltageMaxDesign=0
+13-two-batteries line_power_ADP1 CapacityLevel=
+13-two-batteries line_power_usb_c NativePath=usb-c
+13-two-batteries line_power_usb_c Vendor=
+13-two-batteries line_power_usb_c Model=
+13-two-batteries line_power_usb_c Serial=
+13-two-batteries line_power_usb_c Type=1
+13-two-batteries line_power_usb_c PowerSupply=true
+13-two-batteries line_power_usb_c HasHistory=false
+13-two-batteries line_power_usb_c HasStatistics=false
+13-two-batteries line_power_usb_c Online=false
+13-two-batteries line_power_usb_c Energy=0
+13-two-batteries line_power_usb_c EnergyEmpty=0
+13-two-batteries line_power_usb_c EnergyFull=0
+13-two-batteries line_power_usb_c EnergyFullDesign=0
+13-two-batteries line_power_usb_c EnergyRate=0
+13-two-batteries line_power_usb_c Voltage=0
+13-two-batteries line_power_usb_c ChargeCycles=-1
+13-two-batteries line_power_usb_c Luminosity=0
+13-two-batteries line_power_usb_c TimeToEmpty=0
+13-two-batteries line_power_usb_c TimeToFull=0
+13-two-batteries line_power_usb_c Percentage=0
+13-two-batteries line_power_usb_c Temperature=0
+13-two-batteries line_power_usb_c IsPresent=false
+13-two-batteries line_power_usb_c State=0
+13-two-batteries line_power_usb_c IsRechargeable=false
+13-two-batteries line_power_usb_c Capacity=0
+13-two-batteries line_power_usb_c Technology=0
+13-two-batteries line_power_usb_c WarningLevel=1
+13-two-batteries line_power_usb_c BatteryLevel=1
+13-two-batteries line_power_usb_c IconName=ac-adapter-symbolic
+13-two-batteries line_power_usb_c ChargeStartThreshold=0
+13-two-batteries line_power_usb_c ChargeEndThreshold=100
+13-two-batteries line_power_usb_c ChargeThresholdEnabled=false
+13-two-batteries line_power_usb_c ChargeThresholdSupported=false
+13-two-batteries line_power_usb_c ChargeThresholdSettingsSupported=0
+13-two-batteries line_power_usb_c VoltageMinDesign=0
+13-two-batteries line_power_usb_c VoltageMaxDesign=0
+13-two-batteries line_power_usb_c CapacityLevel=
+13-two-batteries DisplayDevice NativePath=
+13-two-batteries DisplayDevice Vendor=
+13-two-batteries DisplayDevice Model=
+13-two-batteries DisplayDevice Serial=
+13-two-batteries DisplayDevice Type=2
+13-two-batteries DisplayDevice PowerSupply=true
+13-two-batteries DisplayDevice HasHistory=false
+13-two-batteries DisplayDevice HasStatistics=false
+13-two-batteries DisplayDevice Online=false
+13-two-batteries DisplayDevice Energy=69.66
+13-two-batteries DisplayDevice EnergyEmpty=0
+13-two-batteries DisplayDevice EnergyFull=99.32
+13-two-batteries DisplayDevice EnergyFullDesign=0
+13-two-batteries DisplayDevice EnergyRate=9.1
+13-two-batteries DisplayDevice Voltage=0
+13-two-batteries DisplayDevice ChargeCycles=0
+13-two-batteries DisplayDevice Luminosity=0
+13-two-batteries DisplayDevice TimeToEmpty=27558
+13-two-batteries DisplayDevice TimeToFull=0
+13-two-batteries DisplayDevice Percentage=70.13693113169553
+13-two-batteries DisplayDevice Temperature=0
+13-two-batteries DisplayDevice IsPresent=true
+13-two-batteries DisplayDevice State=2
+13-two-batteries DisplayDevice IsRechargeable=false
+13-two-batteries DisplayDevice Capacity=0
+13-two-batteries DisplayDevice Technology=0
+13-two-batteries DisplayDevice WarningLevel=1
+13-two-batteries DisplayDevice BatteryLevel=1
+13-two-batteries DisplayDevice IconName=battery-full-symbolic
+13-two-batteries DisplayDevice ChargeStartThreshold=0
+13-two-batteries DisplayDevice ChargeEndThreshold=0
+13-two-batteries DisplayDevice ChargeThresholdEnabled=false
+13-two-batteries DisplayDevice ChargeThresholdSupported=false
+13-two-batteries DisplayDevice ChargeThresholdSettingsSupported=0
+13-two-batteries DisplayDevice VoltageMinDesign=0
+13-two-batteries DisplayDevice VoltageMaxDesign=0
+13-two-batteries DisplayDevice CapacityLevel=
+13-two-batteries on-battery=true form=laptop
+14-files-only battery_BAT0 NativePath=BAT0
+14-files-only battery_BAT0 Vendor=
+14-files-only battery_BAT0 Model=
+14-files-only battery_BAT0 Serial=
+14-files-only battery_BAT0 Type=2
+14-files-only battery_BAT0 PowerSupply=true
+14-files-only battery_BAT0 HasHistory=true
+14-files-only battery_BAT0 HasStatistics=true
+14-files-only battery_BAT0 Online=false
+14-files-only battery_BAT0 Energy=30
+14-files-only battery_BAT0 EnergyEmpty=0
+14-files-only battery_BAT0 EnergyFull=60
+14-files-only battery_BAT0 EnergyFullDesign=0
+14-files-only battery_BAT0 EnergyRate=6
+14-files-only battery_BAT0 Voltage=11
+14-files-only battery_BAT0 ChargeCycles=12
+14-files-only battery_BAT0 Luminosity=0
+14-files-only battery_BAT0 TimeToEmpty=18000
+14-files-only battery_BAT0 TimeToFull=0
+14-files-only battery_BAT0 Percentage=50
+14-files-only battery_BAT0 Temperature=0
+14-files-only battery_BAT0 IsPresent=true
+14-files-only battery_BAT0 State=2
+14-files-only battery_BAT0 IsRechargeable=true
+14-files-only battery_BAT0 Capacity=0
+14-files-only battery_BAT0 Technology=3
+14-files-only battery_BAT0 WarningLevel=1
+14-files-only battery_BAT0 BatteryLevel=1
+14-files-only battery_BAT0 IconName=battery-good-symbolic
+14-files-only battery_BAT0 ChargeStartThreshold=0
+14-files-only battery_BAT0 ChargeEndThreshold=100
+14-files-only battery_BAT0 ChargeThresholdEnabled=false
+14-files-only battery_BAT0 ChargeThresholdSupported=false
+14-files-only battery_BAT0 ChargeThresholdSettingsSupported=0
+14-files-only battery_BAT0 VoltageMinDesign=0
+14-files-only battery_BAT0 VoltageMaxDesign=0
+14-files-only battery_BAT0 CapacityLevel=
+14-files-only DisplayDevice NativePath=
+14-files-only DisplayDevice Vendor=
+14-files-only DisplayDevice Model=
+14-files-only DisplayDevice Serial=
+14-files-only DisplayDevice Type=2
+14-files-only DisplayDevice PowerSupply=true
+14-files-only DisplayDevice HasHistory=false
+14-files-only DisplayDevice HasStatistics=false
+14-files-only DisplayDevice Online=false
+14-files-only DisplayDevice Energy=30
+14-files-only DisplayDevice EnergyEmpty=0
+14-files-only DisplayDevice EnergyFull=60
+14-files-only DisplayDevice EnergyFullDesign=0
+14-files-only DisplayDevice EnergyRate=6
+14-files-only DisplayDevice Voltage=0
+14-files-only DisplayDevice ChargeCycles=0
+14-files-only DisplayDevice Luminosity=0
+14-files-only DisplayDevice TimeToEmpty=18000
+14-files-only DisplayDevice TimeToFull=0
+14-files-only DisplayDevice Percentage=50
+14-files-only DisplayDevice Temperature=0
+14-files-only DisplayDevice IsPresent=true
+14-files-only DisplayDevice State=2
+14-files-only DisplayDevice IsRechargeable=false
+14-files-only DisplayDevice Capacity=0
+14-files-only DisplayDevice Technology=0
+14-files-only DisplayDevice WarningLevel=1
+14-files-only DisplayDevice BatteryLevel=1
+14-files-only DisplayDevice IconName=battery-good-symbolic
+14-files-only DisplayDevice ChargeStartThreshold=0
+14-files-only DisplayDevice ChargeEndThreshold=0
+14-files-only DisplayDevice ChargeThresholdEnabled=false
+14-files-only DisplayDevice ChargeThresholdSupported=false
+14-files-only DisplayDevice ChargeThresholdSettingsSupported=0
+14-files-only DisplayDevice VoltageMinDesign=0
+14-files-only DisplayDevice VoltageMaxDesign=0
+14-files-only DisplayDevice CapacityLevel=
+14-files-only on-battery=true form=laptop
+15-two-full battery_BAT0 NativePath=BAT0
+15-two-full battery_BAT0 Vendor=SMP
+15-two-full battery_BAT0 Model=L22M3PG5
+15-two-full battery_BAT0 Serial=3093
+15-two-full battery_BAT0 Type=2
+15-two-full battery_BAT0 PowerSupply=true
+15-two-full battery_BAT0 HasHistory=true
+15-two-full battery_BAT0 HasStatistics=true
+15-two-full battery_BAT0 Online=false
+15-two-full battery_BAT0 Energy=49.8
+15-two-full battery_BAT0 EnergyEmpty=0
+15-two-full battery_BAT0 EnergyFull=49.8
+15-two-full battery_BAT0 EnergyFullDesign=57
+15-two-full battery_BAT0 EnergyRate=0
+15-two-full battery_BAT0 Voltage=12.937
+15-two-full battery_BAT0 ChargeCycles=334
+15-two-full battery_BAT0 Luminosity=0
+15-two-full battery_BAT0 TimeToEmpty=0
+15-two-full battery_BAT0 TimeToFull=0
+15-two-full battery_BAT0 Percentage=100
+15-two-full battery_BAT0 Temperature=0
+15-two-full battery_BAT0 IsPresent=true
+15-two-full battery_BAT0 State=4
+15-two-full battery_BAT0 IsRechargeable=true
+15-two-full battery_BAT0 Capacity=87.36842105263158
+15-two-full battery_BAT0 Technology=2
+15-two-full battery_BAT0 WarningLevel=1
+15-two-full battery_BAT0 BatteryLevel=1
+15-two-full battery_BAT0 IconName=battery-full-charged-symbolic
+15-two-full battery_BAT0 ChargeStartThreshold=0
+15-two-full battery_BAT0 ChargeEndThreshold=100
+15-two-full battery_BAT0 ChargeThresholdEnabled=false
+15-two-full battery_BAT0 ChargeThresholdSupported=false
+15-two-full battery_BAT0 ChargeThresholdSettingsSupported=0
+15-two-full battery_BAT0 VoltageMinDesign=11.52
+15-two-full battery_BAT0 VoltageMaxDesign=0
+15-two-full battery_BAT0 CapacityLevel=Normal
+15-two-full battery_BAT1 NativePath=BAT1
+15-two-full battery_BAT1 Vendor=SMP
+15-two-full battery_BAT1 Model=L22M3PG5
+15-two-full battery_BAT1 Serial=3093
+15-two-full battery_BAT1 Type=2
+15-two-full battery_BAT1 PowerSupply=true
+15-two-full battery_BAT1 HasHistory=true
+15-two-full battery_BAT1 HasStatistics=true
+15-two-full battery_BAT1 Online=false
+15-two-full battery_BAT1 Energy=30
+15-two-full battery_BAT1 EnergyEmpty=0
+15-two-full battery_BAT1 EnergyFull=49.66
+15-two-full battery_BAT1 EnergyFullDesign=57
+15-two-full battery_BAT1 EnergyRate=0
+15-two-full battery_BAT1 Voltage=12.937
+15-two-full battery_BAT1 ChargeCycles=334
+15-two-full battery_BAT1 Luminosity=0
+15-two-full battery_BAT1 TimeToEmpty=0
+15-two-full battery_BAT1 TimeToFull=0
+15-two-full battery_BAT1 Percentage=60
+15-two-full battery_BAT1 Temperature=0
+15-two-full battery_BAT1 IsPresent=true
+15-two-full battery_BAT1 State=5
+15-two-full battery_BAT1 IsRechargeable=true
+15-two-full battery_BAT1 Capacity=87.12280701754386
+15-two-full battery_BAT1 Technology=2
+15-two-full battery_BAT1 WarningLevel=1
+15-two-full battery_BAT1 BatteryLevel=1
+15-two-full battery_BAT1 IconName=battery-full-charging-symbolic
+15-two-full battery_BAT1 ChargeStartThreshold=0
+15-two-full battery_BAT1 ChargeEndThreshold=100
+15-two-full battery_BAT1 ChargeThresholdEnabled=false
+15-two-full battery_BAT1 ChargeThresholdSupported=false
+15-two-full battery_BAT1 ChargeThresholdSettingsSupported=0
+15-two-full battery_BAT1 VoltageMinDesign=11.52
+15-two-full battery_BAT1 VoltageMaxDesign=0
+15-two-full battery_BAT1 CapacityLevel=Normal
+15-two-full DisplayDevice NativePath=
+15-two-full DisplayDevice Vendor=
+15-two-full DisplayDevice Model=
+15-two-full DisplayDevice Serial=
+15-two-full DisplayDevice Type=2
+15-two-full DisplayDevice PowerSupply=true
+15-two-full DisplayDevice HasHistory=false
+15-two-full DisplayDevice HasStatistics=false
+15-two-full DisplayDevice Online=false
+15-two-full DisplayDevice Energy=79.8
+15-two-full DisplayDevice EnergyEmpty=0
+15-two-full DisplayDevice EnergyFull=99.46
+15-two-full DisplayDevice EnergyFullDesign=0
+15-two-full DisplayDevice EnergyRate=0
+15-two-full DisplayDevice Voltage=0
+15-two-full DisplayDevice ChargeCycles=0
+15-two-full DisplayDevice Luminosity=0
+15-two-full DisplayDevice TimeToEmpty=0
+15-two-full DisplayDevice TimeToFull=0
+15-two-full DisplayDevice Percentage=80.23325960185
+15-two-full DisplayDevice Temperature=0
+15-two-full DisplayDevice IsPresent=true
+15-two-full DisplayDevice State=5
+15-two-full DisplayDevice IsRechargeable=false
+15-two-full DisplayDevice Capacity=0
+15-two-full DisplayDevice Technology=0
+15-two-full DisplayDevice WarningLevel=1
+15-two-full DisplayDevice BatteryLevel=1
+15-two-full DisplayDevice IconName=battery-full-charging-symbolic
+15-two-full DisplayDevice ChargeStartThreshold=0
+15-two-full DisplayDevice ChargeEndThreshold=0
+15-two-full DisplayDevice ChargeThresholdEnabled=false
+15-two-full DisplayDevice ChargeThresholdSupported=false
+15-two-full DisplayDevice ChargeThresholdSettingsSupported=0
+15-two-full DisplayDevice VoltageMinDesign=0
+15-two-full DisplayDevice VoltageMaxDesign=0
+15-two-full DisplayDevice CapacityLevel=
+15-two-full on-battery=true form=laptop
+16-desktop DisplayDevice NativePath=
+16-desktop DisplayDevice Vendor=
+16-desktop DisplayDevice Model=
+16-desktop DisplayDevice Serial=
+16-desktop DisplayDevice Type=0
+16-desktop DisplayDevice PowerSupply=false
+16-desktop DisplayDevice HasHistory=false
+16-desktop DisplayDevice HasStatistics=false
+16-desktop DisplayDevice Online=false
+16-desktop DisplayDevice Energy=0
+16-desktop DisplayDevice EnergyEmpty=0
+16-desktop DisplayDevice EnergyFull=0
+16-desktop DisplayDevice EnergyFullDesign=0
+16-desktop DisplayDevice EnergyRate=0
+16-desktop DisplayDevice Voltage=0
+16-desktop DisplayDevice ChargeCycles=0
+16-desktop DisplayDevice Luminosity=0
+16-desktop DisplayDevice TimeToEmpty=0
+16-desktop DisplayDevice TimeToFull=0
+16-desktop DisplayDevice Percentage=0
+16-desktop DisplayDevice Temperature=0
+16-desktop DisplayDevice IsPresent=false
+16-desktop DisplayDevice State=0
+16-desktop DisplayDevice IsRechargeable=false
+16-desktop DisplayDevice Capacity=0
+16-desktop DisplayDevice Technology=0
+16-desktop DisplayDevice WarningLevel=1
+16-desktop DisplayDevice BatteryLevel=1
+16-desktop DisplayDevice IconName=
+16-desktop DisplayDevice ChargeStartThreshold=0
+16-desktop DisplayDevice ChargeEndThreshold=0
+16-desktop DisplayDevice ChargeThresholdEnabled=false
+16-desktop DisplayDevice ChargeThresholdSupported=false
+16-desktop DisplayDevice ChargeThresholdSettingsSupported=0
+16-desktop DisplayDevice VoltageMinDesign=0
+16-desktop DisplayDevice VoltageMaxDesign=0
+16-desktop DisplayDevice CapacityLevel=
+16-desktop on-battery=false form=desktop
+17-nothing DisplayDevice NativePath=
+17-nothing DisplayDevice Vendor=
+17-nothing DisplayDevice Model=
+17-nothing DisplayDevice Serial=
+17-nothing DisplayDevice Type=0
+17-nothing DisplayDevice PowerSupply=false
+17-nothing DisplayDevice HasHistory=false
+17-nothing DisplayDevice HasStatistics=false
+17-nothing DisplayDevice Online=false
+17-nothing DisplayDevice Energy=0
+17-nothing DisplayDevice EnergyEmpty=0
+17-nothing DisplayDevice EnergyFull=0
+17-nothing DisplayDevice EnergyFullDesign=0
+17-nothing DisplayDevice EnergyRate=0
+17-nothing DisplayDevice Voltage=0
+17-nothing DisplayDevice ChargeCycles=0
+17-nothing DisplayDevice Luminosity=0
+17-nothing DisplayDevice TimeToEmpty=0
+17-nothing DisplayDevice TimeToFull=0
+17-nothing DisplayDevice Percentage=0
+17-nothing DisplayDevice Temperature=0
+17-nothing DisplayDevice IsPresent=false
+17-nothing DisplayDevice State=0
+17-nothing DisplayDevice IsRechargeable=false
+17-nothing DisplayDevice Capacity=0
+17-nothing DisplayDevice Technology=0
+17-nothing DisplayDevice WarningLevel=1
+17-nothing DisplayDevice BatteryLevel=1
+17-nothing DisplayDevice IconName=
+17-nothing DisplayDevice ChargeStartThreshold=0
+17-nothing DisplayDevice ChargeEndThreshold=0
+17-nothing DisplayDevice ChargeThresholdEnabled=false
+17-nothing DisplayDevice ChargeThresholdSupported=false
+17-nothing DisplayDevice ChargeThresholdSettingsSupported=0
+17-nothing DisplayDevice VoltageMinDesign=0
+17-nothing DisplayDevice VoltageMaxDesign=0
+17-nothing DisplayDevice CapacityLevel=
+17-nothing on-battery=false form=desktop
+decide "power-saver" laptop 0: power-saver power false true true 0 true false true
+decide "power-saver" laptop 1: power-saver power false true true 0 true false true
+decide "power-saver" laptop 2: power-saver power false true true 0 true false true
+decide "power-saver" laptop 3: power-saver power false true true 0 true false true
+decide "power-saver" laptop 4: power-saver power false true true 0 true false true
+decide "power-saver" laptop 5: power-saver power false true true 0 true false true
+decide "power-saver" laptop 6: power-saver power false true true 0 true false true
+decide "power-saver" laptop 7: power-saver power false true true 0 true false true
+decide "power-saver" laptop 8: power-saver balance-power false true true 0 false false true
+decide "power-saver" laptop 9: power-saver balance-power false true true 0 false false true
+decide "power-saver" laptop 10: power-saver balance-power false true true 0 false false true
+decide "power-saver" laptop 11: power-saver balance-power false true true 0 false false true
+decide "power-saver" laptop 12: power-saver balance-power false true true 0 false false true
+decide "power-saver" laptop 13: power-saver balance-power false true true 0 false false true
+decide "power-saver" laptop 14: power-saver balance-power false true true 0 false false true
+decide "power-saver" laptop 15: power-saver balance-power false true true 0 false false true
+decide "power-saver" laptop 16: power-saver power false true true 0 true false true
+decide "power-saver" laptop 17: power-saver power false true true 0 true false true
+decide "power-saver" laptop 18: power-saver power false true true 0 true false true
+decide "power-saver" laptop 19: power-saver power false true true 0 true false true
+decide "power-saver" laptop 20: power-saver power false true true 0 true false true
+decide "power-saver" laptop 21: power-saver power false true true 0 true false true
+decide "power-saver" laptop 22: power-saver power false true true 0 true false true
+decide "power-saver" laptop 23: power-saver power false true true 0 true false true
+decide "power-saver" laptop 24: power-saver power false true true 0 false false true
+decide "power-saver" laptop 25: power-saver power false true true 0 false false true
+decide "power-saver" laptop 26: power-saver power false true true 0 false false true
+decide "power-saver" laptop 27: power-saver power false true true 0 false false true
+decide "power-saver" laptop 28: power-saver power false true true 0 false false true
+decide "power-saver" laptop 29: power-saver power false true true 0 false false true
+decide "power-saver" laptop 30: power-saver power false true true 0 false false true
+decide "power-saver" laptop 31: power-saver power false true true 0 false false true
+decide "power-saver" desktop 0: power-saver power false true true 0 true false true
+decide "power-saver" desktop 1: power-saver power false true true 0 true false true
+decide "power-saver" desktop 2: power-saver power false true true 0 true false true
+decide "power-saver" desktop 3: power-saver power false true true 0 true false true
+decide "power-saver" desktop 4: power-saver power false true true 0 true false true
+decide "power-saver" desktop 5: power-saver power false true true 0 true false true
+decide "power-saver" desktop 6: power-saver power false true true 0 true false true
+decide "power-saver" desktop 7: power-saver power false true true 0 true false true
+decide "power-saver" desktop 8: power-saver balance-power false true true 0 false false true
+decide "power-saver" desktop 9: power-saver balance-power false true true 0 false false true
+decide "power-saver" desktop 10: power-saver balance-power false true true 0 false false true
+decide "power-saver" desktop 11: power-saver balance-power false true true 0 false false true
+decide "power-saver" desktop 12: power-saver balance-power false true true 0 false false true
+decide "power-saver" desktop 13: power-saver balance-power false true true 0 false false true
+decide "power-saver" desktop 14: power-saver balance-power false true true 0 false false true
+decide "power-saver" desktop 15: power-saver balance-power false true true 0 false false true
+decide "power-saver" desktop 16: power-saver power false true true 0 true false true
+decide "power-saver" desktop 17: power-saver power false true true 0 true false true
+decide "power-saver" desktop 18: power-saver power false true true 0 true false true
+decide "power-saver" desktop 19: power-saver power false true true 0 true false true
+decide "power-saver" desktop 20: power-saver power false true true 0 true false true
+decide "power-saver" desktop 21: power-saver power false true true 0 true false true
+decide "power-saver" desktop 22: power-saver power false true true 0 true false true
+decide "power-saver" desktop 23: power-saver power false true true 0 true false true
+decide "power-saver" desktop 24: power-saver power false true true 0 false false true
+decide "power-saver" desktop 25: power-saver power false true true 0 false false true
+decide "power-saver" desktop 26: power-saver power false true true 0 false false true
+decide "power-saver" desktop 27: power-saver power false true true 0 false false true
+decide "power-saver" desktop 28: power-saver power false true true 0 false false true
+decide "power-saver" desktop 29: power-saver power false true true 0 false false true
+decide "power-saver" desktop 30: power-saver power false true true 0 false false true
+decide "power-saver" desktop 31: power-saver power false true true 0 false false true
+decide "power-saver" phone 0: power-saver power false true true 6 true false true
+decide "power-saver" phone 1: power-saver power false true true 6 true false true
+decide "power-saver" phone 2: power-saver power false true true 6 true false true
+decide "power-saver" phone 3: power-saver power false true true 6 true false true
+decide "power-saver" phone 4: power-saver power false true true 6 true false true
+decide "power-saver" phone 5: power-saver power false true true 6 true false true
+decide "power-saver" phone 6: power-saver power false true true 6 true false true
+decide "power-saver" phone 7: power-saver power false true true 6 true false true
+decide "power-saver" phone 8: power-saver balance-power false true true 6 false false true
+decide "power-saver" phone 9: power-saver balance-power false true true 6 false false true
+decide "power-saver" phone 10: power-saver balance-power false true true 6 false false true
+decide "power-saver" phone 11: power-saver balance-power false true true 6 false false true
+decide "power-saver" phone 12: power-saver balance-power false true true 6 false false true
+decide "power-saver" phone 13: power-saver balance-power false true true 6 false false true
+decide "power-saver" phone 14: power-saver balance-power false true true 6 false false true
+decide "power-saver" phone 15: power-saver balance-power false true true 6 false false true
+decide "power-saver" phone 16: power-saver power false true true 6 true false true
+decide "power-saver" phone 17: power-saver power false true true 6 true false true
+decide "power-saver" phone 18: power-saver power false true true 6 true false true
+decide "power-saver" phone 19: power-saver power false true true 6 true false true
+decide "power-saver" phone 20: power-saver power false true true 6 true false true
+decide "power-saver" phone 21: power-saver power false true true 6 true false true
+decide "power-saver" phone 22: power-saver power false true true 6 true false true
+decide "power-saver" phone 23: power-saver power false true true 6 true false true
+decide "power-saver" phone 24: power-saver power false true true 6 false false true
+decide "power-saver" phone 25: power-saver power false true true 6 false false true
+decide "power-saver" phone 26: power-saver power false true true 6 false false true
+decide "power-saver" phone 27: power-saver power false true true 6 false false true
+decide "power-saver" phone 28: power-saver power false true true 6 false false true
+decide "power-saver" phone 29: power-saver power false true true 6 false false true
+decide "power-saver" phone 30: power-saver power false true true 6 false false true
+decide "power-saver" phone 31: power-saver power false true true 6 false false true
+decide "power-saver" tv 0: power-saver power false true false 0 true false true
+decide "power-saver" tv 1: power-saver power false true true 0 true false true
+decide "power-saver" tv 2: power-saver power false true false 0 true false true
+decide "power-saver" tv 3: power-saver power false true true 0 true false true
+decide "power-saver" tv 4: power-saver power false true false 0 true false true
+decide "power-saver" tv 5: power-saver power false true true 0 true false true
+decide "power-saver" tv 6: power-saver power false true false 0 true false true
+decide "power-saver" tv 7: power-saver power false true true 0 true false true
+decide "power-saver" tv 8: power-saver balance-power false true false 0 false false true
+decide "power-saver" tv 9: power-saver balance-power false true true 0 false false true
+decide "power-saver" tv 10: power-saver balance-power false true false 0 false false true
+decide "power-saver" tv 11: power-saver balance-power false true true 0 false false true
+decide "power-saver" tv 12: power-saver balance-power false true false 0 false false true
+decide "power-saver" tv 13: power-saver balance-power false true true 0 false false true
+decide "power-saver" tv 14: power-saver balance-power false true false 0 false false true
+decide "power-saver" tv 15: power-saver balance-power false true true 0 false false true
+decide "power-saver" tv 16: power-saver power false true false 0 true false true
+decide "power-saver" tv 17: power-saver power false true true 0 true false true
+decide "power-saver" tv 18: power-saver power false true false 0 true false true
+decide "power-saver" tv 19: power-saver power false true true 0 true false true
+decide "power-saver" tv 20: power-saver power false true false 0 true false true
+decide "power-saver" tv 21: power-saver power false true true 0 true false true
+decide "power-saver" tv 22: power-saver power false true false 0 true false true
+decide "power-saver" tv 23: power-saver power false true true 0 true false true
+decide "power-saver" tv 24: power-saver power false true false 0 false false true
+decide "power-saver" tv 25: power-saver power false true true 0 false false true
+decide "power-saver" tv 26: power-saver power false true false 0 false false true
+decide "power-saver" tv 27: power-saver power false true true 0 false false true
+decide "power-saver" tv 28: power-saver power false true false 0 false false true
+decide "power-saver" tv 29: power-saver power false true true 0 false false true
+decide "power-saver" tv 30: power-saver power false true false 0 false false true
+decide "power-saver" tv 31: power-saver power false true true 0 false false true
+decide "power-saver" headless 0: power-saver power false true true 4 true true true
+decide "power-saver" headless 1: power-saver power false true true 4 true true true
+decide "power-saver" headless 2: power-saver power false true true 4 true true true
+decide "power-saver" headless 3: power-saver power false true true 4 true true true
+decide "power-saver" headless 4: power-saver power false true true 4 true true true
+decide "power-saver" headless 5: power-saver power false true true 4 true true true
+decide "power-saver" headless 6: power-saver power false true true 4 true true true
+decide "power-saver" headless 7: power-saver power false true true 4 true true true
+decide "power-saver" headless 8: power-saver balance-power false true true 4 false true true
+decide "power-saver" headless 9: power-saver balance-power false true true 4 false true true
+decide "power-saver" headless 10: power-saver balance-power false true true 4 false true true
+decide "power-saver" headless 11: power-saver balance-power false true true 4 false true true
+decide "power-saver" headless 12: power-saver balance-power false true true 4 false true true
+decide "power-saver" headless 13: power-saver balance-power false true true 4 false true true
+decide "power-saver" headless 14: power-saver balance-power false true true 4 false true true
+decide "power-saver" headless 15: power-saver balance-power false true true 4 false true true
+decide "power-saver" headless 16: power-saver power false true true 4 true true true
+decide "power-saver" headless 17: power-saver power false true true 4 true true true
+decide "power-saver" headless 18: power-saver power false true true 4 true true true
+decide "power-saver" headless 19: power-saver power false true true 4 true true true
+decide "power-saver" headless 20: power-saver power false true true 4 true true true
+decide "power-saver" headless 21: power-saver power false true true 4 true true true
+decide "power-saver" headless 22: power-saver power false true true 4 true true true
+decide "power-saver" headless 23: power-saver power false true true 4 true true true
+decide "power-saver" headless 24: power-saver power false true true 4 false true true
+decide "power-saver" headless 25: power-saver power false true true 4 false true true
+decide "power-saver" headless 26: power-saver power false true true 4 false true true
+decide "power-saver" headless 27: power-saver power false true true 4 false true true
+decide "power-saver" headless 28: power-saver power false true true 4 false true true
+decide "power-saver" headless 29: power-saver power false true true 4 false true true
+decide "power-saver" headless 30: power-saver power false true true 4 false true true
+decide "power-saver" headless 31: power-saver power false true true 4 false true true
+decide "balanced" laptop 0: balanced balance-performance true true true 0 false false false
+decide "balanced" laptop 1: balanced balance-performance true true true 0 true false true
+decide "balanced" laptop 2: balanced balance-performance true true true 0 false false false
+decide "balanced" laptop 3: balanced balance-power true true true 0 true false true
+decide "balanced" laptop 4: balanced power true true true 0 false false true
+decide "balanced" laptop 5: balanced power true true true 0 true false true
+decide "balanced" laptop 6: balanced power true true true 0 false false true
+decide "balanced" laptop 7: balanced power true true true 0 true false true
+decide "balanced" laptop 8: balanced balance-performance true true true 0 false false false
+decide "balanced" laptop 9: balanced balance-performance true true true 0 false false true
+decide "balanced" laptop 10: balanced balance-performance true true true 0 false false false
+decide "balanced" laptop 11: balanced balance-power true true true 0 false false true
+decide "balanced" laptop 12: balanced balance-power true true true 0 false false true
+decide "balanced" laptop 13: balanced balance-power true true true 0 false false true
+decide "balanced" laptop 14: balanced balance-power true true true 0 false false true
+decide "balanced" laptop 15: balanced balance-power true true true 0 false false true
+decide "balanced" laptop 16: balanced balance-performance true true true 0 false false false
+decide "balanced" laptop 17: balanced balance-performance true true true 0 true false true
+decide "balanced" laptop 18: balanced balance-performance true true true 0 false false false
+decide "balanced" laptop 19: balanced balance-power true true true 0 true false true
+decide "balanced" laptop 20: balanced power true true true 0 false false true
+decide "balanced" laptop 21: balanced power true true true 0 true false true
+decide "balanced" laptop 22: balanced power true true true 0 false false true
+decide "balanced" laptop 23: balanced power true true true 0 true false true
+decide "balanced" laptop 24: balanced balance-performance true true true 0 false false false
+decide "balanced" laptop 25: balanced balance-performance true true true 0 false false true
+decide "balanced" laptop 26: balanced balance-performance true true true 0 false false false
+decide "balanced" laptop 27: balanced balance-power true true true 0 false false true
+decide "balanced" laptop 28: balanced power true true true 0 false false true
+decide "balanced" laptop 29: balanced power true true true 0 false false true
+decide "balanced" laptop 30: balanced power true true true 0 false false true
+decide "balanced" laptop 31: balanced power true true true 0 false false true
+decide "balanced" desktop 0: balanced balance-performance true true true 0 false false false
+decide "balanced" desktop 1: balanced balance-performance true true true 0 true false true
+decide "balanced" desktop 2: balanced balance-performance true true true 0 false false false
+decide "balanced" desktop 3: balanced balance-power true true true 0 true false true
+decide "balanced" desktop 4: balanced power true true true 0 false false true
+decide "balanced" desktop 5: balanced power true true true 0 true false true
+decide "balanced" desktop 6: balanced power true true true 0 false false true
+decide "balanced" desktop 7: balanced power true true true 0 true false true
+decide "balanced" desktop 8: balanced balance-performance true true true 0 false false false
+decide "balanced" desktop 9: balanced balance-performance true true true 0 false false true
+decide "balanced" desktop 10: balanced balance-performance true true true 0 false false false
+decide "balanced" desktop 11: balanced balance-power true true true 0 false false true
+decide "balanced" desktop 12: balanced balance-power true true true 0 false false true
+decide "balanced" desktop 13: balanced balance-power true true true 0 false false true
+decide "balanced" desktop 14: balanced balance-power true true true 0 false false true
+decide "balanced" desktop 15: balanced balance-power true true true 0 false false true
+decide "balanced" desktop 16: balanced balance-performance true true true 0 false false false
+decide "balanced" desktop 17: balanced balance-performance true true true 0 true false true
+decide "balanced" desktop 18: balanced balance-performance true true true 0 false false false
+decide "balanced" desktop 19: balanced balance-power true true true 0 true false true
+decide "balanced" desktop 20: balanced power true true true 0 false false true
+decide "balanced" desktop 21: balanced power true true true 0 true false true
+decide "balanced" desktop 22: balanced power true true true 0 false false true
+decide "balanced" desktop 23: balanced power true true true 0 true false true
+decide "balanced" desktop 24: balanced balance-performance true true true 0 false false false
+decide "balanced" desktop 25: balanced balance-performance true true true 0 false false true
+decide "balanced" desktop 26: balanced balance-performance true true true 0 false false false
+decide "balanced" desktop 27: balanced balance-power true true true 0 false false true
+decide "balanced" desktop 28: balanced power true true true 0 false false true
+decide "balanced" desktop 29: balanced power true true true 0 false false true
+decide "balanced" desktop 30: balanced power true true true 0 false false true
+decide "balanced" desktop 31: balanced power true true true 0 false false true
+decide "balanced" phone 0: balanced balance-performance true true true 6 true false true
+decide "balanced" phone 1: balanced balance-performance true true true 6 true false true
+decide "balanced" phone 2: balanced balance-performance true true true 6 true false true
+decide "balanced" phone 3: balanced balance-power true true true 6 true false true
+decide "balanced" phone 4: balanced power true true true 6 true false true
+decide "balanced" phone 5: balanced power true true true 6 true false true
+decide "balanced" phone 6: balanced power true true true 6 true false true
+decide "balanced" phone 7: balanced power true true true 6 true false true
+decide "balanced" phone 8: balanced balance-performance true true true 6 false false true
+decide "balanced" phone 9: balanced balance-performance true true true 6 false false true
+decide "balanced" phone 10: balanced balance-performance true true true 6 false false true
+decide "balanced" phone 11: balanced balance-power true true true 6 false false true
+decide "balanced" phone 12: balanced balance-power true true true 6 false false true
+decide "balanced" phone 13: balanced balance-power true true true 6 false false true
+decide "balanced" phone 14: balanced balance-power true true true 6 false false true
+decide "balanced" phone 15: balanced balance-power true true true 6 false false true
+decide "balanced" phone 16: balanced balance-performance true true true 6 true false true
+decide "balanced" phone 17: balanced balance-performance true true true 6 true false true
+decide "balanced" phone 18: balanced balance-performance true true true 6 true false true
+decide "balanced" phone 19: balanced balance-power true true true 6 true false true
+decide "balanced" phone 20: balanced power true true true 6 true false true
+decide "balanced" phone 21: balanced power true true true 6 true false true
+decide "balanced" phone 22: balanced power true true true 6 true false true
+decide "balanced" phone 23: balanced power true true true 6 true false true
+decide "balanced" phone 24: balanced balance-performance true true true 6 false false true
+decide "balanced" phone 25: balanced balance-performance true true true 6 false false true
+decide "balanced" phone 26: balanced balance-performance true true true 6 false false true
+decide "balanced" phone 27: balanced balance-power true true true 6 false false true
+decide "balanced" phone 28: balanced power true true true 6 false false true
+decide "balanced" phone 29: balanced power true true true 6 false false true
+decide "balanced" phone 30: balanced power true true true 6 false false true
+decide "balanced" phone 31: balanced power true true true 6 false false true
+decide "balanced" tv 0: balanced balance-performance true true false 0 false false false
+decide "balanced" tv 1: balanced balance-performance true true true 0 true false true
+decide "balanced" tv 2: balanced balance-performance true true false 0 false false false
+decide "balanced" tv 3: balanced balance-power true true true 0 true false true
+decide "balanced" tv 4: balanced power true true false 0 false false true
+decide "balanced" tv 5: balanced power true true true 0 true false true
+decide "balanced" tv 6: balanced power true true false 0 false false true
+decide "balanced" tv 7: balanced power true true true 0 true false true
+decide "balanced" tv 8: balanced balance-performance true true false 0 false false false
+decide "balanced" tv 9: balanced balance-performance true true true 0 false false true
+decide "balanced" tv 10: balanced balance-performance true true false 0 false false false
+decide "balanced" tv 11: balanced balance-power true true true 0 false false true
+decide "balanced" tv 12: balanced balance-power true true false 0 false false true
+decide "balanced" tv 13: balanced balance-power true true true 0 false false true
+decide "balanced" tv 14: balanced balance-power true true false 0 false false true
+decide "balanced" tv 15: balanced balance-power true true true 0 false false true
+decide "balanced" tv 16: balanced balance-performance true true false 0 false false false
+decide "balanced" tv 17: balanced balance-performance true true true 0 true false true
+decide "balanced" tv 18: balanced balance-performance true true false 0 false false false
+decide "balanced" tv 19: balanced balance-power true true true 0 true false true
+decide "balanced" tv 20: balanced power true true false 0 false false true
+decide "balanced" tv 21: balanced power true true true 0 true false true
+decide "balanced" tv 22: balanced power true true false 0 false false true
+decide "balanced" tv 23: balanced power true true true 0 true false true
+decide "balanced" tv 24: balanced balance-performance true true false 0 false false false
+decide "balanced" tv 25: balanced balance-performance true true true 0 false false true
+decide "balanced" tv 26: balanced balance-performance true true false 0 false false false
+decide "balanced" tv 27: balanced balance-power true true true 0 false false true
+decide "balanced" tv 28: balanced power true true false 0 false false true
+decide "balanced" tv 29: balanced power true true true 0 false false true
+decide "balanced" tv 30: balanced power true true false 0 false false true
+decide "balanced" tv 31: balanced power true true true 0 false false true
+decide "balanced" headless 0: balanced power true true true 4 true true true
+decide "balanced" headless 1: balanced power true true true 4 true true true
+decide "balanced" headless 2: balanced power true true true 4 true true true
+decide "balanced" headless 3: balanced power true true true 4 true true true
+decide "balanced" headless 4: balanced power true true true 4 true true true
+decide "balanced" headless 5: balanced power true true true 4 true true true
+decide "balanced" headless 6: balanced power true true true 4 true true true
+decide "balanced" headless 7: balanced power true true true 4 true true true
+decide "balanced" headless 8: balanced balance-power true true true 4 false true true
+decide "balanced" headless 9: balanced balance-power true true true 4 false true true
+decide "balanced" headless 10: balanced balance-power true true true 4 false true true
+decide "balanced" headless 11: balanced balance-power true true true 4 false true true
+decide "balanced" headless 12: balanced balance-power true true true 4 false true true
+decide "balanced" headless 13: balanced balance-power true true true 4 false true true
+decide "balanced" headless 14: balanced balance-power true true true 4 false true true
+decide "balanced" headless 15: balanced balance-power true true true 4 false true true
+decide "balanced" headless 16: balanced power true true true 4 true true true
+decide "balanced" headless 17: balanced power true true true 4 true true true
+decide "balanced" headless 18: balanced power true true true 4 true true true
+decide "balanced" headless 19: balanced power true true true 4 true true true
+decide "balanced" headless 20: balanced power true true true 4 true true true
+decide "balanced" headless 21: balanced power true true true 4 true true true
+decide "balanced" headless 22: balanced power true true true 4 true true true
+decide "balanced" headless 23: balanced power true true true 4 true true true
+decide "balanced" headless 24: balanced power true true true 4 false true true
+decide "balanced" headless 25: balanced power true true true 4 false true true
+decide "balanced" headless 26: balanced power true true true 4 false true true
+decide "balanced" headless 27: balanced power true true true 4 false true true
+decide "balanced" headless 28: balanced power true true true 4 false true true
+decide "balanced" headless 29: balanced power true true true 4 false true true
+decide "balanced" headless 30: balanced power true true true 4 false true true
+decide "balanced" headless 31: balanced power true true true 4 false true true
+decide "performance" laptop 0: performance performance true false false 0 false false false
+decide "performance" laptop 1: performance performance true false false 0 true false false
+decide "performance" laptop 2: performance performance true false false 0 false false false
+decide "performance" laptop 3: performance performance true false false 0 true false false
+decide "performance" laptop 4: performance performance true false false 0 false false false
+decide "performance" laptop 5: performance performance true false false 0 true false false
+decide "performance" laptop 6: performance performance true false false 0 false false false
+decide "performance" laptop 7: performance performance true false false 0 true false false
+decide "performance" laptop 8: performance performance true false false 0 false false false
+decide "performance" laptop 9: performance performance true false false 0 false false false
+decide "performance" laptop 10: performance performance true false false 0 false false false
+decide "performance" laptop 11: performance performance true false false 0 false false false
+decide "performance" laptop 12: performance performance true false false 0 false false false
+decide "performance" laptop 13: performance performance true false false 0 false false false
+decide "performance" laptop 14: performance performance true false false 0 false false false
+decide "performance" laptop 15: performance performance true false false 0 false false false
+decide "performance" laptop 16: performance performance true false false 0 false false false
+decide "performance" laptop 17: performance performance true false false 0 true false false
+decide "performance" laptop 18: performance performance true false false 0 false false false
+decide "performance" laptop 19: performance performance true false false 0 true false false
+decide "performance" laptop 20: performance performance true false false 0 false false false
+decide "performance" laptop 21: performance performance true false false 0 true false false
+decide "performance" laptop 22: performance performance true false false 0 false false false
+decide "performance" laptop 23: performance performance true false false 0 true false false
+decide "performance" laptop 24: performance performance true false false 0 false false false
+decide "performance" laptop 25: performance performance true false false 0 false false false
+decide "performance" laptop 26: performance performance true false false 0 false false false
+decide "performance" laptop 27: performance performance true false false 0 false false false
+decide "performance" laptop 28: performance performance true false false 0 false false false
+decide "performance" laptop 29: performance performance true false false 0 false false false
+decide "performance" laptop 30: performance performance true false false 0 false false false
+decide "performance" laptop 31: performance performance true false false 0 false false false
+decide "performance" desktop 0: performance performance true false false 0 false false false
+decide "performance" desktop 1: performance performance true false false 0 true false false
+decide "performance" desktop 2: performance performance true false false 0 false false false
+decide "performance" desktop 3: performance performance true false false 0 true false false
+decide "performance" desktop 4: performance performance true false false 0 false false false
+decide "performance" desktop 5: performance performance true false false 0 true false false
+decide "performance" desktop 6: performance performance true false false 0 false false false
+decide "performance" desktop 7: performance performance true false false 0 true false false
+decide "performance" desktop 8: performance performance true false false 0 false false false
+decide "performance" desktop 9: performance performance true false false 0 false false false
+decide "performance" desktop 10: performance performance true false false 0 false false false
+decide "performance" desktop 11: performance performance true false false 0 false false false
+decide "performance" desktop 12: performance performance true false false 0 false false false
+decide "performance" desktop 13: performance performance true false false 0 false false false
+decide "performance" desktop 14: performance performance true false false 0 false false false
+decide "performance" desktop 15: performance performance true false false 0 false false false
+decide "performance" desktop 16: performance performance true false false 0 false false false
+decide "performance" desktop 17: performance performance true false false 0 true false false
+decide "performance" desktop 18: performance performance true false false 0 false false false
+decide "performance" desktop 19: performance performance true false false 0 true false false
+decide "performance" desktop 20: performance performance true false false 0 false false false
+decide "performance" desktop 21: performance performance true false false 0 true false false
+decide "performance" desktop 22: performance performance true false false 0 false false false
+decide "performance" desktop 23: performance performance true false false 0 true false false
+decide "performance" desktop 24: performance performance true false false 0 false false false
+decide "performance" desktop 25: performance performance true false false 0 false false false
+decide "performance" desktop 26: performance performance true false false 0 false false false
+decide "performance" desktop 27: performance performance true false false 0 false false false
+decide "performance" desktop 28: performance performance true false false 0 false false false
+decide "performance" desktop 29: performance performance true false false 0 false false false
+decide "performance" desktop 30: performance performance true false false 0 false false false
+decide "performance" desktop 31: performance performance true false false 0 false false false
+decide "performance" phone 0: performance performance true true true 0 true false false
+decide "performance" phone 1: performance performance true true true 0 true false false
+decide "performance" phone 2: performance performance true true true 0 true false false
+decide "performance" phone 3: performance performance true true true 0 true false false
+decide "performance" phone 4: performance performance true true true 0 true false false
+decide "performance" phone 5: performance performance true true true 0 true false false
+decide "performance" phone 6: performance performance true true true 0 true false false
+decide "performance" phone 7: performance performance true true true 0 true false false
+decide "performance" phone 8: performance performance true true true 0 false false false
+decide "performance" phone 9: performance performance true true true 0 false false false
+decide "performance" phone 10: performance performance true true true 0 false false false
+decide "performance" phone 11: performance performance true true true 0 false false false
+decide "performance" phone 12: performance performance true true true 0 false false false
+decide "performance" phone 13: performance performance true true true 0 false false false
+decide "performance" phone 14: performance performance true true true 0 false false false
+decide "performance" phone 15: performance performance true true true 0 false false false
+decide "performance" phone 16: performance performance true true true 0 true false false
+decide "performance" phone 17: performance performance true true true 0 true false false
+decide "performance" phone 18: performance performance true true true 0 true false false
+decide "performance" phone 19: performance performance true true true 0 true false false
+decide "performance" phone 20: performance performance true true true 0 true false false
+decide "performance" phone 21: performance performance true true true 0 true false false
+decide "performance" phone 22: performance performance true true true 0 true false false
+decide "performance" phone 23: performance performance true true true 0 true false false
+decide "performance" phone 24: performance performance true true true 0 false false false
+decide "performance" phone 25: performance performance true true true 0 false false false
+decide "performance" phone 26: performance performance true true true 0 false false false
+decide "performance" phone 27: performance performance true true true 0 false false false
+decide "performance" phone 28: performance performance true true true 0 false false false
+decide "performance" phone 29: performance performance true true true 0 false false false
+decide "performance" phone 30: performance performance true true true 0 false false false
+decide "performance" phone 31: performance performance true true true 0 false false false
+decide "performance" tv 0: performance performance true true false 0 false false false
+decide "performance" tv 1: performance performance true true true 0 true false false
+decide "performance" tv 2: performance performance true true false 0 false false false
+decide "performance" tv 3: performance performance true true true 0 true false false
+decide "performance" tv 4: performance performance true true false 0 false false false
+decide "performance" tv 5: performance performance true true true 0 true false false
+decide "performance" tv 6: performance performance true true false 0 false false false
+decide "performance" tv 7: performance performance true true true 0 true false false
+decide "performance" tv 8: performance performance true true false 0 false false false
+decide "performance" tv 9: performance performance true true true 0 false false false
+decide "performance" tv 10: performance performance true true false 0 false false false
+decide "performance" tv 11: performance performance true true true 0 false false false
+decide "performance" tv 12: performance performance true true false 0 false false false
+decide "performance" tv 13: performance performance true true true 0 false false false
+decide "performance" tv 14: performance performance true true false 0 false false false
+decide "performance" tv 15: performance performance true true true 0 false false false
+decide "performance" tv 16: performance performance true true false 0 false false false
+decide "performance" tv 17: performance performance true true true 0 true false false
+decide "performance" tv 18: performance performance true true false 0 false false false
+decide "performance" tv 19: performance performance true true true 0 true false false
+decide "performance" tv 20: performance performance true true false 0 false false false
+decide "performance" tv 21: performance performance true true true 0 true false false
+decide "performance" tv 22: performance performance true true false 0 false false false
+decide "performance" tv 23: performance performance true true true 0 true false false
+decide "performance" tv 24: performance performance true true false 0 false false false
+decide "performance" tv 25: performance performance true true true 0 false false false
+decide "performance" tv 26: performance performance true true false 0 false false false
+decide "performance" tv 27: performance performance true true true 0 false false false
+decide "performance" tv 28: performance performance true true false 0 false false false
+decide "performance" tv 29: performance performance true true true 0 false false false
+decide "performance" tv 30: performance performance true true false 0 false false false
+decide "performance" tv 31: performance performance true true true 0 false false false
+decide "performance" headless 0: performance performance true false false 0 true true false
+decide "performance" headless 1: performance performance true false false 0 true true false
+decide "performance" headless 2: performance performance true false false 0 true true false
+decide "performance" headless 3: performance performance true false false 0 true true false
+decide "performance" headless 4: performance performance true false false 0 true true false
+decide "performance" headless 5: performance performance true false false 0 true true false
+decide "performance" headless 6: performance performance true false false 0 true true false
+decide "performance" headless 7: performance performance true false false 0 true true false
+decide "performance" headless 8: performance performance true false false 0 false true false
+decide "performance" headless 9: performance performance true false false 0 false true false
+decide "performance" headless 10: performance performance true false false 0 false true false
+decide "performance" headless 11: performance performance true false false 0 false true false
+decide "performance" headless 12: performance performance true false false 0 false true false
+decide "performance" headless 13: performance performance true false false 0 false true false
+decide "performance" headless 14: performance performance true false false 0 false true false
+decide "performance" headless 15: performance performance true false false 0 false true false
+decide "performance" headless 16: performance performance true false false 0 true true false
+decide "performance" headless 17: performance performance true false false 0 true true false
+decide "performance" headless 18: performance performance true false false 0 true true false
+decide "performance" headless 19: performance performance true false false 0 true true false
+decide "performance" headless 20: performance performance true false false 0 true true false
+decide "performance" headless 21: performance performance true false false 0 true true false
+decide "performance" headless 22: performance performance true false false 0 true true false
+decide "performance" headless 23: performance performance true false false 0 true true false
+decide "performance" headless 24: performance performance true false false 0 false true false
+decide "performance" headless 25: performance performance true false false 0 false true false
+decide "performance" headless 26: performance performance true false false 0 false true false
+decide "performance" headless 27: performance performance true false false 0 false true false
+decide "performance" headless 28: performance performance true false false 0 false true false
+decide "performance" headless 29: performance performance true false false 0 false true false
+decide "performance" headless 30: performance performance true false false 0 false true false
+decide "performance" headless 31: performance performance true false false 0 false true false
+decide "" laptop 0:  balance-performance true true true 0 false false false
+decide "" laptop 1:  balance-performance true true true 0 true false true
+decide "" laptop 2:  balance-performance true true true 0 false false false
+decide "" laptop 3:  balance-power true true true 0 true false true
+decide "" laptop 4:  power true true true 0 false false true
+decide "" laptop 5:  power true true true 0 true false true
+decide "" laptop 6:  power true true true 0 false false true
+decide "" laptop 7:  power true true true 0 true false true
+decide "" laptop 8:  balance-performance true true true 0 false false false
+decide "" laptop 9:  balance-performance true true true 0 false false true
+decide "" laptop 10:  balance-performance true true true 0 false false false
+decide "" laptop 11:  balance-power true true true 0 false false true
+decide "" laptop 12:  balance-power true true true 0 false false true
+decide "" laptop 13:  balance-power true true true 0 false false true
+decide "" laptop 14:  balance-power true true true 0 false false true
+decide "" laptop 15:  balance-power true true true 0 false false true
+decide "" laptop 16:  balance-performance true true true 0 false false false
+decide "" laptop 17:  balance-performance true true true 0 true false true
+decide "" laptop 18:  balance-performance true true true 0 false false false
+decide "" laptop 19:  balance-power true true true 0 true false true
+decide "" laptop 20:  power true true true 0 false false true
+decide "" laptop 21:  power true true true 0 true false true
+decide "" laptop 22:  power true true true 0 false false true
+decide "" laptop 23:  power true true true 0 true false true
+decide "" laptop 24:  balance-performance true true true 0 false false false
+decide "" laptop 25:  balance-performance true true true 0 false false true
+decide "" laptop 26:  balance-performance true true true 0 false false false
+decide "" laptop 27:  balance-power true true true 0 false false true
+decide "" laptop 28:  power true true true 0 false false true
+decide "" laptop 29:  power true true true 0 false false true
+decide "" laptop 30:  power true true true 0 false false true
+decide "" laptop 31:  power true true true 0 false false true
+decide "" desktop 0:  balance-performance true true true 0 false false false
+decide "" desktop 1:  balance-performance true true true 0 true false true
+decide "" desktop 2:  balance-performance true true true 0 false false false
+decide "" desktop 3:  balance-power true true true 0 true false true
+decide "" desktop 4:  power true true true 0 false false true
+decide "" desktop 5:  power true true true 0 true false true
+decide "" desktop 6:  power true true true 0 false false true
+decide "" desktop 7:  power true true true 0 true false true
+decide "" desktop 8:  balance-performance true true true 0 false false false
+decide "" desktop 9:  balance-performance true true true 0 false false true
+decide "" desktop 10:  balance-performance true true true 0 false false false
+decide "" desktop 11:  balance-power true true true 0 false false true
+decide "" desktop 12:  balance-power true true true 0 false false true
+decide "" desktop 13:  balance-power true true true 0 false false true
+decide "" desktop 14:  balance-power true true true 0 false false true
+decide "" desktop 15:  balance-power true true true 0 false false true
+decide "" desktop 16:  balance-performance true true true 0 false false false
+decide "" desktop 17:  balance-performance true true true 0 true false true
+decide "" desktop 18:  balance-performance true true true 0 false false false
+decide "" desktop 19:  balance-power true true true 0 true false true
+decide "" desktop 20:  power true true true 0 false false true
+decide "" desktop 21:  power true true true 0 true false true
+decide "" desktop 22:  power true true true 0 false false true
+decide "" desktop 23:  power true true true 0 true false true
+decide "" desktop 24:  balance-performance true true true 0 false false false
+decide "" desktop 25:  balance-performance true true true 0 false false true
+decide "" desktop 26:  balance-performance true true true 0 false false false
+decide "" desktop 27:  balance-power true true true 0 false false true
+decide "" desktop 28:  power true true true 0 false false true
+decide "" desktop 29:  power true true true 0 false false true
+decide "" desktop 30:  power true true true 0 false false true
+decide "" desktop 31:  power true true true 0 false false true
+decide "" phone 0:  balance-performance true true true 6 true false true
+decide "" phone 1:  balance-performance true true true 6 true false true
+decide "" phone 2:  balance-performance true true true 6 true false true
+decide "" phone 3:  balance-power true true true 6 true false true
+decide "" phone 4:  power true true true 6 true false true
+decide "" phone 5:  power true true true 6 true false true
+decide "" phone 6:  power true true true 6 true false true
+decide "" phone 7:  power true true true 6 true false true
+decide "" phone 8:  balance-performance true true true 6 false false true
+decide "" phone 9:  balance-performance true true true 6 false false true
+decide "" phone 10:  balance-performance true true true 6 false false true
+decide "" phone 11:  balance-power true true true 6 false false true
+decide "" phone 12:  balance-power true true true 6 false false true
+decide "" phone 13:  balance-power true true true 6 false false true
+decide "" phone 14:  balance-power true true true 6 false false true
+decide "" phone 15:  balance-power true true true 6 false false true
+decide "" phone 16:  balance-performance true true true 6 true false true
+decide "" phone 17:  balance-performance true true true 6 true false true
+decide "" phone 18:  balance-performance true true true 6 true false true
+decide "" phone 19:  balance-power true true true 6 true false true
+decide "" phone 20:  power true true true 6 true false true
+decide "" phone 21:  power true true true 6 true false true
+decide "" phone 22:  power true true true 6 true false true
+decide "" phone 23:  power true true true 6 true false true
+decide "" phone 24:  balance-performance true true true 6 false false true
+decide "" phone 25:  balance-performance true true true 6 false false true
+decide "" phone 26:  balance-performance true true true 6 false false true
+decide "" phone 27:  balance-power true true true 6 false false true
+decide "" phone 28:  power true true true 6 false false true
+decide "" phone 29:  power true true true 6 false false true
+decide "" phone 30:  power true true true 6 false false true
+decide "" phone 31:  power true true true 6 false false true
+decide "" tv 0:  balance-performance true true false 0 false false false
+decide "" tv 1:  balance-performance true true true 0 true false true
+decide "" tv 2:  balance-performance true true false 0 false false false
+decide "" tv 3:  balance-power true true true 0 true false true
+decide "" tv 4:  power true true false 0 false false true
+decide "" tv 5:  power true true true 0 true false true
+decide "" tv 6:  power true true false 0 false false true
+decide "" tv 7:  power true true true 0 true false true
+decide "" tv 8:  balance-performance true true false 0 false false false
+decide "" tv 9:  balance-performance true true true 0 false false true
+decide "" tv 10:  balance-performance true true false 0 false false false
+decide "" tv 11:  balance-power true true true 0 false false true
+decide "" tv 12:  balance-power true true false 0 false false true
+decide "" tv 13:  balance-power true true true 0 false false true
+decide "" tv 14:  balance-power true true false 0 false false true
+decide "" tv 15:  balance-power true true true 0 false false true
+decide "" tv 16:  balance-performance true true false 0 false false false
+decide "" tv 17:  balance-performance true true true 0 true false true
+decide "" tv 18:  balance-performance true true false 0 false false false
+decide "" tv 19:  balance-power true true true 0 true false true
+decide "" tv 20:  power true true false 0 false false true
+decide "" tv 21:  power true true true 0 true false true
+decide "" tv 22:  power true true false 0 false false true
+decide "" tv 23:  power true true true 0 true false true
+decide "" tv 24:  balance-performance true true false 0 false false false
+decide "" tv 25:  balance-performance true true true 0 false false true
+decide "" tv 26:  balance-performance true true false 0 false false false
+decide "" tv 27:  balance-power true true true 0 false false true
+decide "" tv 28:  power true true false 0 false false true
+decide "" tv 29:  power true true true 0 false false true
+decide "" tv 30:  power true true false 0 false false true
+decide "" tv 31:  power true true true 0 false false true
+decide "" headless 0:  power true true true 4 true true true
+decide "" headless 1:  power true true true 4 true true true
+decide "" headless 2:  power true true true 4 true true true
+decide "" headless 3:  power true true true 4 true true true
+decide "" headless 4:  power true true true 4 true true true
+decide "" headless 5:  power true true true 4 true true true
+decide "" headless 6:  power true true true 4 true true true
+decide "" headless 7:  power true true true 4 true true true
+decide "" headless 8:  balance-power true true true 4 false true true
+decide "" headless 9:  balance-power true true true 4 false true true
+decide "" headless 10:  balance-power true true true 4 false true true
+decide "" headless 11:  balance-power true true true 4 false true true
+decide "" headless 12:  balance-power true true true 4 false true true
+decide "" headless 13:  balance-power true true true 4 false true true
+decide "" headless 14:  balance-power true true true 4 false true true
+decide "" headless 15:  balance-power true true true 4 false true true
+decide "" headless 16:  power true true true 4 true true true
+decide "" headless 17:  power true true true 4 true true true
+decide "" headless 18:  power true true true 4 true true true
+decide "" headless 19:  power true true true 4 true true true
+decide "" headless 20:  power true true true 4 true true true
+decide "" headless 21:  power true true true 4 true true true
+decide "" headless 22:  power true true true 4 true true true
+decide "" headless 23:  power true true true 4 true true true
+decide "" headless 24:  power true true true 4 false true true
+decide "" headless 25:  power true true true 4 false true true
+decide "" headless 26:  power true true true 4 false true true
+decide "" headless 27:  power true true true 4 false true true
+decide "" headless 28:  power true true true 4 false true true
+decide "" headless 29:  power true true true 4 false true true
+decide "" headless 30:  power true true true 4 false true true
+decide "" headless 31:  power true true true 4 false true true
+form "laptop" true
+form "desktop" true
+form "phone" true
+form "tv" true
+form "headless" true
+form "" false
+form "Laptop" false
+form "server" false

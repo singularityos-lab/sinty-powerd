@@ -1,0 +1,724 @@
+package sinty.power
+
+import reals
+import std.collections
+import std.fs
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+// The kinds of device UPower knows.
+fn KindUnknown() u32 {
+    0
+}
+
+fn KindLinePower() u32 {
+    1
+}
+
+fn KindBattery() u32 {
+    2
+}
+
+fn KindMouse() u32 {
+    5
+}
+
+fn KindKeyboard() u32 {
+    6
+}
+
+// The states of a battery.
+fn StateUnknown() u32 {
+    0
+}
+
+fn StateCharging() u32 {
+    1
+}
+
+fn StateDischarging() u32 {
+    2
+}
+
+fn StateEmpty() u32 {
+    3
+}
+
+fn StateFullyCharged() u32 {
+    4
+}
+
+fn StatePendingCharge() u32 {
+    5
+}
+
+// How worried to be about a battery.
+fn WarningNone() u32 {
+    1
+}
+
+fn WarningLow() u32 {
+    3
+}
+
+fn WarningCritical() u32 {
+    4
+}
+
+fn WarningAction() u32 {
+    5
+}
+
+// The charge levels that mean low, critical and time to act, and the
+// window a battery is kept in when its charge is limited.
+struct ChargePolicy {
+    PercentageLow f64
+    PercentageCritical f64
+    PercentageAction f64
+    ChargeStart u32
+    ChargeEnd u32
+}
+
+// Returns the levels Sinty ships with.
+fn DefaultChargePolicy() ChargePolicy {
+    ChargePolicy {
+        PercentageLow = 20.0
+        PercentageCritical = 5.0
+        PercentageAction = 2.0
+        ChargeStart = 75
+        ChargeEnd = 80
+    }
+}
+
+// One source of power, with the properties UPower publishes for it.
+struct Device {
+    ID String
+    NativePath String
+    Vendor String
+    Model String
+    Serial String
+    UpdateTime u64
+    Type u32
+    PowerSupply bool
+    HasHistory bool
+    HasStatistics bool
+    Online bool
+    Energy f64
+    EnergyEmpty f64
+    EnergyFull f64
+    EnergyFullDesign f64
+    EnergyRate f64
+    Voltage f64
+    ChargeCycles i32
+    Luminosity f64
+    TimeToEmpty i64
+    TimeToFull i64
+    Percentage f64
+    Temperature f64
+    IsPresent bool
+    State u32
+    IsRechargeable bool
+    Capacity f64
+    Technology u32
+    WarningLevel u32
+    BatteryLevel u32
+    IconName String
+    ChargeStartThreshold u32
+    ChargeEndThreshold u32
+    ChargeThresholdEnabled bool
+    ChargeThresholdSupported bool
+    ChargeThresholdSettingsSupported u32
+    VoltageMinDesign f64
+    VoltageMaxDesign f64
+    CapacityLevel String
+
+    // Returns a copy of the device.
+    fn Copy(self) Device {
+        Device {
+            ID = text.Copy(self.ID)
+            NativePath = text.Copy(self.NativePath)
+            Vendor = text.Copy(self.Vendor)
+            Model = text.Copy(self.Model)
+            Serial = text.Copy(self.Serial)
+            UpdateTime = self.UpdateTime
+            Type = self.Type
+            PowerSupply = self.PowerSupply
+            HasHistory = self.HasHistory
+            HasStatistics = self.HasStatistics
+            Online = self.Online
+            Energy = self.Energy
+            EnergyEmpty = self.EnergyEmpty
+            EnergyFull = self.EnergyFull
+            EnergyFullDesign = self.EnergyFullDesign
+            EnergyRate = self.EnergyRate
+            Voltage = self.Voltage
+            ChargeCycles = self.ChargeCycles
+            Luminosity = self.Luminosity
+            TimeToEmpty = self.TimeToEmpty
+            TimeToFull = self.TimeToFull
+            Percentage = self.Percentage
+            Temperature = self.Temperature
+            IsPresent = self.IsPresent
+            State = self.State
+            IsRechargeable = self.IsRechargeable
+            Capacity = self.Capacity
+            Technology = self.Technology
+            WarningLevel = self.WarningLevel
+            BatteryLevel = self.BatteryLevel
+            IconName = text.Copy(self.IconName)
+            ChargeStartThreshold = self.ChargeStartThreshold
+            ChargeEndThreshold = self.ChargeEndThreshold
+            ChargeThresholdEnabled = self.ChargeThresholdEnabled
+            ChargeThresholdSupported = self.ChargeThresholdSupported
+            ChargeThresholdSettingsSupported = self.ChargeThresholdSettingsSupported
+            VoltageMinDesign = self.VoltageMinDesign
+            VoltageMaxDesign = self.VoltageMaxDesign
+            CapacityLevel = text.Copy(self.CapacityLevel)
+        }
+    }
+}
+
+fn baseDevice(native String) Device {
+    Device {
+        ID = ""
+        NativePath = text.Copy(native)
+        Vendor = ""
+        Model = ""
+        Serial = ""
+        UpdateTime = 0
+        Type = 0
+        PowerSupply = false
+        HasHistory = false
+        HasStatistics = false
+        Online = false
+        Energy = 0.0
+        EnergyEmpty = 0.0
+        EnergyFull = 0.0
+        EnergyFullDesign = 0.0
+        EnergyRate = 0.0
+        Voltage = 0.0
+        ChargeCycles = -1
+        Luminosity = 0.0
+        TimeToEmpty = 0
+        TimeToFull = 0
+        Percentage = 0.0
+        Temperature = 0.0
+        IsPresent = false
+        State = 0
+        IsRechargeable = false
+        Capacity = 0.0
+        Technology = 0
+        WarningLevel = WarningNone()
+        BatteryLevel = 1
+        IconName = ""
+        ChargeStartThreshold = 0
+        ChargeEndThreshold = 100
+        ChargeThresholdEnabled = false
+        ChargeThresholdSupported = false
+        ChargeThresholdSettingsSupported = 0
+        VoltageMinDesign = 0.0
+        VoltageMaxDesign = 0.0
+        CapacityLevel = ""
+    }
+}
+
+// Reads a file the kernel serves, or nothing when it cannot be read.
+fn kernelFile(path String) String {
+    const content = fs.ReadTextSync(path, 1048576) else {
+        return ""
+    }
+    content
+}
+
+// A number read from the kernel, and whether it was one.
+struct reading {
+    value f64
+    found bool
+}
+
+// What the kernel says about one supply: the lines of its event file,
+// and the files next to it for what the event leaves out.
+struct supplyAttrs {
+    directory String
+    values sysfiles.Settings
+
+    fn str(self, key String) String {
+        if self.values.Has(key) return self.values.Get(key)
+        texts.Trim(kernelFile(self.directory + "/" + texts.Lower(key)))
+    }
+
+    fn num(self, key String) reading {
+        const value = parse.F64(self.str(key)) else {
+            return reading { value = 0.0 found = false }
+        }
+        reading { value = value found = true }
+    }
+
+    fn micro(self, key String) f64 {
+        self.num(key).value / 1000000.0
+    }
+
+    fn has(self, key String) bool {
+        self.values.Has(key) || sysfiles.Exists(self.directory + "/" + texts.Lower(key))
+    }
+}
+
+fn readSupply(directory String) supplyAttrs {
+    var values = sysfiles.NoSettings()
+    const lines = texts.Lines(kernelFile(directory + "/uevent"))
+    var index = 0
+    while index < lines.Len() {
+        const line = lines.At(index)
+        index += 1
+        if !text.Contains(line, "=") continue
+        const halves = texts.Cut(line, "=")
+        var key = text.Copy(halves.Before)
+        if text.StartsWith(key, "POWER_SUPPLY_") {
+            key = texts.Slice(key, 13, text.ByteLen(key))
+        }
+        values.Set(key, texts.Trim(halves.After))
+    }
+    supplyAttrs { directory = text.Copy(directory) values = values }
+}
+
+// Writes a name with only letters, digits and underscores.
+fn sanitized(name String) String {
+    var out = ""
+    var index u64 = 0
+    while index < text.ByteLen(name) {
+        const code = texts.ByteAt(name, index)
+        index += 1
+        const letter = (code >= 97 && code <= 122) || (code >= 65 && code <= 90)
+        if letter || (code >= 48 && code <= 57) || code == 95 {
+            out += texts.FromCode(code)
+            continue
+        }
+        if code >= 128 && code < 192 continue
+        out += "_"
+    }
+    out
+}
+
+// Returns a count as 32 bits, or -1 when it does not fit.
+fn narrow(value i64) i32 {
+    const count = i32.From(value) else {
+        return -1
+    }
+    count
+}
+
+fn linePower(name String, attrs supplyAttrs) Device {
+    var device = baseDevice(name)
+    device.ID = "line_power_" + sanitized(name)
+    device.Type = KindLinePower()
+    device.PowerSupply = true
+    device.Online = attrs.str("ONLINE") == "1"
+    device.IconName = "ac-adapter-symbolic"
+    device
+}
+
+fn technology(name String) u32 {
+    if name == "Li-ion" return 1
+    if name == "Li-poly" return 2
+    if name == "LiFe" return 3
+    if name == "Pb" return 4
+    if name == "NiCd" return 5
+    if name == "NiMH" return 6
+    0
+}
+
+fn stateOf(status String, percentage f64) u32 {
+    if status == "Charging" return StateCharging()
+    if status == "Discharging" return StateDischarging()
+    if status == "Full" return StateFullyCharged()
+    if percentage >= 99.0 return StateFullyCharged()
+    if status == "Not charging" return StatePendingCharge()
+    StateUnknown()
+}
+
+fn fillEnergy(&device Device, attrs supplyAttrs) void {
+    var design = device.VoltageMinDesign
+    if design == 0.0 {
+        design = device.VoltageMaxDesign
+    }
+    if design == 0.0 {
+        design = device.Voltage
+    }
+    var scale = design
+    var prefix = "CHARGE"
+    if attrs.has("ENERGY_NOW") || attrs.has("ENERGY_FULL") {
+        scale = 1.0
+        prefix = "ENERGY"
+    }
+    device.Energy = attrs.micro(prefix + "_NOW") * scale
+    device.EnergyFull = attrs.micro(prefix + "_FULL") * scale
+    device.EnergyFullDesign = attrs.micro(prefix + "_FULL_DESIGN") * scale
+    if device.EnergyFull == 0.0 {
+        device.EnergyFull = device.EnergyFullDesign
+    }
+    if device.Energy > device.EnergyFull && device.EnergyFull > 0.0 {
+        device.EnergyFull = device.Energy
+    }
+    device.EnergyRate = energyRate(device, attrs, design)
+}
+
+fn energyRate(device Device, attrs supplyAttrs, design f64) f64 {
+    if attrs.has("POWER_NOW") return reals.Abs(attrs.micro("POWER_NOW"))
+    if !attrs.has("CURRENT_NOW") return 0.0
+    var voltage = device.Voltage
+    if voltage == 0.0 {
+        voltage = design
+    }
+    reals.Abs(attrs.micro("CURRENT_NOW") * voltage)
+}
+
+fn fillThresholds(&device Device, attrs supplyAttrs, policy ChargePolicy, limited bool) void {
+    const start = attrs.has("CHARGE_CONTROL_START_THRESHOLD")
+    const end = attrs.has("CHARGE_CONTROL_END_THRESHOLD")
+    if start {
+        device.ChargeThresholdSettingsSupported += 1
+    }
+    if end {
+        device.ChargeThresholdSettingsSupported += 2
+    }
+    device.ChargeThresholdSupported = start || end
+    if !device.ChargeThresholdSupported return
+    device.ChargeStartThreshold = policy.ChargeStart
+    device.ChargeEndThreshold = policy.ChargeEnd
+    device.ChargeThresholdEnabled = limited
+}
+
+fn battery(name String, attrs supplyAttrs, policy ChargePolicy, limited bool) Device {
+    var device = baseDevice(name)
+    device.ID = "battery_" + sanitized(name)
+    device.Type = KindBattery()
+    device.PowerSupply = true
+    device.HasHistory = true
+    device.HasStatistics = true
+    device.Vendor = attrs.str("MANUFACTURER")
+    device.Model = attrs.str("MODEL_NAME")
+    device.Serial = texts.Trim(attrs.str("SERIAL_NUMBER"))
+    device.IsPresent = attrs.str("PRESENT") != "0"
+    device.IsRechargeable = true
+    device.Technology = technology(attrs.str("TECHNOLOGY"))
+    device.CapacityLevel = attrs.str("CAPACITY_LEVEL")
+    const cycles = attrs.num("CYCLE_COUNT")
+    if cycles.found {
+        device.ChargeCycles = narrow(reals.Whole(cycles.value))
+    }
+    device.VoltageMinDesign = attrs.micro("VOLTAGE_MIN_DESIGN")
+    device.VoltageMaxDesign = attrs.micro("VOLTAGE_MAX_DESIGN")
+    device.Voltage = attrs.micro("VOLTAGE_NOW")
+    const heat = attrs.num("TEMP")
+    if heat.found {
+        device.Temperature = heat.value / 10.0
+    }
+    if !device.IsPresent {
+        device.IconName = "battery-missing-symbolic"
+        return device
+    }
+    fillEnergy(&device, attrs)
+    const capacity = attrs.num("CAPACITY")
+    const stated = capacity.found && capacity.value >= 0.0 && capacity.value <= 100.0
+    if stated {
+        device.Percentage = capacity.value
+    }
+    if !stated && device.EnergyFull > 0.0 {
+        device.Percentage = device.Energy / device.EnergyFull * 100.0
+    }
+    device.Percentage = reals.Clamped(device.Percentage, 0.0, 100.0)
+    if device.EnergyFullDesign > 0.0 && device.EnergyFull > 0.0 {
+        const share = device.EnergyFull / device.EnergyFullDesign * 100.0
+        device.Capacity = reals.Smaller(100.0, share)
+    }
+    device.State = stateOf(attrs.str("STATUS"), device.Percentage)
+    if device.State == StateDischarging() && device.Percentage == 0.0 {
+        device.State = StateEmpty()
+    }
+    estimate(&device)
+    device.WarningLevel = warning(device, policy)
+    fillThresholds(&device, attrs, policy, limited)
+    device.IconName = icon(device)
+    device
+}
+
+fn peripheral(name String, attrs supplyAttrs) Device {
+    var device = baseDevice(name)
+    device.ID = "battery_" + sanitized(name)
+    device.Type = KindBattery()
+    device.Model = attrs.str("MODEL_NAME")
+    device.Vendor = attrs.str("MANUFACTURER")
+    device.Serial = attrs.str("SERIAL_NUMBER")
+    device.IsPresent = attrs.str("PRESENT") != "0"
+    device.IsRechargeable = true
+    const lower = texts.Lower(device.Model)
+    if text.Contains(lower, "keyboard") {
+        device.Type = KindKeyboard()
+    }
+    if text.Contains(lower, "mouse") {
+        device.Type = KindMouse()
+    }
+    const capacity = attrs.num("CAPACITY")
+    if capacity.found {
+        device.Percentage = reals.Clamped(capacity.value, 0.0, 100.0)
+    }
+    const status = attrs.str("STATUS")
+    if status == "Charging" {
+        device.State = StateCharging()
+    }
+    if status == "Discharging" {
+        device.State = StateDischarging()
+    }
+    if status == "Full" {
+        device.State = StateFullyCharged()
+    }
+    device.IconName = icon(device)
+    device
+}
+
+fn seconds(hours f64) i64 {
+    const time = reals.Whole(reals.Rounded(hours * 3600.0))
+    if time > 0 && time < 864000 return time
+    0
+}
+
+fn estimate(&device Device) void {
+    device.TimeToEmpty = 0
+    device.TimeToFull = 0
+    if device.EnergyRate < 0.01 return
+    if device.State == StateDischarging() {
+        device.TimeToEmpty = seconds(device.Energy / device.EnergyRate)
+    }
+    if device.State == StateCharging() {
+        device.TimeToFull = seconds((device.EnergyFull - device.Energy) / device.EnergyRate)
+    }
+}
+
+fn warning(device Device, policy ChargePolicy) u32 {
+    if device.State != StateDischarging() && device.State != StateEmpty() {
+        return WarningNone()
+    }
+    if device.Percentage <= policy.PercentageAction return WarningAction()
+    if device.Percentage <= policy.PercentageCritical return WarningCritical()
+    if device.Percentage <= policy.PercentageLow return WarningLow()
+    WarningNone()
+}
+
+fn icon(device Device) String {
+    if !device.IsPresent return "battery-missing-symbolic"
+    if device.State == StateFullyCharged() return "battery-full-charged-symbolic"
+    var level = "full"
+    if device.Percentage < 60.0 {
+        level = "good"
+    }
+    if device.Percentage < 30.0 {
+        level = "low"
+    }
+    if device.Percentage < 10.0 {
+        level = "caution"
+    }
+    if device.State == StateCharging() || device.State == StatePendingCharge() {
+        return "battery-" + level + "-charging-symbolic"
+    }
+    "battery-" + level + "-symbolic"
+}
+
+// What a supply of the kernel is to UPower, or nothing for the ones it
+// leaves out.
+fn deviceOf(
+    name String,
+    attrs supplyAttrs,
+    policy ChargePolicy,
+    limited bool
+) Option<Device> {
+    const kind = attrs.str("TYPE")
+    const scope = attrs.str("SCOPE")
+    if kind == "Mains" || (kind == "USB" && scope != "Device") {
+        return .Some(linePower(name, attrs))
+    }
+    if kind != "Battery" return .None
+    if scope == "Device" return .Some(peripheral(name, attrs))
+    .Some(battery(name, attrs, policy, limited))
+}
+
+// The supplies found at one moment, in the order of their identifiers.
+struct Supplies {
+    items own collections.Queue<Device>
+
+    // Counts the devices.
+    fn Len(self) i32 {
+        self.items.Len()
+    }
+
+    // Takes the first device out. Put it back with `Put` to reach the
+    // next one and keep the order.
+    fn Take(&self) Option<Device> {
+        self.items.Dequeue()
+    }
+
+    // Puts a device after the others.
+    fn Put(&self, $device Device) void {
+        self.items.Enqueue($device)
+    }
+}
+
+// Returns an empty set of supplies.
+fn NoSupplies() own Supplies {
+    own Supplies { items = collections.NewQueue<Device>() }
+}
+
+fn takeNamed(&found Supplies, id String) Option<Device> {
+    var left = found.Len()
+    while left > 0 {
+        left -= 1
+        const taken = found.Take()
+        match taken {
+            None: {
+                return .None
+            }
+            Some(device): {
+                if device.ID == id return .Some(device)
+                found.Put($device)
+            }
+        }
+    }
+    .None
+}
+
+// Reads every supply under a directory such as `/sys/class/power_supply`.
+// `limited` names the batteries whose charge is kept in the policy's
+// window, and `now` is the time the reading is stamped with.
+fn Scan(root String, policy ChargePolicy, limited texts.List, now u64) own Supplies {
+    var found = NoSupplies()
+    var ids = texts.NewList()
+    const names = sysfiles.Children(root)
+    var index = 0
+    while index < names.Len() {
+        const name = names.At(index)
+        index += 1
+        const attrs = readSupply(root + "/" + name)
+        const made = deviceOf(name, attrs, policy, limited.Contains(name))
+        match made {
+            None: {}
+            Some(device): {
+                var stamped = device
+                stamped.UpdateTime = now
+                ids.Append(text.Copy(stamped.ID))
+                found.Put($stamped)
+            }
+        }
+    }
+    var ordered = NoSupplies()
+    const sorted = ids.Sorted()
+    index = 0
+    while index < sorted.Len() {
+        const taken = takeNamed(&found, sorted.At(index))
+        index += 1
+        match taken {
+            None: {}
+            Some(device): ordered.Put($device)
+        }
+    }
+    ordered
+}
+
+// What the batteries add up to: the one device a desktop shows.
+struct tally {
+    count i32
+    full i32
+    charging bool
+    discharging bool
+}
+
+// Returns the device that stands for every battery of the machine.
+fn Display(&devices Supplies, policy ChargePolicy, now u64) Device {
+    var display = baseDevice("")
+    display.ID = "DisplayDevice"
+    display.Type = KindBattery()
+    display.PowerSupply = true
+    display.ChargeCycles = 0
+    display.ChargeEndThreshold = 0
+    display.UpdateTime = now
+    var seen = tally { count = 0 full = 0 charging = false discharging = false }
+    var left = devices.Len()
+    while left > 0 {
+        left -= 1
+        const taken = devices.Take()
+        match taken {
+            None: {}
+            Some(device): {
+                addBattery(&display, &seen, device)
+                devices.Put($device)
+            }
+        }
+    }
+    if seen.count == 0 {
+        display.Type = KindUnknown()
+        display.PowerSupply = false
+        display.IconName = ""
+        return display
+    }
+    display.IsPresent = true
+    if seen.count > 1 && display.EnergyFull > 0.0 {
+        display.Percentage = display.Energy / display.EnergyFull * 100.0
+    }
+    display.State = displayState(seen)
+    estimate(&display)
+    display.WarningLevel = warning(display, policy)
+    display.IconName = icon(display)
+    display
+}
+
+fn addBattery(&display Device, &seen tally, device Device) void {
+    if device.Type != KindBattery() || !device.PowerSupply || !device.IsPresent return
+    seen.count += 1
+    display.Energy += device.Energy
+    display.EnergyFull += device.EnergyFull
+    display.EnergyRate += device.EnergyRate
+    if device.State == StateCharging() {
+        seen.charging = true
+    }
+    if device.State == StateDischarging() || device.State == StateEmpty() {
+        seen.discharging = true
+    }
+    if device.State == StateFullyCharged() {
+        seen.full += 1
+    }
+    if seen.count == 1 {
+        display.Percentage = device.Percentage
+    }
+}
+
+fn displayState(seen tally) u32 {
+    if seen.charging return StateCharging()
+    if seen.discharging return StateDischarging()
+    if seen.full == seen.count return StateFullyCharged()
+    StatePendingCharge()
+}
+
+// Reports whether the machine runs on its batteries: it has one, and no
+// line power is connected.
+fn OnBattery(&devices Supplies) bool {
+    var battery = false
+    var plugged = false
+    var left = devices.Len()
+    while left > 0 {
+        left -= 1
+        const taken = devices.Take()
+        match taken {
+            None: {}
+            Some(device): {
+                if device.Type == KindLinePower() && device.Online {
+                    plugged = true
+                }
+                if device.Type == KindBattery() && device.PowerSupply && device.IsPresent {
+                    battery = true
+                }
+                devices.Put($device)
+            }
+        }
+    }
+    battery && !plugged
+}

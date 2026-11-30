@@ -1,0 +1,84 @@
+package sinty.power
+
+import linux
+import std.text
+import sysfiles
+import texts
+
+// The switch some laptops have between routing the screen through the
+// integrated GPU (`hybrid`) or straight to the dedicated one
+// (`dedicated`). A change takes effect at the next start.
+struct GpuMux {
+    root String
+    path String
+    // Tells that the machine has such a switch.
+    Present bool
+    // Holds the mode the machine started in.
+    Booted String
+
+    // Returns the mode the switch is set to.
+    fn Current(self) String {
+        if !self.Present return ""
+        const value = sysfiles.Trimmed(self.path)
+        if value == "0" return "dedicated"
+        if value == "1" return "hybrid"
+        ""
+    }
+
+    // Sets the mode for the next start.
+    fn Set(self, mode String) Result<void, String> {
+        if mode == "hybrid" return sysfiles.Put(self.path, "1")
+        if mode != "dedicated" return .Err("unknown GPU mode " + mode)
+        if !DedicatedReady(self.root) {
+            return .Err(
+                "the dedicated GPU has no working driver, " +
+                "the screen would stay dark after the restart"
+            )
+        }
+        sysfiles.Put(self.path, "0")
+    }
+}
+
+// Finds the GPU switch of the machine under a root.
+fn DetectGpuMux(root String) GpuMux {
+    var mux = GpuMux { root = text.Copy(root) path = "" Present = false Booted = "" }
+    const attributes = "/sys/class/firmware-attributes/asus-armoury/attributes"
+    var candidates = texts.NewList()
+    candidates.Append(root + attributes + "/gpu_mux_mode/current_value")
+    candidates.Append(root + "/sys/devices/platform/asus-nb-wmi/gpu_mux_mode")
+    var index = 0
+    while index < candidates.Len() && mux.path == "" {
+        const path = candidates.At(index)
+        index += 1
+        if sysfiles.Exists(path) {
+            mux.path = text.Copy(path)
+        }
+    }
+    if mux.path == "" return mux
+    mux.Present = true
+    mux.Booted = mux.Current()
+    mux.Present = mux.Booted != ""
+    mux
+}
+
+// Reports whether a display adapter other than the one the firmware
+// started on has a driver of its own, so a screen wired to it lights up.
+fn DedicatedReady(root String) bool {
+    const bus = root + "/sys/bus/pci/devices"
+    const devices = sysfiles.Children(bus)
+    var index = 0
+    while index < devices.Len() {
+        const directory = bus + "/" + devices.At(index)
+        index += 1
+        const class = sysfiles.Trimmed(directory + "/class")
+        if !text.StartsWith(class, "0x0300") && !text.StartsWith(class, "0x0302") continue
+        if sysfiles.Trimmed(directory + "/boot_vga") == "1" continue
+        const link = linux.ReadLink(directory + "/driver") else {
+            continue
+        }
+        const driver = sysfiles.Base(link)
+        if driver == "vfio-pci" || driver == "pci-stub" continue
+        return true
+    }
+    false
+}

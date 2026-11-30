@@ -1,0 +1,379 @@
+package sinty.power
+
+import linux
+import reals
+import std.format
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+extern c fn writableNative(path String) i32 as power_writable
+extern c fn thermalSubscribeNative() i32 as power_thermal_subscribe
+extern c fn thermalCrossedNative(descriptor i32, zone u32) i32 as power_thermal_crossed
+
+// A whole number read from the kernel, and whether it was one.
+struct measured {
+    value i64
+    found bool
+}
+
+fn readWhole(path String) measured {
+    const value = parse.I64(sysfiles.Trimmed(path)) else {
+        return measured { value = 0 found = false }
+    }
+    measured { value = value found = true }
+}
+
+// Keeps the processor under a temperature by lowering what it may draw,
+// and gives it back as it cools. The limit is a share of the original in
+// thousandths.
+struct Guard {
+    temps texts.List
+    zone String
+    knobs texts.List
+    originals texts.List
+    kind String
+    original u64
+    current u64
+    floor u64
+    target i64
+    hysteresis i64
+    last i64
+    tripPath String
+    tripSaved String
+    tripSocket i32
+    tripZone u32
+    // Tells that the machine has a temperature to watch and a limit to
+    // move.
+    Present bool
+
+    fn hottest(self) measured {
+        var best = measured { value = 0 found = false }
+        var index = 0
+        while index < self.temps.Len() {
+            const read = readWhole(self.temps.At(index))
+            index += 1
+            if read.found && (!best.found || read.value > best.value) {
+                best = read
+            }
+        }
+        best
+    }
+
+    fn write(self, share u64) bool {
+        var done = true
+        var index = 0
+        while index < self.knobs.Len() {
+            const original = parse.U64(self.originals.At(index)) else {
+                return false
+            }
+            const written = sysfiles.Put(self.knobs.At(index), format.U64(original * share / 1000))
+            index += 1
+            match written {
+                Ok: {}
+                Err(reason): {
+                    done = false
+                }
+            }
+        }
+        done
+    }
+
+    // Names what the limit moves: `rapl`, `max-perf-pct` or `max-freq`.
+    fn Kind(self) String {
+        text.Copy(self.kind)
+    }
+
+    // Caps the power of the package in watts whatever the temperature;
+    // 0 takes the cap away. Only a machine with a RAPL limit has one.
+    fn SetCeilingWatts(&self, watts f64) void {
+        if !self.Present return
+        var ceiling u64 = 1000
+        const first = parse.U64(self.originals.At(0)) else {
+            return
+        }
+        if watts > 0.0 && self.kind == "rapl" && first > 0 {
+            const share = reals.Whole(watts * 1000000.0 * 1000.0 / reals.OfUnsigned(first))
+            const asked = u64.From(share) else {
+                return
+            }
+            ceiling = asked
+            if ceiling < self.floor {
+                ceiling = self.floor
+            }
+            if ceiling > 1000 {
+                ceiling = 1000
+            }
+        }
+        if ceiling == self.original return
+        const full = self.current == self.original
+        self.original = ceiling
+        if (full || self.current > ceiling) && self.write(ceiling) {
+            self.current = ceiling
+        }
+    }
+
+    // Writes the limit again, after a resume put the firmware's back.
+    fn Reapply(self) void {
+        // A knob that refuses now is written again at the next step.
+        discard self.write(self.current)
+    }
+
+    // Returns the temperature the guard holds the processor under, in
+    // thousandths of a degree.
+    fn Target(self) i64 {
+        self.target
+    }
+
+    // Returns the temperature from which the guard looks often.
+    fn Near(self) i64 {
+        self.target - 10000
+    }
+
+    // Has the kernel tell when the processor gets near the target, by
+    // moving a trip point there, so nobody needs to look until then.
+    // Returns the socket to wait on, or -1 when the machine cannot.
+    fn Watch(&self) i32 {
+        if !self.Present || self.zone == "" return -1
+        if self.tripSocket >= 0 return self.tripSocket
+        const name = sysfiles.Base(self.zone)
+        const number = parse.U64(texts.Slice(name, 12, text.ByteLen(name))) else {
+            return -1
+        }
+        const zone = u32.From(number) else {
+            return -1
+        }
+        const path = writableTrip(self.zone)
+        if path == "" return -1
+        const saved = sysfiles.Trimmed(path)
+        const socket = thermalSubscribeNative()
+        if socket < 0 return -1
+        const moved = sysfiles.Put(path, format.I64(self.Near()))
+        match moved {
+            Ok: {}
+            Err(reason): {
+                linux.CloseDescriptor(socket)
+                return -1
+            }
+        }
+        self.tripPath = path
+        self.tripSaved = saved
+        self.tripSocket = socket
+        self.tripZone = zone
+        socket
+    }
+
+    // Reports whether the kernel watches the temperature for the guard.
+    fn Watched(self) bool {
+        self.tripSocket >= 0
+    }
+
+    // Takes what the kernel sent and reports whether the trip point was
+    // crossed.
+    fn Crossed(&self) bool {
+        if self.tripSocket < 0 return false
+        const crossed = thermalCrossedNative(self.tripSocket, self.tripZone)
+        if crossed < 0 {
+            linux.CloseDescriptor(self.tripSocket)
+            self.tripSocket = -1
+            return true
+        }
+        crossed > 0
+    }
+
+    // Reads the temperature and moves the limit one step. Reports
+    // whether the processor is held back.
+    fn Step(&self) bool {
+        if !self.Present return false
+        const read = self.hottest()
+        if !read.found return self.current < self.original
+        self.last = read.value
+        var next = self.current
+        const cool = read.value <= self.target - self.hysteresis
+        if read.value >= self.target && self.current > self.floor {
+            next = self.current * 85 / 100
+            if next < self.floor {
+                next = self.floor
+            }
+        }
+        if read.value < self.target && cool && self.current < self.original {
+            next = self.current * 110 / 100 + 1
+            if next > self.original {
+                next = self.original
+            }
+        }
+        if next != self.current && self.write(next) {
+            self.current = next
+        }
+        self.current < self.original
+    }
+
+    // Gives the processor all of its power back and the trip point its
+    // place.
+    fn Restore(&self) void {
+        if !self.Present return
+        if self.write(1000) {
+            self.current = 1000
+            self.original = 1000
+        }
+        if self.tripPath != "" {
+            // A zone that went away has nothing left to put back.
+            discard sysfiles.Put(self.tripPath, self.tripSaved)
+        }
+    }
+
+    // Returns the last temperature read, in thousandths of a degree.
+    fn Temperature(self) i64 {
+        self.last
+    }
+
+    // Returns the share of its power the processor has, in hundredths.
+    fn Share(self) u64 {
+        self.current / 10
+    }
+}
+
+// Returns the trip point of a zone the guard may move: a passive one of
+// a zone nothing else cools.
+fn writableTrip(zone String) String {
+    if sysfiles.ChildrenWith(zone, "cdev").Len() > 0 return ""
+    const points = sysfiles.ChildrenWith(zone, "trip_point_")
+    var index = 0
+    while index < points.Len() {
+        const name = points.At(index)
+        index += 1
+        if !text.EndsWith(name, "_type") continue
+        if sysfiles.Trimmed(zone + "/" + name) != "passive" continue
+        const temp = zone + "/" + texts.Slice(name, 0, text.ByteLen(name) - 5) + "_temp"
+        if writableNative(temp) != 0 return temp
+    }
+    ""
+}
+
+// Returns the temperature files of the zones of a system on a chip that
+// follow its processor.
+fn socZones(class String, zones texts.List) texts.List {
+    var out = texts.NewList()
+    var index = 0
+    while index < zones.Len() {
+        const zone = class + "/" + zones.At(index)
+        index += 1
+        const kind = texts.Lower(sysfiles.Trimmed(zone + "/type"))
+        const other = text.Contains(kind, "gpu") || text.Contains(kind, "battery")
+        if other || text.Contains(kind, "pmic") continue
+        const core = text.Contains(kind, "cpu") || text.Contains(kind, "core")
+        if core || text.Contains(kind, "soc") || text.Contains(kind, "cluster") {
+            out.Append(zone + "/temp")
+        }
+    }
+    out
+}
+
+// Returns the lowest critical temperature any zone declares, or 0.
+fn lowestCritical(class String, zones texts.List) i64 {
+    var critical i64 = 0
+    var index = 0
+    while index < zones.Len() {
+        const zone = class + "/" + zones.At(index)
+        index += 1
+        const points = sysfiles.ChildrenWith(zone, "trip_point_")
+        var point = 0
+        while point < points.Len() {
+            const name = points.At(point)
+            point += 1
+            if !text.EndsWith(name, "_type") continue
+            if sysfiles.Trimmed(zone + "/" + name) != "critical" continue
+            const stem = texts.Slice(name, 0, text.ByteLen(name) - 5)
+            const read = readWhole(zone + "/" + stem + "_temp")
+            if read.found && read.value > 0 && (critical == 0 || read.value < critical) {
+                critical = read.value
+            }
+        }
+    }
+    critical
+}
+
+fn findLimits(&guard Guard, root String) void {
+    const rapl = root + "/sys/class/powercap/intel-rapl:0/constraint_0_power_limit_uw"
+    const pct = root + "/sys/devices/system/cpu/intel_pstate/max_perf_pct"
+    const power = readWhole(rapl)
+    if power.found && power.value > 0 {
+        guard.knobs.Append(text.Copy(rapl))
+        guard.originals.Append(format.I64(power.value))
+        guard.kind = "rapl"
+        return
+    }
+    const share = readWhole(pct)
+    if share.found && share.value > 0 {
+        guard.knobs.Append(text.Copy(pct))
+        guard.originals.Append(format.I64(share.value))
+        guard.kind = "max-perf-pct"
+        return
+    }
+    const cpufreq = root + "/sys/devices/system/cpu/cpufreq"
+    const policies = sysfiles.ChildrenWith(cpufreq, "policy")
+    var index = 0
+    while index < policies.Len() {
+        const file = cpufreq + "/" + policies.At(index) + "/scaling_max_freq"
+        index += 1
+        const most = readWhole(file)
+        if most.found && most.value > 0 {
+            guard.knobs.Append(text.Copy(file))
+            guard.originals.Append(format.I64(most.value))
+            guard.kind = "max-freq"
+        }
+    }
+}
+
+// Finds the temperature and the limit of the machine under a root.
+fn DetectGuard(root String) Guard {
+    var guard = Guard {
+        temps = texts.NewList()
+        zone = ""
+        knobs = texts.NewList()
+        originals = texts.NewList()
+        kind = ""
+        original = 1000
+        current = 1000
+        floor = 400
+        target = 95000
+        hysteresis = 8000
+        last = 0
+        tripPath = ""
+        tripSaved = ""
+        tripSocket = -1
+        tripZone = 0
+        Present = false
+    }
+    const class = root + "/sys/class/thermal"
+    const zones = sysfiles.ChildrenWith(class, "thermal_zone")
+    const preferred = texts.Fields("x86_pkg_temp TCPU acpitz")
+    var choice = 0
+    while choice < preferred.Len() && guard.zone == "" {
+        var index = 0
+        while index < zones.Len() && guard.zone == "" {
+            const zone = class + "/" + zones.At(index)
+            index += 1
+            if sysfiles.Trimmed(zone + "/type") == preferred.At(choice) {
+                guard.zone = text.Copy(zone)
+            }
+        }
+        choice += 1
+    }
+    if guard.zone != "" {
+        guard.temps.Append(guard.zone + "/temp")
+    }
+    if guard.zone == "" {
+        guard.temps = socZones(class, zones)
+    }
+    if guard.temps.Len() == 0 return guard
+    findLimits(&guard, root)
+    if guard.knobs.Len() == 0 return guard
+    const critical = lowestCritical(class, zones)
+    if critical > 0 && critical - 15000 < guard.target {
+        guard.target = critical - 15000
+    }
+    guard.Present = true
+    guard
+}

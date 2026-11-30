@@ -1,0 +1,151 @@
+package sinty.power
+
+import reals
+import std.env
+import std.format
+import std.fs
+import std.text
+import sysfiles
+import texts
+
+fn configured(name String) String {
+    const read = env.Get(name) else {
+        return ""
+    }
+    match read {
+        None: ""
+        Some(value): text.Copy(value)
+    }
+}
+
+fn dumpDevice(scene String, device Device) String {
+    const p = scene + " " + device.ID + " "
+    var out = p + "NativePath=" + device.NativePath + "\n"
+    out += p + "Vendor=" + device.Vendor + "\n"
+    out += p + "Model=" + device.Model + "\n"
+    out += p + "Serial=" + device.Serial + "\n"
+    out += p + "Type=" + format.U32(device.Type) + "\n"
+    out += p + "PowerSupply=" + format.Bool(device.PowerSupply) + "\n"
+    out += p + "HasHistory=" + format.Bool(device.HasHistory) + "\n"
+    out += p + "HasStatistics=" + format.Bool(device.HasStatistics) + "\n"
+    out += p + "Online=" + format.Bool(device.Online) + "\n"
+    out += p + "Energy=" + reals.Shortest(device.Energy) + "\n"
+    out += p + "EnergyEmpty=" + reals.Shortest(device.EnergyEmpty) + "\n"
+    out += p + "EnergyFull=" + reals.Shortest(device.EnergyFull) + "\n"
+    out += p + "EnergyFullDesign=" + reals.Shortest(device.EnergyFullDesign) + "\n"
+    out += p + "EnergyRate=" + reals.Shortest(device.EnergyRate) + "\n"
+    out += p + "Voltage=" + reals.Shortest(device.Voltage) + "\n"
+    out += p + "ChargeCycles=" + format.I32(device.ChargeCycles) + "\n"
+    out += p + "Luminosity=" + reals.Shortest(device.Luminosity) + "\n"
+    out += p + "TimeToEmpty=" + format.I64(device.TimeToEmpty) + "\n"
+    out += p + "TimeToFull=" + format.I64(device.TimeToFull) + "\n"
+    out += p + "Percentage=" + reals.Shortest(device.Percentage) + "\n"
+    out += p + "Temperature=" + reals.Shortest(device.Temperature) + "\n"
+    out += p + "IsPresent=" + format.Bool(device.IsPresent) + "\n"
+    out += p + "State=" + format.U32(device.State) + "\n"
+    out += p + "IsRechargeable=" + format.Bool(device.IsRechargeable) + "\n"
+    out += p + "Capacity=" + reals.Shortest(device.Capacity) + "\n"
+    out += p + "Technology=" + format.U32(device.Technology) + "\n"
+    out += p + "WarningLevel=" + format.U32(device.WarningLevel) + "\n"
+    out += p + "BatteryLevel=" + format.U32(device.BatteryLevel) + "\n"
+    out += p + "IconName=" + device.IconName + "\n"
+    out += p + "ChargeStartThreshold=" + format.U32(device.ChargeStartThreshold) + "\n"
+    out += p + "ChargeEndThreshold=" + format.U32(device.ChargeEndThreshold) + "\n"
+    out += p + "ChargeThresholdEnabled=" + format.Bool(device.ChargeThresholdEnabled) + "\n"
+    out += p + "ChargeThresholdSupported=" + format.Bool(device.ChargeThresholdSupported) + "\n"
+    const settings = format.U32(device.ChargeThresholdSettingsSupported)
+    out += p + "ChargeThresholdSettingsSupported=" + settings + "\n"
+    out += p + "VoltageMinDesign=" + reals.Shortest(device.VoltageMinDesign) + "\n"
+    out += p + "VoltageMaxDesign=" + reals.Shortest(device.VoltageMaxDesign) + "\n"
+    out + p + "CapacityLevel=" + device.CapacityLevel + "\n"
+}
+
+fn dumpScene(root String, scene String) String {
+    const directory = root + "/" + scene
+    var limited = texts.NewList()
+    limited.Append("BAT1")
+    const policy = DefaultChargePolicy()
+    var found = Scan(directory + "/sys/class/power_supply", policy, limited, 0)
+    var out = ""
+    var left = found.Len()
+    while left > 0 {
+        left -= 1
+        const taken = found.Take()
+        match taken {
+            None: {}
+            Some(device): {
+                out += dumpDevice(scene, device)
+                found.Put($device)
+            }
+        }
+    }
+    out += dumpDevice(scene, Display(&found, policy, 0))
+    const running = format.Bool(OnBattery(&found))
+    out + scene + " on-battery=" + running + " form=" + DetectForm(directory) + "\n"
+}
+
+fn dumpDecisions() String {
+    var out = ""
+    const profiles = texts.Split("power-saver,balanced,performance,", 44)
+    const forms = texts.Fields("laptop desktop phone tv headless")
+    var profile = 0
+    while profile < profiles.Len() {
+        var form = 0
+        while form < forms.Len() {
+            var bits = 0
+            while bits < 32 {
+                const now = Situation {
+                    Profile = profiles.At(profile)
+                    OnBattery = bits % 2 == 1
+                    BatteryAware = (bits / 2) % 2 == 1
+                    Idle = (bits / 4) % 2 == 1
+                    Form = forms.At(form)
+                    Streaming = (bits / 8) % 2 == 1
+                    Encoder = (bits / 16) % 2 == 1
+                }
+                const set = Decide(now)
+                out += "decide \"" + now.Profile + "\" " + now.Form + " " + format.I32(bits)
+                out += ": " + set.Platform + " " + set.Bias + " " + format.Bool(set.Boost)
+                out += " " + format.Bool(set.RuntimePM) + " " + format.Bool(set.AudioSaving)
+                out += " " + reals.Shortest(set.PackageWatts)
+                out += " " + format.Bool(set.WirelessSave) + " " + format.Bool(set.WakeOnRadio)
+                out += " " + format.Bool(set.LinkSaving) + "\n"
+                bits += 1
+            }
+            form += 1
+        }
+        profile += 1
+    }
+    const asked = texts.Split("laptop,desktop,phone,tv,headless,,Laptop,server", 44)
+    var index = 0
+    while index < asked.Len() {
+        const known = format.Bool(KnownForm(asked.At(index)))
+        out += "form \"" + asked.At(index) + "\" " + known + "\n"
+        index += 1
+    }
+    out
+}
+
+test "supplies and decisions match the reference on every fixture" {
+    const root = configured("POWER_FIXTURES")
+    const reference = configured("POWER_REFERENCE")
+    if root == "" || reference == "" return
+    var out = ""
+    const scenes = sysfiles.Children(root).Sorted()
+    var index = 0
+    while index < scenes.Len() {
+        out += dumpScene(root, scenes.At(index))
+        index += 1
+    }
+    out += dumpDecisions()
+    const stage = configured("POWER_STAGE")
+    if stage != "" {
+        // The copy is only there to look at when the comparison fails.
+        discard sysfiles.WriteAtomic(stage, out, 420)
+    }
+    const expected = fs.ReadTextSync(reference, 16777216) else {
+        fail("the reference cannot be read")
+        return
+    }
+    expect(out == expected)
+}

@@ -1,0 +1,111 @@
+package sinty.power
+
+import reals
+import std.format
+import std.parse
+import sysfiles
+
+// A count read from the kernel, and whether it was one.
+struct counted {
+    value u64
+    found bool
+}
+
+fn readCount(path String) counted {
+    if path == "" return counted { value = 0 found = false }
+    const value = parse.U64(sysfiles.Trimmed(path)) else {
+        return counted { value = 0 found = false }
+    }
+    counted { value = value found = true }
+}
+
+// What the processor reports about the power it draws and the time it
+// spends in its deepest idle.
+struct Meter {
+    energy String
+    wrap u64
+    cpuIdle String
+    systemIdle String
+    last u64
+    lastAt u64
+    started bool
+    watts f64
+    // Tells that the machine reports any of it.
+    Present bool
+
+    // Reads the energy counter. `now` is a clock in microseconds that
+    // never goes back.
+    fn Sample(&self, now u64) void {
+        if self.energy == "" return
+        const read = readCount(self.energy)
+        if !read.found return
+        const wrapped = read.value < self.last
+        if self.started && wrapped && self.wrap == 0 {
+            self.last = read.value
+            self.lastAt = now
+            return
+        }
+        if self.started && now > self.lastAt {
+            var spent = read.value
+            if !wrapped {
+                spent = read.value - self.last
+            }
+            if wrapped {
+                spent = self.wrap - self.last + read.value
+            }
+            const elapsed = reals.OfUnsigned(now - self.lastAt) / 1000000.0
+            self.watts = reals.OfUnsigned(spent) / 1000000.0 / elapsed
+        }
+        self.last = read.value
+        self.lastAt = now
+        self.started = true
+    }
+
+    // Returns the readings by name, each written with `format.F64`.
+    fn Readings(self) sysfiles.Settings {
+        var out = sysfiles.NoSettings()
+        const cpu = readCount(self.cpuIdle)
+        if cpu.found {
+            const idle = reals.OfUnsigned(cpu.value) / 1000000.0
+            out.Set("cpu-low-power-idle-seconds", format.F64(idle))
+        }
+        if self.energy != "" && self.watts > 0.0 {
+            out.Set("package-watts", format.F64(self.watts))
+        }
+        const system = readCount(self.systemIdle)
+        if system.found {
+            const idle = reals.OfUnsigned(system.value) / 1000000.0
+            out.Set("system-low-power-idle-seconds", format.F64(idle))
+        }
+        out
+    }
+}
+
+// Finds what the machine under a root reports.
+fn DetectMeter(root String) Meter {
+    var meter = Meter {
+        energy = ""
+        wrap = 0
+        cpuIdle = ""
+        systemIdle = ""
+        last = 0
+        lastAt = 0
+        started = false
+        watts = 0.0
+        Present = false
+    }
+    const rapl = root + "/sys/class/powercap/intel-rapl:0"
+    if readCount(rapl + "/energy_uj").found {
+        meter.energy = rapl + "/energy_uj"
+        meter.wrap = readCount(rapl + "/max_energy_range_uj").value
+    }
+    const idle = root + "/sys/devices/system/cpu/cpuidle"
+    if readCount(idle + "/low_power_idle_cpu_residency_us").found {
+        meter.cpuIdle = idle + "/low_power_idle_cpu_residency_us"
+    }
+    if readCount(idle + "/low_power_idle_system_residency_us").found {
+        meter.systemIdle = idle + "/low_power_idle_system_residency_us"
+    }
+    meter.Present = meter.energy != "" || meter.cpuIdle != "" || meter.systemIdle != ""
+    meter
+}

@@ -1,0 +1,369 @@
+package sinty.power
+
+import linux
+import std.text
+import sysfiles
+import texts
+
+fn linkTarget(path String) String {
+    const target = linux.ReadLink(path) else {
+        return ""
+    }
+    target
+}
+
+fn linkKnob(path String) bool {
+    text.EndsWith(path, "link_power_management_policy") ||
+        text.EndsWith(path, "sys/module/pcie_aspm/parameters/policy")
+}
+
+// Returns the choice a kernel file marks with brackets, as in
+// `default [performance] powersave`, or the whole text when it marks
+// none.
+fn selectedChoice(value String) String {
+    const fields = texts.Fields(value)
+    var index = 0
+    while index < fields.Len() {
+        const field = fields.At(index)
+        index += 1
+        if text.StartsWith(field, "[") && text.EndsWith(field, "]") {
+            return texts.Slice(field, 1, text.ByteLen(field) - 1)
+        }
+    }
+    text.Copy(value)
+}
+
+// The power settings of the devices of a machine: which ones may sleep
+// when idle, the audio codecs, the storage and PCIe links, and what was
+// there before, so it can be put back.
+struct DeviceManager {
+    root String
+    changed sysfiles.Settings
+    held String
+    heldOrig String
+    links bool
+    awake bool
+
+    fn set(&self, path String, value String) void {
+        const current = sysfiles.Trimmed(path)
+        if current == "" || current == value return
+        const written = sysfiles.Put(path, value)
+        match written {
+            Err(reason): {}
+            Ok: {
+                if !self.changed.Has(path) {
+                    self.changed.Set(path, current)
+                }
+            }
+        }
+    }
+
+    // Puts a changed setting back and forgets it, unless the write fails
+    // on a file that is still there.
+    fn undo(&self, path String) void {
+        const written = sysfiles.Put(path, self.changed.Get(path))
+        match written {
+            Ok: self.changed.Unset(path)
+            Err(reason): {
+                if sysfiles.Trimmed(path) == "" {
+                    self.changed.Unset(path)
+                }
+            }
+        }
+    }
+
+    fn pciCandidates(self) texts.List {
+        var out = texts.NewList()
+        const bus = self.root + "/sys/bus/pci/devices"
+        const skipped = texts.Fields("nvidia nouveau radeon amdgpu mei_me pcieport")
+        const devices = sysfiles.Children(bus)
+        var index = 0
+        while index < devices.Len() {
+            const directory = bus + "/" + devices.At(index)
+            index += 1
+            const driver = sysfiles.Base(linkTarget(directory + "/driver"))
+            if skipped.Contains(driver) continue
+            out.Append(directory + "/power/control")
+        }
+        out
+    }
+
+    fn usbCandidates(self) texts.List {
+        var out = texts.NewList()
+        const bus = self.root + "/sys/bus/usb/devices"
+        const devices = sysfiles.Children(bus)
+        var index = 0
+        while index < devices.Len() {
+            const name = devices.At(index)
+            const directory = bus + "/" + name
+            index += 1
+            const hub = sysfiles.Trimmed(directory + "/bDeviceClass") == "09"
+            if text.Contains(name, ":") || hub continue
+            if !sysfiles.Exists(directory + "/power/control") continue
+            if keptAwake(directory, name) continue
+            out.Append(directory + "/power/control")
+        }
+        out
+    }
+
+    fn nvidiaGPUs(self) texts.List {
+        var out = texts.NewList()
+        const bus = self.root + "/sys/bus/pci/devices"
+        const devices = sysfiles.Children(bus)
+        var index = 0
+        while index < devices.Len() {
+            const directory = bus + "/" + devices.At(index)
+            index += 1
+            if sysfiles.Trimmed(directory + "/vendor") != "0x10de" continue
+            const class = sysfiles.Trimmed(directory + "/class")
+            const display = text.StartsWith(class, "0x0300") || text.StartsWith(class, "0x0302")
+            if display || text.StartsWith(class, "0x0403") {
+                out.Append(directory + "/power/control")
+            }
+        }
+        out
+    }
+
+    fn radioWakeups(self) texts.List {
+        var out = texts.NewList()
+        const class = self.root + "/sys/class/bluetooth"
+        const adapters = sysfiles.ChildrenWith(class, "hci")
+        var index = 0
+        while index < adapters.Len() {
+            const link = class + "/" + adapters.At(index) + "/device"
+            index += 1
+            const device = linux.ResolvePath(link) else {
+                continue
+            }
+            if sysfiles.Trimmed(device + "/power/wakeup") != "" {
+                out.Append(device + "/power/wakeup")
+                continue
+            }
+            const above = sysfiles.Parent(device)
+            if sysfiles.Trimmed(above + "/power/wakeup") != "" {
+                out.Append(above + "/power/wakeup")
+            }
+        }
+        out
+    }
+
+    // Keeps one device awake whatever the settings say, such as the
+    // video encoder a stream runs on; an empty directory lets it go.
+    fn Hold(&self, directory String) void {
+        if directory == self.held return
+        if self.held != "" && self.heldOrig != "" {
+            // A device that went away has nothing left to put back.
+            discard sysfiles.Put(self.held + "/power/control", self.heldOrig)
+        }
+        self.held = text.Copy(directory)
+        self.heldOrig = ""
+        if directory == "" return
+        const path = directory + "/power/control"
+        const current = sysfiles.Trimmed(path)
+        if current == "" || current == "on" return
+        const written = sysfiles.Put(path, "on")
+        match written {
+            Ok: {
+                self.heldOrig = current
+            }
+            Err(reason): {}
+        }
+    }
+
+    // Returns the device kept awake, or nothing.
+    fn Held(self) String {
+        text.Copy(self.held)
+    }
+
+    // Keeps the audio codecs awake while something is plugged in the
+    // analog jack, where putting them to sleep is heard as a click.
+    fn KeepAudioAwake(&self, awake bool) void {
+        self.awake = awake
+    }
+
+    fn applyRuntime(&self) void {
+        var candidates = self.pciCandidates()
+        const usb = self.usbCandidates()
+        var index = 0
+        while index < usb.Len() {
+            candidates.Append(usb.At(index))
+            index += 1
+        }
+        const kept = self.held + "/power/control"
+        index = 0
+        while index < candidates.Len() {
+            const path = candidates.At(index)
+            index += 1
+            if self.held != "" && path == kept continue
+            if sysfiles.Trimmed(path) == "on" {
+                self.set(path, "auto")
+            }
+        }
+        self.set(self.root + "/proc/sys/vm/dirty_writeback_centisecs", "1500")
+        self.set(self.root + "/proc/sys/kernel/nmi_watchdog", "0")
+    }
+
+    fn applyAudio(&self, audio bool) void {
+        const knobs = texts.Fields("snd_hda_intel snd_ac97_codec")
+        var index = 0
+        while index < knobs.Len() {
+            const path = self.root + "/sys/module/" + knobs.At(index) + "/parameters/power_save"
+            index += 1
+            if !sysfiles.Exists(path) continue
+            if self.awake {
+                self.set(path, "0")
+                continue
+            }
+            if audio && sysfiles.Trimmed(path) == "0" {
+                self.set(path, "1")
+            }
+        }
+    }
+
+    fn wanted(self, path String, runtimePM bool, audio bool, wakeOnRadio bool) bool {
+        const system = text.StartsWith(path, self.root + "/proc/sys")
+        if text.EndsWith(path, "power/control") || system return runtimePM
+        if text.EndsWith(path, "power/wakeup") return wakeOnRadio
+        if linkKnob(path) return self.links
+        audio || self.awake
+    }
+
+    // Applies the settings: let idle devices sleep, let the audio codecs
+    // sleep, wake the machine on radio. What a setting no longer asks for
+    // goes back to what it was.
+    fn Apply(&self, runtimePM bool, audio bool, wakeOnRadio bool) void {
+        const gpus = self.nvidiaGPUs()
+        var index = 0
+        while index < gpus.Len() {
+            if sysfiles.Trimmed(gpus.At(index)) == "on" {
+                // A GPU that refuses stays on; nothing depends on it.
+                discard sysfiles.Put(gpus.At(index), "auto")
+            }
+            index += 1
+        }
+        if runtimePM {
+            self.applyRuntime()
+        }
+        self.applyAudio(audio)
+        const radios = self.radioWakeups()
+        index = 0
+        while wakeOnRadio && index < radios.Len() {
+            self.set(radios.At(index), "enabled")
+            index += 1
+        }
+        const paths = self.changed.SortedNames()
+        index = 0
+        while index < paths.Len() {
+            const path = paths.At(index)
+            index += 1
+            if !self.wanted(path, runtimePM, audio, wakeOnRadio) {
+                self.undo(path)
+            }
+        }
+    }
+
+    // Lets the storage and PCIe links save power, or puts them back.
+    fn ApplyLinks(&self, saving bool) void {
+        self.links = saving
+        if !saving {
+            const paths = self.changed.SortedNames()
+            var index = 0
+            while index < paths.Len() {
+                if linkKnob(paths.At(index)) {
+                    self.undo(paths.At(index))
+                }
+                index += 1
+            }
+            return
+        }
+        const class = self.root + "/sys/class/scsi_host"
+        const hosts = sysfiles.ChildrenWith(class, "host")
+        var index = 0
+        while index < hosts.Len() {
+            const path = class + "/" + hosts.At(index) + "/link_power_management_policy"
+            index += 1
+            if sysfiles.Trimmed(path) == "max_performance" {
+                self.set(path, "med_power_with_dipm")
+            }
+        }
+        const aspm = self.root + "/sys/module/pcie_aspm/parameters/policy"
+        const choices = sysfiles.Trimmed(aspm)
+        const current = selectedChoice(choices)
+        if current == "" || current == "powersupersave" return
+        if !text.Contains(choices, "powersupersave") return
+        const written = sysfiles.Put(aspm, "powersupersave")
+        match written {
+            Err(reason): {}
+            Ok: {
+                if !self.changed.Has(aspm) {
+                    self.changed.Set(aspm, current)
+                }
+            }
+        }
+    }
+
+    // Puts everything back as it was found.
+    fn Restore(&self) void {
+        self.Hold("")
+        const paths = self.changed.SortedNames()
+        var index = 0
+        while index < paths.Len() {
+            const path = paths.At(index)
+            index += 1
+            // A device that went away has nothing left to put back.
+            discard sysfiles.Put(path, self.changed.Get(path))
+            self.changed.Unset(path)
+        }
+    }
+
+    // Lists the PCI devices that are awake, each as `address driver
+    // reason`: `always-on` when it may not sleep, `busy` when it could.
+    fn Awake(self) texts.List {
+        var out = texts.NewList()
+        const bus = self.root + "/sys/bus/pci/devices"
+        const devices = sysfiles.Children(bus)
+        var index = 0
+        while index < devices.Len() {
+            const name = devices.At(index)
+            const directory = bus + "/" + name
+            index += 1
+            if sysfiles.Trimmed(directory + "/power/runtime_status") != "active" continue
+            var reason = "busy"
+            if sysfiles.Trimmed(directory + "/power/control") == "on" {
+                reason = "always-on"
+            }
+            var driver = "-"
+            const link = linkTarget(directory + "/driver")
+            if link != "" {
+                driver = sysfiles.Base(link)
+            }
+            out.Append(name + " " + driver + " " + reason)
+        }
+        out
+    }
+}
+
+// Reports whether a USB device has an interface for input or audio,
+// which must answer at once and so stays awake.
+fn keptAwake(directory String, name String) bool {
+    const interfaces = sysfiles.ChildrenWith(directory, name + ":")
+    var index = 0
+    while index < interfaces.Len() {
+        const class = sysfiles.Trimmed(directory + "/" + interfaces.At(index) + "/bInterfaceClass")
+        if class == "03" || class == "01" return true
+        index += 1
+    }
+    false
+}
+
+// Starts managing the devices of the machine under a root.
+fn NewDeviceManager(root String) DeviceManager {
+    DeviceManager {
+        root = text.Copy(root)
+        changed = sysfiles.NoSettings()
+        held = ""
+        heldOrig = ""
+        links = false
+        awake = false
+    }
+}

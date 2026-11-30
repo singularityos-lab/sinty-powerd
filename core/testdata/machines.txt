@@ -1,0 +1,2320 @@
+01-intel profile power-saver cpu="intel_pstate" platform="platform_profile" driver="multiple"
+01-intel profile balanced cpu="intel_pstate" platform="platform_profile" driver="multiple"
+01-intel profile performance cpu="intel_pstate" platform="platform_profile" driver="multiple"
+01-intel supports "power-saver" true
+01-intel supports "balanced" true
+01-intel supports "performance" true
+01-intel supports "turbo" false
+01-intel supports "" false
+01-intel apply power-saver power true: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply power-saver power false: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply power-saver balance-power true: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply power-saver balance-power false: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply power-saver balance-performance true: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply power-saver balance-performance false: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply power-saver performance true: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply power-saver performance false: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply power-saver odd true: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply power-saver odd false: ok
+    acpi/platform_profile=low-power
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply balanced power true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply balanced power false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply balanced balance-power true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply balanced balance-power false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply balanced balance-performance true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply balanced balance-performance false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply balanced performance true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply balanced performance false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply balanced odd true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply balanced odd false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply performance power true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply performance power false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply performance balance-power true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply performance balance-power false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_power
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_power
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_power
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_power
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply performance balance-performance true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply performance balance-performance false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=balance_performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=balance_performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=balance_performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=balance_performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply performance performance true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply performance performance false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply performance odd true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=0
+01-intel apply performance odd false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo power true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo power false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo balance-power true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo balance-power false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo balance-performance true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo balance-performance false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo performance true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo performance false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo odd true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel apply turbo odd false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=low-power balanced performance
+    policy0/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy0/energy_performance_preference=performance
+    policy0/scaling_driver=intel_pstate
+    policy1/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy1/energy_performance_preference=performance
+    policy1/scaling_driver=intel_pstate
+    policy10/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy10/energy_performance_preference=performance
+    policy10/scaling_driver=intel_pstate
+    policy2/energy_performance_available_preferences=default performance balance_performance balance_power power
+    policy2/energy_performance_preference=performance
+    policy2/scaling_driver=intel_pstate
+    no_turbo=1
+01-intel mux present=false ready=false
+01-intel meter present=true
+01-intel meter step 0: cpu-low-power-idle-seconds=123.456789 system-low-power-idle-seconds=5
+01-intel meter step 1: cpu-low-power-idle-seconds=123.456789 package-watts=6 system-low-power-idle-seconds=5
+01-intel meter step 2: cpu-low-power-idle-seconds=123.456789 package-watts=6 system-low-power-idle-seconds=5
+01-intel meter step 3: cpu-low-power-idle-seconds=123.456789 package-watts=2.5 system-low-power-idle-seconds=5
+01-intel meter step 4: cpu-low-power-idle-seconds=123.456789 package-watts=174748.55263333334 system-low-power-idle-seconds=5
+01-intel meter step 5: cpu-low-power-idle-seconds=123.456789 package-watts=174748.55263333334 system-low-power-idle-seconds=5
+01-intel meter step 6: cpu-low-power-idle-seconds=123.456789 package-watts=0.002 system-low-power-idle-seconds=5
+01-intel edid "" ""
+01-intel merge 0: ok
+01-intel merge 1: ok
+01-intel merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+01-intel merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+01-intel restored 0
+01-intel many: too many displays
+01-intel more: too many displays
+01-intel get d63 63 ddc true
+01-intel get d64 0  false
+02-amd profile power-saver cpu="intel_pstate" platform="platform_profile" driver="multiple"
+02-amd profile balanced cpu="intel_pstate" platform="platform_profile" driver="multiple"
+02-amd profile performance cpu="intel_pstate" platform="" driver="intel_pstate"
+02-amd supports "power-saver" true
+02-amd supports "balanced" true
+02-amd supports "performance" true
+02-amd supports "turbo" false
+02-amd supports "" false
+02-amd apply power-saver power true: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=power
+    policy1/energy_performance_preference=power
+02-amd apply power-saver power false: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=power
+    policy1/energy_performance_preference=power
+02-amd apply power-saver balance-power true: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=balance_power
+    policy1/energy_performance_preference=balance_power
+02-amd apply power-saver balance-power false: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=balance_power
+    policy1/energy_performance_preference=balance_power
+02-amd apply power-saver balance-performance true: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=balance_performance
+    policy1/energy_performance_preference=balance_performance
+02-amd apply power-saver balance-performance false: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=balance_performance
+    policy1/energy_performance_preference=balance_performance
+02-amd apply power-saver performance true: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply power-saver performance false: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply power-saver odd true: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply power-saver odd false: ok
+    acpi/platform_profile=quiet
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply balanced power true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=power
+    policy1/energy_performance_preference=power
+02-amd apply balanced power false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=power
+    policy1/energy_performance_preference=power
+02-amd apply balanced balance-power true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=balance_power
+    policy1/energy_performance_preference=balance_power
+02-amd apply balanced balance-power false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=balance_power
+    policy1/energy_performance_preference=balance_power
+02-amd apply balanced balance-performance true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=balance_performance
+    policy1/energy_performance_preference=balance_performance
+02-amd apply balanced balance-performance false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=balance_performance
+    policy1/energy_performance_preference=balance_performance
+02-amd apply balanced performance true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply balanced performance false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply balanced odd true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply balanced odd false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply performance power true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=power
+    policy1/energy_performance_preference=power
+02-amd apply performance power false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=power
+    policy1/energy_performance_preference=power
+02-amd apply performance balance-power true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=balance_power
+    policy1/energy_performance_preference=balance_power
+02-amd apply performance balance-power false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=balance_power
+    policy1/energy_performance_preference=balance_power
+02-amd apply performance balance-performance true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=balance_performance
+    policy1/energy_performance_preference=balance_performance
+02-amd apply performance balance-performance false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=balance_performance
+    policy1/energy_performance_preference=balance_performance
+02-amd apply performance performance true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply performance performance false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply performance odd true: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=1
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply performance odd false: ok
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo power true: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo power false: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo balance-power true: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo balance-power false: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo balance-performance true: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo balance-performance false: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo performance true: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo performance false: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo odd true: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd apply turbo odd false: profile not available: turbo
+    acpi/platform_profile=balanced
+    acpi/platform_profile_choices=quiet balanced
+    boost=0
+    policy0/energy_performance_preference=performance
+    policy1/energy_performance_preference=performance
+02-amd mux present=false ready=false
+02-amd meter present=true
+02-amd meter step 0:
+02-amd meter step 1: package-watts=6.49975
+02-amd meter step 2: package-watts=6.49975
+02-amd meter step 3: package-watts=2.5
+02-amd meter step 4: package-watts=2.5
+02-amd meter step 5: package-watts=2.5
+02-amd meter step 6: package-watts=0.002
+02-amd edid "" ""
+02-amd merge 0: ok
+02-amd merge 1: ok
+02-amd merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+02-amd merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+02-amd restored 0
+02-amd many: too many displays
+02-amd more: too many displays
+02-amd get d63 63 ddc true
+02-amd get d64 0  false
+03-arm profile power-saver cpu="qcom-cpufreq-hw" platform="" driver="qcom-cpufreq-hw"
+03-arm profile balanced cpu="qcom-cpufreq-hw" platform="" driver="qcom-cpufreq-hw"
+03-arm profile performance cpu="qcom-cpufreq-hw" platform="" driver="qcom-cpufreq-hw"
+03-arm supports "power-saver" true
+03-arm supports "balanced" true
+03-arm supports "performance" true
+03-arm supports "turbo" false
+03-arm supports "" false
+03-arm apply power-saver power true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=640
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply power-saver power false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=640
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply power-saver balance-power true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=896
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply power-saver balance-power false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=896
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply power-saver balance-performance true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply power-saver balance-performance false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply power-saver performance true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=0
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=performance
+03-arm apply power-saver performance false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=0
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=performance
+03-arm apply power-saver odd true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply power-saver odd false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply balanced power true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=640
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply balanced power false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=640
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply balanced balance-power true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=896
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply balanced balance-power false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=896
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply balanced balance-performance true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply balanced balance-performance false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply balanced performance true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=0
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=performance
+03-arm apply balanced performance false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=0
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=performance
+03-arm apply balanced odd true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply balanced odd false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply performance power true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=640
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply performance power false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=640
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply performance balance-power true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=896
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply performance balance-power false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=896
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply performance balance-performance true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply performance balance-performance false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply performance performance true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=0
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=performance
+03-arm apply performance performance false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=0
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=performance
+03-arm apply performance odd true: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply performance odd false: ok
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo power true: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo power false: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo balance-power true: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo balance-power false: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo balance-performance true: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo balance-performance false: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo performance true: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo performance false: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo odd true: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm apply turbo odd false: profile not available: turbo
+    policy0/scaling_available_governors=ondemand schedutil performance
+    policy0/scaling_driver=qcom-cpufreq-hw
+    policy0/scaling_governor=schedutil
+    policy4/scaling_available_governors=ondemand schedutil performance
+    policy4/scaling_driver=qcom-cpufreq-hw
+    policy4/scaling_governor=schedutil
+    policy7/scaling_available_governors=ondemand performance
+    policy7/scaling_governor=ondemand
+    sys/kernel/sched_energy_aware=1
+    sys/kernel/sched_util_clamp_max=1024
+    bus/available_governors=userspace
+    bus/governor=userspace
+    empty/governor=x
+    gpu/available_governors=performance simple_ondemand powersave
+    gpu/governor=simple_ondemand
+03-arm mux present=false ready=false
+03-arm meter present=false
+03-arm edid "" ""
+03-arm merge 0: ok
+03-arm merge 1: ok
+03-arm merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+03-arm merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+03-arm restored 0
+03-arm many: too many displays
+03-arm more: too many displays
+03-arm get d63 63 ddc true
+03-arm get d64 0  false
+04-plain profile power-saver cpu="cpufreq" platform="" driver="cpufreq"
+04-plain profile balanced cpu="cpufreq" platform="" driver="cpufreq"
+04-plain profile performance cpu="cpufreq" platform="" driver="cpufreq"
+04-plain supports "power-saver" true
+04-plain supports "balanced" true
+04-plain supports "performance" true
+04-plain supports "turbo" false
+04-plain supports "" false
+04-plain apply power-saver power true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver power false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver balance-power true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver balance-power false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver balance-performance true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver balance-performance false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver performance true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver performance false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver odd true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply power-saver odd false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced power true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced power false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced balance-power true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced balance-power false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced balance-performance true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced balance-performance false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced performance true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced performance false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced odd true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply balanced odd false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance power true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance power false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance balance-power true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance balance-power false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance balance-performance true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance balance-performance false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance performance true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance performance false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance odd true: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply performance odd false: ok
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo power true: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo power false: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo balance-power true: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo balance-power false: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo balance-performance true: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo balance-performance false: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo performance true: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo performance false: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo odd true: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain apply turbo odd false: profile not available: turbo
+    policy0/scaling_available_governors=schedutil
+    policy0/scaling_governor=schedutil
+04-plain mux present=false ready=false
+04-plain meter present=false
+04-plain edid "" ""
+04-plain merge 0: ok
+04-plain merge 1: ok
+04-plain merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+04-plain merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+04-plain restored 0
+04-plain many: too many displays
+04-plain more: too many displays
+04-plain get d63 63 ddc true
+04-plain get d64 0  false
+05-nothing profile power-saver cpu="" platform="" driver="placeholder"
+05-nothing profile balanced cpu="" platform="" driver="placeholder"
+05-nothing supports "power-saver" true
+05-nothing supports "balanced" true
+05-nothing supports "performance" false
+05-nothing supports "turbo" false
+05-nothing supports "" false
+05-nothing apply power-saver power true: ok
+05-nothing apply power-saver power false: ok
+05-nothing apply power-saver balance-power true: ok
+05-nothing apply power-saver balance-power false: ok
+05-nothing apply power-saver balance-performance true: ok
+05-nothing apply power-saver balance-performance false: ok
+05-nothing apply power-saver performance true: ok
+05-nothing apply power-saver performance false: ok
+05-nothing apply power-saver odd true: ok
+05-nothing apply power-saver odd false: ok
+05-nothing apply balanced power true: ok
+05-nothing apply balanced power false: ok
+05-nothing apply balanced balance-power true: ok
+05-nothing apply balanced balance-power false: ok
+05-nothing apply balanced balance-performance true: ok
+05-nothing apply balanced balance-performance false: ok
+05-nothing apply balanced performance true: ok
+05-nothing apply balanced performance false: ok
+05-nothing apply balanced odd true: ok
+05-nothing apply balanced odd false: ok
+05-nothing apply performance power true: profile not available: performance
+05-nothing apply performance power false: profile not available: performance
+05-nothing apply performance balance-power true: profile not available: performance
+05-nothing apply performance balance-power false: profile not available: performance
+05-nothing apply performance balance-performance true: profile not available: performance
+05-nothing apply performance balance-performance false: profile not available: performance
+05-nothing apply performance performance true: profile not available: performance
+05-nothing apply performance performance false: profile not available: performance
+05-nothing apply performance odd true: profile not available: performance
+05-nothing apply performance odd false: profile not available: performance
+05-nothing apply turbo power true: profile not available: turbo
+05-nothing apply turbo power false: profile not available: turbo
+05-nothing apply turbo balance-power true: profile not available: turbo
+05-nothing apply turbo balance-power false: profile not available: turbo
+05-nothing apply turbo balance-performance true: profile not available: turbo
+05-nothing apply turbo balance-performance false: profile not available: turbo
+05-nothing apply turbo performance true: profile not available: turbo
+05-nothing apply turbo performance false: profile not available: turbo
+05-nothing apply turbo odd true: profile not available: turbo
+05-nothing apply turbo odd false: profile not available: turbo
+05-nothing mux present=false ready=false
+05-nothing meter present=false
+05-nothing edid "" ""
+05-nothing merge 0: ok
+05-nothing merge 1: ok
+05-nothing merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+05-nothing merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+05-nothing restored 0
+05-nothing many: too many displays
+05-nothing more: too many displays
+05-nothing get d63 63 ddc true
+05-nothing get d64 0  false
+06-platform profile power-saver cpu="" platform="platform_profile" driver="platform_profile"
+06-platform profile balanced cpu="" platform="" driver="placeholder"
+06-platform profile performance cpu="" platform="platform_profile" driver="platform_profile"
+06-platform supports "power-saver" true
+06-platform supports "balanced" true
+06-platform supports "performance" true
+06-platform supports "turbo" false
+06-platform supports "" false
+06-platform apply power-saver power true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver power false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver balance-power true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver balance-power false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver balance-performance true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver balance-performance false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver performance true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver performance false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver odd true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply power-saver odd false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced power true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced power false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced balance-power true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced balance-power false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced balance-performance true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced balance-performance false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced performance true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced performance false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced odd true: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply balanced odd false: ok
+    acpi/platform_profile=cool
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance power true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance power false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance balance-power true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance balance-power false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance balance-performance true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance balance-performance false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance performance true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance performance false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance odd true: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply performance odd false: ok
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo power true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo power false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo balance-power true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo balance-power false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo balance-performance true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo balance-performance false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo performance true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo performance false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo odd true: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform apply turbo odd false: profile not available: turbo
+    acpi/platform_profile=performance
+    acpi/platform_profile_choices=cool performance
+06-platform mux present=false ready=false
+06-platform meter present=false
+06-platform edid "" ""
+06-platform merge 0: ok
+06-platform merge 1: ok
+06-platform merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+06-platform merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+06-platform restored 0
+06-platform many: too many displays
+06-platform more: too many displays
+06-platform get d63 63 ddc true
+06-platform get d64 0  false
+07-mux profile power-saver cpu="" platform="" driver="placeholder"
+07-mux profile balanced cpu="" platform="" driver="placeholder"
+07-mux supports "power-saver" true
+07-mux supports "balanced" true
+07-mux supports "performance" false
+07-mux supports "turbo" false
+07-mux supports "" false
+07-mux apply power-saver power true: ok
+07-mux apply power-saver power false: ok
+07-mux apply power-saver balance-power true: ok
+07-mux apply power-saver balance-power false: ok
+07-mux apply power-saver balance-performance true: ok
+07-mux apply power-saver balance-performance false: ok
+07-mux apply power-saver performance true: ok
+07-mux apply power-saver performance false: ok
+07-mux apply power-saver odd true: ok
+07-mux apply power-saver odd false: ok
+07-mux apply balanced power true: ok
+07-mux apply balanced power false: ok
+07-mux apply balanced balance-power true: ok
+07-mux apply balanced balance-power false: ok
+07-mux apply balanced balance-performance true: ok
+07-mux apply balanced balance-performance false: ok
+07-mux apply balanced performance true: ok
+07-mux apply balanced performance false: ok
+07-mux apply balanced odd true: ok
+07-mux apply balanced odd false: ok
+07-mux apply performance power true: profile not available: performance
+07-mux apply performance power false: profile not available: performance
+07-mux apply performance balance-power true: profile not available: performance
+07-mux apply performance balance-power false: profile not available: performance
+07-mux apply performance balance-performance true: profile not available: performance
+07-mux apply performance balance-performance false: profile not available: performance
+07-mux apply performance performance true: profile not available: performance
+07-mux apply performance performance false: profile not available: performance
+07-mux apply performance odd true: profile not available: performance
+07-mux apply performance odd false: profile not available: performance
+07-mux apply turbo power true: profile not available: turbo
+07-mux apply turbo power false: profile not available: turbo
+07-mux apply turbo balance-power true: profile not available: turbo
+07-mux apply turbo balance-power false: profile not available: turbo
+07-mux apply turbo balance-performance true: profile not available: turbo
+07-mux apply turbo balance-performance false: profile not available: turbo
+07-mux apply turbo performance true: profile not available: turbo
+07-mux apply turbo performance false: profile not available: turbo
+07-mux apply turbo odd true: profile not available: turbo
+07-mux apply turbo odd false: profile not available: turbo
+07-mux mux present=true ready=true
+07-mux mux set dedicated: ok current="dedicated" booted="hybrid"
+07-mux mux set hybrid: ok current="hybrid" booted="hybrid"
+07-mux mux set weird: unknown GPU mode weird current="hybrid" booted="hybrid"
+07-mux mux set dedicated: ok current="dedicated" booted="hybrid"
+07-mux mux set hybrid: ok current="hybrid" booted="hybrid"
+07-mux meter present=false
+07-mux edid "" ""
+07-mux merge 0: ok
+07-mux merge 1: ok
+07-mux merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+07-mux merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+07-mux restored 0
+07-mux many: too many displays
+07-mux more: too many displays
+07-mux get d63 63 ddc true
+07-mux get d64 0  false
+08-mux-old profile power-saver cpu="" platform="" driver="placeholder"
+08-mux-old profile balanced cpu="" platform="" driver="placeholder"
+08-mux-old supports "power-saver" true
+08-mux-old supports "balanced" true
+08-mux-old supports "performance" false
+08-mux-old supports "turbo" false
+08-mux-old supports "" false
+08-mux-old apply power-saver power true: ok
+08-mux-old apply power-saver power false: ok
+08-mux-old apply power-saver balance-power true: ok
+08-mux-old apply power-saver balance-power false: ok
+08-mux-old apply power-saver balance-performance true: ok
+08-mux-old apply power-saver balance-performance false: ok
+08-mux-old apply power-saver performance true: ok
+08-mux-old apply power-saver performance false: ok
+08-mux-old apply power-saver odd true: ok
+08-mux-old apply power-saver odd false: ok
+08-mux-old apply balanced power true: ok
+08-mux-old apply balanced power false: ok
+08-mux-old apply balanced balance-power true: ok
+08-mux-old apply balanced balance-power false: ok
+08-mux-old apply balanced balance-performance true: ok
+08-mux-old apply balanced balance-performance false: ok
+08-mux-old apply balanced performance true: ok
+08-mux-old apply balanced performance false: ok
+08-mux-old apply balanced odd true: ok
+08-mux-old apply balanced odd false: ok
+08-mux-old apply performance power true: profile not available: performance
+08-mux-old apply performance power false: profile not available: performance
+08-mux-old apply performance balance-power true: profile not available: performance
+08-mux-old apply performance balance-power false: profile not available: performance
+08-mux-old apply performance balance-performance true: profile not available: performance
+08-mux-old apply performance balance-performance false: profile not available: performance
+08-mux-old apply performance performance true: profile not available: performance
+08-mux-old apply performance performance false: profile not available: performance
+08-mux-old apply performance odd true: profile not available: performance
+08-mux-old apply performance odd false: profile not available: performance
+08-mux-old apply turbo power true: profile not available: turbo
+08-mux-old apply turbo power false: profile not available: turbo
+08-mux-old apply turbo balance-power true: profile not available: turbo
+08-mux-old apply turbo balance-power false: profile not available: turbo
+08-mux-old apply turbo balance-performance true: profile not available: turbo
+08-mux-old apply turbo balance-performance false: profile not available: turbo
+08-mux-old apply turbo performance true: profile not available: turbo
+08-mux-old apply turbo performance false: profile not available: turbo
+08-mux-old apply turbo odd true: profile not available: turbo
+08-mux-old apply turbo odd false: profile not available: turbo
+08-mux-old mux present=true ready=false
+08-mux-old mux set dedicated: the dedicated GPU has no working driver, the screen would stay dark after the restart current="dedicated" booted="dedicated"
+08-mux-old mux set hybrid: ok current="hybrid" booted="dedicated"
+08-mux-old mux set weird: unknown GPU mode weird current="hybrid" booted="dedicated"
+08-mux-old mux set dedicated: the dedicated GPU has no working driver, the screen would stay dark after the restart current="hybrid" booted="dedicated"
+08-mux-old mux set hybrid: ok current="hybrid" booted="dedicated"
+08-mux-old meter present=false
+08-mux-old edid "" ""
+08-mux-old merge 0: ok
+08-mux-old merge 1: ok
+08-mux-old merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+08-mux-old merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+08-mux-old restored 0
+08-mux-old many: too many displays
+08-mux-old more: too many displays
+08-mux-old get d63 63 ddc true
+08-mux-old get d64 0  false
+09-mux-broken profile power-saver cpu="" platform="" driver="placeholder"
+09-mux-broken profile balanced cpu="" platform="" driver="placeholder"
+09-mux-broken supports "power-saver" true
+09-mux-broken supports "balanced" true
+09-mux-broken supports "performance" false
+09-mux-broken supports "turbo" false
+09-mux-broken supports "" false
+09-mux-broken apply power-saver power true: ok
+09-mux-broken apply power-saver power false: ok
+09-mux-broken apply power-saver balance-power true: ok
+09-mux-broken apply power-saver balance-power false: ok
+09-mux-broken apply power-saver balance-performance true: ok
+09-mux-broken apply power-saver balance-performance false: ok
+09-mux-broken apply power-saver performance true: ok
+09-mux-broken apply power-saver performance false: ok
+09-mux-broken apply power-saver odd true: ok
+09-mux-broken apply power-saver odd false: ok
+09-mux-broken apply balanced power true: ok
+09-mux-broken apply balanced power false: ok
+09-mux-broken apply balanced balance-power true: ok
+09-mux-broken apply balanced balance-power false: ok
+09-mux-broken apply balanced balance-performance true: ok
+09-mux-broken apply balanced balance-performance false: ok
+09-mux-broken apply balanced performance true: ok
+09-mux-broken apply balanced performance false: ok
+09-mux-broken apply balanced odd true: ok
+09-mux-broken apply balanced odd false: ok
+09-mux-broken apply performance power true: profile not available: performance
+09-mux-broken apply performance power false: profile not available: performance
+09-mux-broken apply performance balance-power true: profile not available: performance
+09-mux-broken apply performance balance-power false: profile not available: performance
+09-mux-broken apply performance balance-performance true: profile not available: performance
+09-mux-broken apply performance balance-performance false: profile not available: performance
+09-mux-broken apply performance performance true: profile not available: performance
+09-mux-broken apply performance performance false: profile not available: performance
+09-mux-broken apply performance odd true: profile not available: performance
+09-mux-broken apply performance odd false: profile not available: performance
+09-mux-broken apply turbo power true: profile not available: turbo
+09-mux-broken apply turbo power false: profile not available: turbo
+09-mux-broken apply turbo balance-power true: profile not available: turbo
+09-mux-broken apply turbo balance-power false: profile not available: turbo
+09-mux-broken apply turbo balance-performance true: profile not available: turbo
+09-mux-broken apply turbo balance-performance false: profile not available: turbo
+09-mux-broken apply turbo performance true: profile not available: turbo
+09-mux-broken apply turbo performance false: profile not available: turbo
+09-mux-broken apply turbo odd true: profile not available: turbo
+09-mux-broken apply turbo odd false: profile not available: turbo
+09-mux-broken mux present=false ready=false
+09-mux-broken meter present=false
+09-mux-broken edid "" ""
+09-mux-broken merge 0: ok
+09-mux-broken merge 1: ok
+09-mux-broken merge 2: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+09-mux-broken merge 3: ok
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+EDID 500 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+09-mux-broken restored 0
+09-mux-broken many: too many displays
+09-mux-broken more: too many displays
+09-mux-broken get d63 63 ddc true
+09-mux-broken get d64 0  false
+10-backlight profile power-saver cpu="" platform="" driver="placeholder"
+10-backlight profile balanced cpu="" platform="" driver="placeholder"
+10-backlight supports "power-saver" true
+10-backlight supports "balanced" true
+10-backlight supports "performance" false
+10-backlight supports "turbo" false
+10-backlight supports "" false
+10-backlight apply power-saver power true: ok
+10-backlight apply power-saver power false: ok
+10-backlight apply power-saver balance-power true: ok
+10-backlight apply power-saver balance-power false: ok
+10-backlight apply power-saver balance-performance true: ok
+10-backlight apply power-saver balance-performance false: ok
+10-backlight apply power-saver performance true: ok
+10-backlight apply power-saver performance false: ok
+10-backlight apply power-saver odd true: ok
+10-backlight apply power-saver odd false: ok
+10-backlight apply balanced power true: ok
+10-backlight apply balanced power false: ok
+10-backlight apply balanced balance-power true: ok
+10-backlight apply balanced balance-power false: ok
+10-backlight apply balanced balance-performance true: ok
+10-backlight apply balanced balance-performance false: ok
+10-backlight apply balanced performance true: ok
+10-backlight apply balanced performance false: ok
+10-backlight apply balanced odd true: ok
+10-backlight apply balanced odd false: ok
+10-backlight apply performance power true: profile not available: performance
+10-backlight apply performance power false: profile not available: performance
+10-backlight apply performance balance-power true: profile not available: performance
+10-backlight apply performance balance-power false: profile not available: performance
+10-backlight apply performance balance-performance true: profile not available: performance
+10-backlight apply performance balance-performance false: profile not available: performance
+10-backlight apply performance performance true: profile not available: performance
+10-backlight apply performance performance false: profile not available: performance
+10-backlight apply performance odd true: profile not available: performance
+10-backlight apply performance odd false: profile not available: performance
+10-backlight apply turbo power true: profile not available: turbo
+10-backlight apply turbo power false: profile not available: turbo
+10-backlight apply turbo balance-power true: profile not available: turbo
+10-backlight apply turbo balance-power false: profile not available: turbo
+10-backlight apply turbo balance-performance true: profile not available: turbo
+10-backlight apply turbo balance-performance false: profile not available: turbo
+10-backlight apply turbo performance true: profile not available: turbo
+10-backlight apply turbo performance false: profile not available: turbo
+10-backlight apply turbo odd true: profile not available: turbo
+10-backlight apply turbo odd false: profile not available: turbo
+10-backlight mux present=false ready=false
+10-backlight meter present=false
+10-backlight edid "4e9520043dc8cac1" ""
+10-backlight merge 0: ok
+10-backlight merge 1: ok
+10-backlight merge 2: ok
+EDID 500 backlight
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+10-backlight merge 3: ok
+EDID 500 backlight
+DP-3 400 backlight
+DSI-2 1 backlight
+HDMI-A-1 900 ddc
+LVDS-1 0 backlight
+ok-1 7 software
+ok-6 1000 ddc
+ok-7 0 software
+10-backlight restored 3
+    intel_backlight/brightness=48000
+    intel_backlight/max_brightness=96000
+    nolink/max_brightness=10
+    other/brightness=50
+    other/max_brightness=100
+    panel/brightness=1
+    panel/max_brightness=255
+    tiny/brightness=1
+    tiny/max_brightness=7
+    zero/brightness=0
+    zero/max_brightness=0
+10-backlight many: too many displays
+10-backlight more: too many displays
+10-backlight get d63 63 ddc true
+10-backlight get d64 0  false

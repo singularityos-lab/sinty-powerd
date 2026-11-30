@@ -1,0 +1,1264 @@
+package sinty.power
+
+import linux
+import reals
+import std.format
+import std.fs
+import std.json
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+// Rows keyed by a name, kept in the order they were added. A sample
+// builds its tables anew from the ones before, so nothing is ever
+// changed in place.
+struct table {
+    keys texts.List
+    rows texts.List
+
+    fn get(self, key String) String {
+        const index = self.keys.Find(key)
+        if index < 0 return ""
+        self.rows.At(index)
+    }
+
+    fn has(self, key String) bool {
+        self.keys.Find(key) >= 0
+    }
+
+    fn add(&self, key String, row String) void {
+        self.keys.Append(text.Copy(key))
+        self.rows.Append(text.Copy(row))
+    }
+
+    fn copy(self) table {
+        var out = newTable()
+        var index = 0
+        while index < self.keys.Len() {
+            out.add(self.keys.At(index), self.rows.At(index))
+            index += 1
+        }
+        out
+    }
+
+    // Replaces the row of a key, or adds it.
+    fn put(&self, key String, row String) void {
+        const index = self.keys.Find(key)
+        if index >= 0 {
+            self.keys = self.keys.WithoutAt(index)
+            self.rows = self.rows.WithoutAt(index)
+        }
+        self.add(key, row)
+    }
+}
+
+fn newTable() table {
+    table { keys = texts.NewList() rows = texts.NewList() }
+}
+
+// Joins the fields of a row.
+fn row(fields texts.List) String {
+    texts.Join(fields, texts.FromCode(31))
+}
+
+fn fieldsOf(packed String) texts.List {
+    texts.Split(packed, 31)
+}
+
+fn wholeOf(value String) u64 {
+    const number = parse.U64(value) else {
+        return 0
+    }
+    number
+}
+
+fn realOf(value String) f64 {
+    const number = parse.F64(value) else {
+        return 0.0
+    }
+    number
+}
+
+// Returns how far one count is past another, or 0 when it is not.
+fn gap(later u64, earlier u64) u64 {
+    if later > earlier return later - earlier
+    0
+}
+
+fn secondsOf(micros u64) f64 {
+    reals.OfUnsigned(micros) / 1000000.0
+}
+
+// Amounts added up by name.
+struct sums {
+    names texts.List
+    values texts.List
+
+    fn add(&self, name String, value f64) void {
+        self.names.Append(text.Copy(name))
+        self.values.Append(format.F64(value))
+    }
+
+    fn total(self, name String) f64 {
+        var out = 0.0
+        var index = self.names.FindFrom(name, 0)
+        while index >= 0 {
+            out += realOf(self.values.At(index))
+            index = self.names.FindFrom(name, index + 1)
+        }
+        out
+    }
+
+    fn distinct(self) texts.List {
+        var out = texts.NewList()
+        var index = 0
+        while index < self.names.Len() {
+            const name = self.names.At(index)
+            index += 1
+            if !out.Contains(name) {
+                out.Append($name)
+            }
+        }
+        out
+    }
+}
+
+fn newSums() sums {
+    sums { names = texts.NewList() values = texts.NewList() }
+}
+
+// The application a control group belongs to, when it names one.
+struct located {
+    id String
+    found bool
+}
+
+// Tells which application a control group path belongs to: the one an
+// `app-<id>.scope` names, `session` for a login session, `machines` for
+// virtual machines.
+fn AppOf(cgroup String) located {
+    const parts = texts.Split(cgroup, 47)
+    var index = 0
+    while index < parts.Len() {
+        const part = parts.At(index)
+        index += 1
+        const scope = text.EndsWith(part, ".scope")
+        if scope && text.StartsWith(part, "session-") {
+            return located { id = "session" found = true }
+        }
+        if part == "machine.slice" return located { id = "machines" found = true }
+        if !scope || !text.StartsWith(part, "app-") continue
+        var id = texts.Slice(part, 4, text.ByteLen(part) - 6)
+        if text.StartsWith(id, "cpak-") {
+            const rest = texts.Slice(id, 5, text.ByteLen(id))
+            if text.Contains(rest, "-") {
+                id = text.Copy(texts.Cut(rest, "-").After)
+            }
+        }
+        return located { id = id found = true }
+    }
+    located { id = "" found = false }
+}
+
+fn cpuUsec(directory String) counted {
+    const lines = texts.Split(sysfiles.Trimmed(directory + "/cpu.stat"), 10)
+    var index = 0
+    while index < lines.Len() {
+        const line = lines.At(index)
+        index += 1
+        if !text.StartsWith(line, "usage_usec ") continue
+        const value = parse.U64(texts.Slice(line, 11, text.ByteLen(line))) else {
+            return counted { value = 0 found = false }
+        }
+        return counted { value = value found = true }
+    }
+    counted { value = 0 found = false }
+}
+
+fn ioBytes(directory String) u64 {
+    var total u64 = 0
+    const fields = texts.Fields(sysfiles.Trimmed(directory + "/io.stat"))
+    var index = 0
+    while index < fields.Len() {
+        const field = fields.At(index)
+        index += 1
+        if text.StartsWith(field, "rbytes=") || text.StartsWith(field, "wbytes=") {
+            total += wholeOf(texts.Slice(field, 7, text.ByteLen(field)))
+        }
+    }
+    total
+}
+
+// What `/proc/<pid>/stat` says about a process.
+struct procStat {
+    name String
+    kernel bool
+    ticks u64
+    start u64
+    found bool
+}
+
+fn noStat() procStat {
+    procStat { name = "" kernel = false ticks = 0 start = 0 found = false }
+}
+
+fn parseStat(data String) procStat {
+    const first = text.Find(data, "(")
+    const opened = match first {
+        None: {
+            return noStat()
+        }
+        Some(index): index
+    }
+    var closed = text.ByteLen(data)
+    var seen = false
+    while closed > opened && !seen {
+        closed -= 1
+        seen = texts.ByteAt(data, closed) == 41
+    }
+    if !seen return noStat()
+    const fields = texts.Fields(texts.Slice(data, closed + 1, text.ByteLen(data)))
+    if fields.Len() < 20 return noStat()
+    var name = texts.Slice(data, opened + 1, closed)
+    if text.Contains(name, texts.FromCode(31)) {
+        name = texts.Replace(name, texts.FromCode(31), "?")
+    }
+    procStat {
+        name = name
+        kernel = (wholeOf(fields.At(6)) / 2097152) % 2 == 1
+        ticks = wholeOf(fields.At(11)) + wholeOf(fields.At(12))
+        start = wholeOf(fields.At(19))
+        found = true
+    }
+}
+
+// How long the engines of the graphics clients behind some `fdinfo`
+// files were busy, in nanoseconds, each client counted once.
+struct gpuBusy {
+    total u64
+    found bool
+}
+
+fn drmBusy(files texts.List) gpuBusy {
+    var clients = texts.NewList()
+    var busy = texts.NewList()
+    var index = 0
+    while index < files.Len() {
+        const data = sysfiles.Trimmed(files.At(index))
+        index += 1
+        if !text.Contains(data, "drm-engine-") continue
+        var client = ""
+        var spent u64 = 0
+        const lines = texts.Split(data, 10)
+        var line = 0
+        while line < lines.Len() {
+            const halves = texts.Cut(lines.At(line), ":")
+            line += 1
+            const value = texts.Trim(halves.After)
+            if halves.Before == "drm-client-id" {
+                client = text.Copy(value)
+                continue
+            }
+            const engine = text.StartsWith(halves.Before, "drm-engine-")
+            if !engine || text.StartsWith(halves.Before, "drm-engine-capacity-") continue
+            var digits = text.Copy(value)
+            if text.EndsWith(digits, " ns") {
+                digits = texts.Slice(digits, 0, text.ByteLen(digits) - 3)
+            }
+            spent += wholeOf(digits)
+        }
+        const known = clients.Find(client)
+        if known >= 0 {
+            clients = clients.WithoutAt(known)
+            busy = busy.WithoutAt(known)
+        }
+        clients.Append($client)
+        busy.Append(format.U64(spent))
+    }
+    var total u64 = 0
+    index = 0
+    while index < busy.Len() {
+        total += wholeOf(busy.At(index))
+        index += 1
+    }
+    gpuBusy { total = total found = clients.Len() > 0 }
+}
+
+// Returns the `fdinfo` files of the descriptors a process holds on a
+// graphics device.
+fn drmFiles(process String) texts.List {
+    var out = texts.NewList()
+    const descriptors = sysfiles.Children(process + "/fd")
+    var index = 0
+    while index < descriptors.Len() {
+        const name = descriptors.At(index)
+        index += 1
+        const target = linux.ReadLink(process + "/fd/" + name) else {
+            continue
+        }
+        if text.StartsWith(target, "/dev/dri/") {
+            out.Append(process + "/fdinfo/" + name)
+        }
+    }
+    out
+}
+
+fn trimUnit(name String) String {
+    var out = text.Copy(name)
+    const suffixes = texts.Fields(".service .scope .slice")
+    var index = 0
+    while index < suffixes.Len() {
+        const suffix = suffixes.At(index)
+        index += 1
+        if text.EndsWith(out, suffix) {
+            out = texts.Slice(out, 0, text.ByteLen(out) - text.ByteLen(suffix))
+        }
+    }
+    out
+}
+
+// What a control group is for the accounting: whose it is, whether an
+// application owns it, and whether the walk goes on below it.
+struct class {
+    id String
+    scoped bool
+    branch bool
+}
+
+fn classify(rel String) class {
+    if rel == "" return class { id = "kernel" scoped = false branch = true }
+    const app = AppOf(rel)
+    if app.found return class { id = text.Copy(app.id) scoped = true branch = false }
+    const base = sysfiles.Base(rel)
+    const user = text.StartsWith(base, "user@") && text.EndsWith(base, ".service")
+    class {
+        id = "system/" + trimUnit(base)
+        scoped = false
+        branch = text.EndsWith(base, ".slice") || user
+    }
+}
+
+// What a control group spent between two walks: processor time in
+// microseconds and disk traffic in bytes.
+struct spent {
+    cpu f64
+    io f64
+}
+
+// How a process is doing: the processor ticks it had when last looked
+// at, the cores it uses, and since when it keeps one busy.
+struct running {
+    ticks u64
+    cores f64
+    busySince u64
+    at u64
+
+    // Returns the state after a look at a later time.
+    fn after(self, ticks u64, now u64) running {
+        var out = running { ticks = ticks cores = self.cores busySince = self.busySince at = now }
+        if self.at == 0 || now <= self.at return out
+        out.cores = reals.OfUnsigned(gap(ticks, self.ticks)) / 100.0 / secondsOf(now - self.at)
+        if out.cores < 0.8 {
+            out.busySince = 0
+        }
+        if out.cores >= 0.8 && self.busySince == 0 {
+            out.busySince = self.at
+        }
+        out
+    }
+
+    // Returns the state after a look a known time later; `at` is when
+    // the look before was.
+    fn over(self, ticks u64, elapsed f64) running {
+        var out = running { ticks = ticks cores = 0.0 busySince = self.busySince at = self.at }
+        out.cores = reals.OfUnsigned(gap(ticks, self.ticks)) / 100.0 / elapsed
+        if out.cores < 0.8 {
+            out.busySince = 0
+        }
+        if out.cores >= 0.8 && self.busySince == 0 {
+            out.busySince = self.at
+        }
+        out
+    }
+}
+
+// What one pass over `/proc` carries along.
+struct procPass {
+    span f64
+    rescan bool
+    impact sums
+    gpuPids texts.List
+}
+
+// Tells whose a process seen for the first time is.
+fn ownerOf(directory String, stat procStat) located {
+    if stat.kernel return located { id = "kernel" found = false }
+    const group = sysfiles.Trimmed(directory + "/cgroup")
+    const owner = AppOf(texts.Cut(group, "::").After)
+    if owner.found return located { id = text.Copy(owner.id) found = true }
+    located { id = "system/" + stat.name found = false }
+}
+
+// Counts a control group the walk does not go below.
+fn noteLeaf(&w walk, kind class, directory String, delta spent) void {
+    if kind.scoped {
+        w.scopedIds.Append(text.Copy(kind.id))
+        w.scopedDirs.Append(text.Copy(directory))
+    }
+    if w.span <= 0.0 return
+    const cores = delta.cpu / 1000000.0 / w.span
+    w.impact.add(kind.id, 100.0 * cores + delta.io / 1000000.0 / w.span)
+    if cores >= 0.8 {
+        w.busy.Append(text.Copy(kind.id))
+    }
+}
+
+// One walk of the control groups.
+struct walk {
+    stamp u64
+    span f64
+    impact sums
+    busy texts.List
+    scopedIds texts.List
+    scopedDirs texts.List
+    memberIds texts.List
+    members texts.List
+    groups table
+}
+
+// Reads the processes of a control group into a list, and with
+// `recursive` the ones of the groups below it.
+fn collectPids(directory String, recursive bool, &out texts.List) void {
+    const lines = texts.Split(sysfiles.Trimmed(directory + "/cgroup.procs"), 10)
+    var index = 0
+    while index < lines.Len() {
+        const line = lines.At(index)
+        index += 1
+        const pid = parse.I64(line) else {
+            continue
+        }
+        if pid >= 0 {
+            out.Append(format.I64(pid))
+        }
+    }
+    if !recursive return
+    const below = sysfiles.Directories(directory)
+    index = 0
+    while index < below.Len() {
+        collectPids(directory + "/" + below.At(index), true, &out)
+        index += 1
+    }
+}
+
+// How much each application weighs on the machine: processor time, disk
+// traffic and graphics time of its control groups, now, lately and over
+// half a day.
+struct Tracker {
+    root String
+    groups table
+    apps table
+    procs table
+    gpuPids texts.List
+    gpuScan u64
+    lastAt u64
+    dirty bool
+    clients table
+    memberIds texts.List
+    members texts.List
+    watched sysfiles.Settings
+
+    fn cgroupRoot(self) String {
+        self.root + "/sys/fs/cgroup"
+    }
+
+    fn cgroups(self) bool {
+        sysfiles.Exists(self.cgroupRoot() + "/cpu.stat")
+    }
+
+    // Reads the counters of a control group, stores them for the next
+    // walk and returns what was spent since the walk before.
+    fn measure(self, &w walk, directory String, usage u64, scoped bool) spent {
+        const before = fieldsOf(self.groups.get(directory))
+        const measured = before.Len() == 3 && before.At(2) == "1"
+        const counts = measured || self.lastAt != 0
+        var cpuBefore u64 = 0
+        var ioBefore u64 = 0
+        if measured {
+            cpuBefore = wholeOf(before.At(0))
+            ioBefore = wholeOf(before.At(1))
+        }
+        var io u64 = 0
+        if scoped {
+            io = ioBytes(directory)
+        }
+        var out = spent { cpu = 0.0 io = 0.0 }
+        if counts {
+            out.cpu = reals.OfUnsigned(gap(usage, cpuBefore))
+            out.io = reals.OfUnsigned(gap(io, ioBefore))
+        }
+        var stored = texts.NewList()
+        stored.Append(format.U64(usage))
+        stored.Append(format.U64(io))
+        stored.Append("1")
+        w.groups.add(directory, row(stored))
+        out
+    }
+
+    fn visit(&self, &w walk, directory String, rel String) f64 {
+        const kind = classify(rel)
+        const usage = cpuUsec(directory)
+        if !usage.found return 0.0
+        const delta = self.measure(&w, directory, usage.value, kind.scoped)
+        w.memberIds.Append(text.Copy(kind.id))
+        if !kind.branch {
+            w.members.Append("R" + directory)
+            noteLeaf(&w, kind, directory, delta)
+            return delta.cpu
+        }
+        w.members.Append("N" + directory)
+        var children = 0.0
+        const below = sysfiles.Directories(directory)
+        var index = 0
+        while index < below.Len() {
+            const name = below.At(index)
+            index += 1
+            var under = text.Copy(name)
+            if rel != "" {
+                under = rel + "/" + name
+            }
+            children += self.visit(&w, directory + "/" + name, under)
+        }
+        if w.span > 0.0 {
+            const cores = (delta.cpu - children) / 1000000.0 / w.span
+            if cores >= 0.001 {
+                w.impact.add(kind.id, 100.0 * cores)
+            }
+        }
+        delta.cpu
+    }
+
+    // Reads the processes of an application into `next`, each measured
+    // against what `self.procs` held for it. A zero `now` only lists
+    // them.
+    fn descend(self, id String, now u64, &next table) void {
+        var list = texts.NewList()
+        var index = self.memberIds.FindFrom(id, 0)
+        while index >= 0 {
+            const member = self.members.At(index)
+            const directory = texts.Slice(member, 1, text.ByteLen(member))
+            collectPids(directory, text.StartsWith(member, "R"), &list)
+            index = self.memberIds.FindFrom(id, index + 1)
+        }
+        index = 0
+        while index < list.Len() {
+            const pid = list.At(index)
+            index += 1
+            if !next.has(pid) {
+                self.descendInto(id, pid, now, &next)
+            }
+        }
+    }
+
+    fn descendInto(self, id String, pid String, now u64, &next table) void {
+        const stat = parseStat(sysfiles.Trimmed(self.root + "/proc/" + pid + "/stat"))
+        if !stat.found || (id != "kernel" && stat.kernel) return
+        const known = fieldsOf(self.procs.get(pid))
+        var same = known.Len() == 9
+        if same {
+            same = wholeOf(known.At(0)) == stat.start && known.At(2) == id
+        }
+        var seen = running { ticks = stat.ticks cores = 0.0 busySince = 0 at = now }
+        if same {
+            seen.ticks = wholeOf(known.At(4))
+            seen.cores = realOf(known.At(6))
+            seen.busySince = wholeOf(known.At(7))
+            seen.at = wholeOf(known.At(8))
+        }
+        if now != 0 {
+            seen = seen.after(stat.ticks, now)
+        }
+        var fields = texts.NewList()
+        fields.Append(format.U64(stat.start))
+        fields.Append(text.Copy(stat.name))
+        fields.Append(text.Copy(id))
+        fields.Append("1")
+        fields.Append(format.U64(seen.ticks))
+        fields.Append("0")
+        fields.Append(format.F64(seen.cores))
+        fields.Append(format.U64(seen.busySince))
+        fields.Append(format.U64(seen.at))
+        next.add(pid, row(fields))
+    }
+
+    // Finds again which processes of the applications hold a graphics
+    // device, keeping what was counted for the ones already known.
+    fn findClients(&self, w walk) void {
+        var found = newTable()
+        var index = 0
+        while index < w.scopedIds.Len() {
+            const id = w.scopedIds.At(index)
+            var list = texts.NewList()
+            collectPids(w.scopedDirs.At(index), true, &list)
+            index += 1
+            var position = 0
+            while position < list.Len() {
+                const pid = list.At(position)
+                position += 1
+                const files = drmFiles(self.root + "/proc/" + pid)
+                if files.Len() == 0 continue
+                const known = fieldsOf(self.clients.get(pid))
+                var busy = "0"
+                if known.Len() == 3 && known.At(0) == id {
+                    busy = known.At(1)
+                }
+                var fields = texts.NewList()
+                fields.Append(text.Copy(id))
+                fields.Append($busy)
+                fields.Append(texts.Join(files, texts.FromCode(30)))
+                found.put(pid, row(fields))
+            }
+        }
+        self.clients = found
+    }
+
+    fn sampleGPU(&self, &w walk) void {
+        if gap(w.stamp, self.gpuScan) >= 60000000 {
+            self.gpuScan = w.stamp
+            self.findClients(w)
+        }
+        var kept = newTable()
+        var index = 0
+        while index < self.clients.keys.Len() {
+            const pid = self.clients.keys.At(index)
+            const known = fieldsOf(self.clients.rows.At(index))
+            index += 1
+            const reading = drmBusy(texts.Split(known.At(2), 30))
+            if !reading.found continue
+            const before = wholeOf(known.At(1))
+            if w.span > 0.0 && before > 0 && reading.total >= before {
+                const spent = reals.OfUnsigned(reading.total - before)
+                w.impact.add(known.At(0), 100.0 * spent / 1000000000.0 / w.span)
+            }
+            var fields = texts.NewList()
+            fields.Append(known.At(0))
+            fields.Append(format.U64(reading.total))
+            fields.Append(known.At(2))
+            kept.add(pid, row(fields))
+        }
+        self.clients = kept
+    }
+
+    fn sampleCgroups(&self, now u64, elapsed f64) sums {
+        var w = walk {
+            stamp = now
+            span = elapsed
+            impact = newSums()
+            busy = texts.NewList()
+            scopedIds = texts.NewList()
+            scopedDirs = texts.NewList()
+            memberIds = texts.NewList()
+            members = texts.NewList()
+            groups = newTable()
+        }
+        // The total comes back through the walk; the root has no parent
+        // to subtract it from.
+        discard self.visit(&w, self.cgroupRoot(), "")
+        var descended = texts.NewList()
+        var index = 0
+        while index < w.busy.Len() {
+            if !descended.Contains(w.busy.At(index)) {
+                descended.Append(w.busy.At(index))
+            }
+            index += 1
+        }
+        var watched = sysfiles.NoSettings()
+        index = 0
+        while index < self.watched.Len() {
+            const id = self.watched.NameAt(index)
+            index += 1
+            const until = wholeOf(self.watched.Get(id))
+            if now > until continue
+            watched.Set(id, format.U64(until))
+            if !descended.Contains(id) {
+                descended.Append($id)
+            }
+        }
+        self.watched = watched
+        self.sampleGPU(&w)
+        const walk {
+            stamp
+            span
+            impact
+            busy
+            scopedIds
+            scopedDirs
+            memberIds
+            members
+            groups
+        } = w
+        discard stamp
+        discard span
+        discard busy
+        discard scopedIds
+        discard scopedDirs
+        self.groups = groups
+        self.memberIds = memberIds
+        self.members = members
+        var next = newTable()
+        index = 0
+        while index < descended.Len() {
+            self.descend(descended.At(index), now, &next)
+            index += 1
+        }
+        self.procs = next
+        impact
+    }
+
+    // Lists the control groups applications own outside the unified
+    // walk: the scopes of the users and the machines slice.
+    fn scopes(self, &directories texts.List, &ids texts.List) void {
+        const base = self.cgroupRoot()
+        const users = sysfiles.ChildrenWith(base + "/user.slice", "user-")
+        var index = 0
+        while index < users.Len() {
+            const user = users.At(index)
+            index += 1
+            if !text.EndsWith(user, ".slice") continue
+            const below = sysfiles.Children(base + "/user.slice/" + user)
+            var position = 0
+            while position < below.Len() {
+                const name = below.At(position)
+                position += 1
+                if !text.EndsWith(name, ".scope") continue
+                const app = AppOf("/user.slice/" + user + "/" + name)
+                if app.found {
+                    directories.Append(base + "/user.slice/" + user + "/" + name)
+                    ids.Append(text.Copy(app.id))
+                }
+            }
+        }
+        if sysfiles.Exists(base + "/machine.slice") {
+            directories.Append(base + "/machine.slice")
+            ids.Append("machines")
+        }
+    }
+
+    fn gpuTime(self, pid String) gpuBusy {
+        const directory = self.root + "/proc/" + pid + "/fdinfo"
+        const names = sysfiles.Children(directory)
+        var files = texts.NewList()
+        var index = 0
+        while index < names.Len() {
+            files.Append(directory + "/" + names.At(index))
+            index += 1
+        }
+        drmBusy(files)
+    }
+
+    // Measures one process of `/proc` into `next`.
+    fn sampleProcess(self, pid String, &pass procPass, &next table) void {
+        const directory = self.root + "/proc/" + pid
+        const stat = parseStat(sysfiles.Trimmed(directory + "/stat"))
+        if !stat.found return
+        const known = fieldsOf(self.procs.get(pid))
+        const same = known.Len() == 9 && wholeOf(known.At(0)) == stat.start
+        var owner = ownerOf(directory, stat)
+        var seen = running { ticks = stat.ticks cores = 0.0 busySince = 0 at = self.lastAt }
+        var gpu u64 = 0
+        if same {
+            owner = located { id = known.At(2) found = known.At(3) == "1" }
+            seen.ticks = wholeOf(known.At(4))
+            gpu = wholeOf(known.At(5))
+            seen.cores = realOf(known.At(6))
+            seen.busySince = wholeOf(known.At(7))
+        }
+        if pass.span > 0.0 {
+            seen = seen.over(stat.ticks, pass.span)
+            if !owner.found {
+                pass.impact.add(owner.id, 100.0 * seen.cores)
+            }
+        }
+        if pass.rescan || self.gpuPids.Contains(pid) {
+            const reading = self.gpuTime(pid)
+            if reading.found {
+                pass.gpuPids.Append(text.Copy(pid))
+                if pass.span > 0.0 && gpu > 0 && reading.total >= gpu {
+                    const spent = reals.OfUnsigned(reading.total - gpu)
+                    pass.impact.add(owner.id, 100.0 * spent / 1000000000.0 / pass.span)
+                }
+                gpu = reading.total
+            }
+        }
+        var fields = texts.NewList()
+        fields.Append(format.U64(stat.start))
+        fields.Append(text.Copy(stat.name))
+        fields.Append(text.Copy(owner.id))
+        fields.Append(flagText(owner.found))
+        fields.Append(format.U64(stat.ticks))
+        fields.Append(format.U64(gpu))
+        fields.Append(format.F64(seen.cores))
+        fields.Append(format.U64(seen.busySince))
+        fields.Append("0")
+        next.add(pid, row(fields))
+    }
+
+    // Measures the control groups applications own, where the machine
+    // has no unified tree to walk.
+    fn sampleScopes(&self, elapsed f64, &impact sums) void {
+        var directories = texts.NewList()
+        var ids = texts.NewList()
+        self.scopes(&directories, &ids)
+        var groups = newTable()
+        var index = 0
+        while index < directories.Len() {
+            const directory = directories.At(index)
+            const id = ids.At(index)
+            index += 1
+            const before = fieldsOf(self.groups.get(directory))
+            const usage = cpuUsec(directory)
+            if !usage.found {
+                if before.Len() == 3 {
+                    groups.add(directory, row(before))
+                }
+                continue
+            }
+            const io = ioBytes(directory)
+            if before.Len() == 3 && before.At(2) == "1" && elapsed > 0.0 {
+                const cpu = gap(usage.value, wholeOf(before.At(0)))
+                const moved = gap(io, wholeOf(before.At(1)))
+                const cores = reals.OfUnsigned(cpu) / 1000000.0 / elapsed
+                impact.add(id, 100.0 * cores + reals.OfUnsigned(moved) / 1000000.0 / elapsed)
+            }
+            var stored = texts.NewList()
+            stored.Append(format.U64(usage.value))
+            stored.Append(format.U64(io))
+            stored.Append("1")
+            groups.add(directory, row(stored))
+        }
+        self.groups = groups
+    }
+
+    fn sampleProcs(&self, now u64, elapsed f64) sums {
+        var pass = procPass {
+            span = elapsed
+            rescan = gap(now, self.gpuScan) >= 60000000
+            impact = newSums()
+            gpuPids = texts.NewList()
+        }
+        if pass.rescan {
+            self.gpuScan = now
+        }
+        var next = newTable()
+        const names = sysfiles.Children(self.root + "/proc")
+        var index = 0
+        while index < names.Len() {
+            const pid = names.At(index)
+            index += 1
+            if !startsWithDigit(pid) continue
+            const number = parse.I64(pid) else {
+                continue
+            }
+            if number >= 0 {
+                self.sampleProcess(pid, &pass, &next)
+            }
+        }
+        self.procs = next
+        const procPass { span rescan impact gpuPids } = pass
+        discard span
+        discard rescan
+        self.gpuPids = gpuPids
+        var total = impact
+        self.sampleScopes(elapsed, &total)
+        total
+    }
+
+    fn account(&self, now u64, elapsed f64, impact sums) void {
+        if elapsed <= 0.0 return
+        const unix = now / 1000000
+        const bucket = unix / 600
+        var keep u64 = 0
+        if unix > 43200 {
+            keep = (unix - 43200) / 600
+        }
+        const weight = 1.0 - reals.Exp(0.0 - elapsed / 300.0)
+        var ids = texts.NewList()
+        var index = 0
+        while index < self.apps.keys.Len() {
+            ids.Append(self.apps.keys.At(index))
+            index += 1
+        }
+        const fresh = impact.distinct()
+        index = 0
+        while index < fresh.Len() {
+            if !ids.Contains(fresh.At(index)) {
+                ids.Append(fresh.At(index))
+            }
+            index += 1
+        }
+        var next = newTable()
+        index = 0
+        while index < ids.Len() {
+            const id = ids.At(index)
+            index += 1
+            const known = fieldsOf(self.apps.get(id))
+            var recent = 0.0
+            var buckets = ""
+            if known.Len() == 3 {
+                recent = realOf(known.At(1))
+                buckets = known.At(2)
+            }
+            const current = impact.total(id)
+            recent = recent + (current - recent) * weight
+            const kept = keptBuckets(buckets, bucket, keep, current * elapsed)
+            if kept != buckets {
+                self.dirty = true
+            }
+            if kept == "" && recent < 0.01 continue
+            var fields = texts.NewList()
+            fields.Append(format.F64(current))
+            fields.Append(format.F64(recent))
+            fields.Append(text.Copy(kept))
+            next.add(id, row(fields))
+        }
+        self.apps = next
+    }
+
+    // Measures every application. `now` is the time in microseconds
+    // since 1970.
+    fn Sample(&self, now u64) void {
+        var elapsed = 0.0
+        if self.lastAt != 0 && now > self.lastAt {
+            elapsed = secondsOf(now - self.lastAt)
+        }
+        var impact = newSums()
+        if self.cgroups() {
+            impact = self.sampleCgroups(now, elapsed)
+        } else {
+            impact = self.sampleProcs(now, elapsed)
+        }
+        self.account(now, elapsed, impact)
+        self.lastAt = now
+    }
+
+    // Lists the applications, the heaviest lately first, each as five
+    // fields with a byte 31 between them: the identifier, the weight
+    // now, lately and over half a day, and `true` when it is
+    // significant.
+    fn Apps(self) texts.List {
+        var names = texts.NewList()
+        var weights = texts.NewList()
+        var rows = texts.NewList()
+        var index = 0
+        while index < self.apps.keys.Len() {
+            const id = self.apps.keys.At(index)
+            const known = fieldsOf(self.apps.rows.At(index))
+            index += 1
+            const recent = realOf(known.At(1))
+            const average = bucketTotal(known.At(2)) / 43200.0
+            var fields = texts.NewList()
+            fields.Append(text.Copy(id))
+            fields.Append(known.At(0))
+            fields.Append(known.At(1))
+            fields.Append(format.F64(average))
+            fields.Append(format.Bool(recent >= 25.0 && id != "kernel"))
+            names.Append($id)
+            weights.Append(known.At(1))
+            rows.Append(row(fields))
+        }
+        heaviestFirst(names, weights, rows, false)
+    }
+
+    // Lists the processes that kept a core busy for five minutes, by
+    // process number, each as five fields with a byte 31 between them:
+    // the number, the name, the application, the cores it uses and the
+    // time in seconds since 1970 it has been busy from.
+    fn Hot(self, now u64) texts.List {
+        var names = texts.NewList()
+        var weights = texts.NewList()
+        var rows = texts.NewList()
+        var index = 0
+        while index < self.procs.keys.Len() {
+            const pid = self.procs.keys.At(index)
+            const known = fieldsOf(self.procs.rows.At(index))
+            index += 1
+            const since = wholeOf(known.At(7))
+            if since == 0 || now < since + 300000000 || known.At(2) == "kernel" continue
+            var fields = texts.NewList()
+            fields.Append(text.Copy(pid))
+            fields.Append(known.At(1))
+            fields.Append(known.At(2))
+            fields.Append(known.At(6))
+            fields.Append(format.U64(since / 1000000))
+            names.Append($pid)
+            weights.Append("0")
+            rows.Append(row(fields))
+        }
+        heaviestFirst(names, weights, rows, true)
+    }
+
+    // Lists the processes of an application, the busiest first, each as
+    // three fields with a byte 31 between them: the number, the name
+    // and the cores it uses. The application is then followed process
+    // by process for two minutes.
+    fn Processes(&self, app String) texts.List {
+        if self.cgroups() {
+            if !self.watched.Has(app) {
+                var next = self.procs.copy()
+                self.descend(app, 0, &next)
+                self.procs = next
+            }
+            self.watched.Set(app, format.U64(self.lastAt + 120000000))
+        }
+        var names = texts.NewList()
+        var weights = texts.NewList()
+        var rows = texts.NewList()
+        var index = 0
+        while index < self.procs.keys.Len() {
+            const pid = self.procs.keys.At(index)
+            const known = fieldsOf(self.procs.rows.At(index))
+            index += 1
+            if known.At(2) != app continue
+            var fields = texts.NewList()
+            fields.Append(text.Copy(pid))
+            fields.Append(known.At(1))
+            fields.Append(known.At(6))
+            names.Append($pid)
+            weights.Append(known.At(6))
+            rows.Append(row(fields))
+        }
+        heaviestFirst(names, weights, rows, true)
+    }
+
+    // Reads the half-day history a file holds, leaving out what is
+    // older than the window.
+    fn Load(&self, path String, now u64) void {
+        const content = fs.ReadTextSync(path, 16777216) else {
+            return
+        }
+        const parsed = json.Parse(content) else {
+            return
+        }
+        var top = match objectOf($parsed) {
+            None: {
+                return
+            }
+            Some(fields): fields
+        }
+        var apps = match objectOf(memberOf(&top, "buckets")) {
+            None: {
+                return
+            }
+            Some(fields): fields
+        }
+        const unix = now / 1000000
+        var keep u64 = 0
+        if unix > 43200 {
+            keep = (unix - 43200) / 600
+        }
+        var id = nextKey(&apps)
+        while id != "" {
+            const held = objectOf(memberOf(&apps, id))
+            match held {
+                None: {}
+                Some(fields): {
+                    var buckets = fields
+                    const kept = loadedBuckets(&buckets, keep)
+                    if kept != "" && !self.apps.has(id) {
+                        var stored = texts.NewList()
+                        stored.Append(format.F64(0.0))
+                        stored.Append(format.F64(0.0))
+                        stored.Append($kept)
+                        self.apps.add(id, row(stored))
+                    }
+                }
+            }
+            id = nextKey(&apps)
+        }
+    }
+
+    // Writes the half-day history to a file when it changed.
+    fn Save(&self, path String) Result<void, String> {
+        if !self.dirty return .Ok
+        var out = "{\"buckets\":{"
+        const ids = self.apps.keys.Sorted()
+        var written = 0
+        var index = 0
+        while index < ids.Len() {
+            const id = ids.At(index)
+            index += 1
+            const known = fieldsOf(self.apps.get(id))
+            if known.At(2) == "" continue
+            if written > 0 {
+                out += ","
+            }
+            written += 1
+            out += texts.JSONText(id) + ":{" + bucketsJSON(known.At(2)) + "}"
+        }
+        out += "}}"
+        if !sysfiles.MakeDirectories(sysfiles.Parent(path)) {
+            return .Err("mkdir " + sysfiles.Parent(path) + ": cannot create the directory")
+        }
+        const saved = sysfiles.WriteAtomic(path, out, 420)
+        match saved {
+            Err(reason): .Err(reason)
+            Ok: {
+                self.dirty = false
+                .Ok
+            }
+        }
+    }
+}
+
+// Returns the buckets of an application after a sample: the ones still
+// inside the window, with what the sample adds to the current one.
+fn keptBuckets(buckets String, bucket u64, keep u64, gained f64) String {
+    var out = ""
+    var added = gained <= 0.0
+    const entries = texts.Split(buckets, 44)
+    var index = 0
+    while index < entries.Len() {
+        const entry = entries.At(index)
+        index += 1
+        if entry == "" continue
+        const halves = texts.Cut(entry, "=")
+        const number = wholeOf(halves.Before)
+        if number <= keep continue
+        var value = realOf(halves.After)
+        if number == bucket && !added {
+            value += gained
+            added = true
+        }
+        if out != "" {
+            out += ","
+        }
+        out += format.U64(number) + "=" + format.F64(value)
+    }
+    if !added && bucket > keep {
+        if out != "" {
+            out += ","
+        }
+        out += format.U64(bucket) + "=" + format.F64(gained)
+    }
+    out
+}
+
+fn flagText(value bool) String {
+    if value return "1"
+    "0"
+}
+
+// Returns the buckets a saved object holds that are inside the window.
+fn loadedBuckets(&saved json.Object, keep u64) String {
+    var out = ""
+    var key = nextKey(&saved)
+    while key != "" {
+        const value = realOf(numberOf(memberOf(&saved, key)))
+        const number = parse.U64(key) else {
+            key = nextKey(&saved)
+            continue
+        }
+        if number > keep && value > 0.0 {
+            if out != "" {
+                out += ","
+            }
+            out += format.U64(number) + "=" + format.F64(value)
+        }
+        key = nextKey(&saved)
+    }
+    out
+}
+
+fn bucketTotal(buckets String) f64 {
+    var total = 0.0
+    const entries = texts.Split(buckets, 44)
+    var index = 0
+    while index < entries.Len() {
+        total += realOf(texts.Cut(entries.At(index), "=").After)
+        index += 1
+    }
+    total
+}
+
+fn bucketsJSON(buckets String) String {
+    var keys = texts.NewList()
+    const entries = texts.Split(buckets, 44)
+    var index = 0
+    while index < entries.Len() {
+        keys.Append(text.Copy(texts.Cut(entries.At(index), "=").Before))
+        index += 1
+    }
+    const sorted = keys.Sorted()
+    var out = ""
+    index = 0
+    while index < sorted.Len() {
+        const position = keys.Find(sorted.At(index))
+        const value = realOf(texts.Cut(entries.At(position), "=").After)
+        if index > 0 {
+            out += ","
+        }
+        out += "\"" + sorted.At(index) + "\":" + reals.Shortest(value)
+        index += 1
+    }
+    out
+}
+
+// Orders rows by weight, the heaviest first; equal weights go by name,
+// as numbers when `numeric`.
+fn heaviestFirst(names texts.List, weights texts.List, rows texts.List, numeric bool) texts.List {
+    var out = texts.NewList()
+    var taken = texts.NewList()
+    var round = 0
+    while round < names.Len() {
+        round += 1
+        var best = -1
+        var index = 0
+        while index < names.Len() {
+            const candidate = index
+            index += 1
+            if taken.Contains(format.I32(candidate)) continue
+            if best < 0 || before(names, weights, candidate, best, numeric) {
+                best = candidate
+            }
+        }
+        if best < 0 return out
+        taken.Append(format.I32(best))
+        out.Append(rows.At(best))
+    }
+    out
+}
+
+fn before(names texts.List, weights texts.List, left i32, right i32, numeric bool) bool {
+    const heavy = realOf(weights.At(left))
+    const light = realOf(weights.At(right))
+    if heavy != light return heavy > light
+    if numeric return wholeOf(names.At(left)) < wholeOf(names.At(right))
+    textBefore(names.At(left), names.At(right))
+}
+
+// Reports whether one text sorts before another.
+fn textBefore(left String, right String) bool {
+    if left == right return false
+    var pair = texts.NewList()
+    pair.Append(text.Copy(left))
+    pair.Append(text.Copy(right))
+    pair.Sorted().At(0) == left
+}
+
+// Starts measuring the applications of the machine under a root.
+fn NewTracker(root String) Tracker {
+    Tracker {
+        root = text.Copy(root)
+        groups = newTable()
+        apps = newTable()
+        procs = newTable()
+        gpuPids = texts.NewList()
+        gpuScan = 0
+        lastAt = 0
+        dirty = false
+        clients = newTable()
+        memberIds = texts.NewList()
+        members = texts.NewList()
+        watched = sysfiles.NoSettings()
+    }
+}

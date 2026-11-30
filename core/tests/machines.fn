@@ -1,0 +1,234 @@
+package sinty.power
+
+import linux
+import reals
+import std.format
+import std.fs
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+fn dumpTree(root String, below String) String {
+    var out = ""
+    const names = sysfiles.Children(root + below)
+    var index = 0
+    while index < names.Len() {
+        const name = names.At(index)
+        index += 1
+        const path = below + "/" + name
+        const status = linux.LinkStatus(root + path) else {
+            continue
+        }
+        if status.IsDirectory() {
+            out += dumpTree(root, path)
+        }
+        if status.IsRegular() && !text.EndsWith(name, "edid") {
+            const shown = texts.Slice(path, 1, text.ByteLen(path))
+            out += "    " + shown + "=" + sysfiles.Trimmed(root + path) + "\n"
+        }
+    }
+    out
+}
+
+fn dumpTrees(directory String) String {
+    var out = dumpTree(directory + "/sys/firmware", "")
+    out += dumpTree(directory + "/sys/devices/system/cpu/cpufreq", "")
+    out += dumpTree(directory + "/sys/devices/system/cpu/intel_pstate", "")
+    out += dumpTree(directory + "/proc", "")
+    out + dumpTree(directory + "/sys/class/devfreq", "")
+}
+
+fn applied(errors String) String {
+    if errors == "" return "ok"
+    if text.StartsWith(errors, "profile not available") return text.Copy(errors)
+    "err"
+}
+
+fn settled(outcome Result<void, String>) String {
+    match outcome {
+        Ok: "ok"
+        Err(reason): {
+            const told = text.StartsWith(reason, "unknown GPU mode") ||
+                text.StartsWith(reason, "the dedicated GPU") || reason == "too many displays"
+            if told return text.Copy(reason)
+            "err"
+        }
+    }
+}
+
+fn dumpProfiles(scene String, directory String) String {
+    var out = ""
+    const backend = DetectBackend(directory)
+    const known = backend.Profiles()
+    var index = 0
+    while index < known.Names.Len() {
+        out += scene + " profile " + known.Names.At(index) + " cpu=\""
+        out += known.CPUDrivers.At(index) + "\" platform=\"" + known.PlatformDrivers.At(index)
+        out += "\" driver=\"" + known.Drivers.At(index) + "\"\n"
+        index += 1
+    }
+    const asked = texts.Split("power-saver,balanced,performance,turbo,", 44)
+    index = 0
+    while index < asked.Len() {
+        const supported = format.Bool(backend.Supports(asked.At(index)))
+        out += scene + " supports \"" + asked.At(index) + "\" " + supported + "\n"
+        index += 1
+    }
+    const biases = texts.Fields("power balance-power balance-performance performance odd")
+    var profile = 0
+    while profile < 4 {
+        var bias = 0
+        while bias < biases.Len() {
+            var round = 0
+            while round < 2 {
+                const boost = round == 0
+                const errors = backend.ApplySettings(asked.At(profile), biases.At(bias), boost)
+                out += scene + " apply " + asked.At(profile) + " " + biases.At(bias) + " "
+                out += format.Bool(boost) + ": " + applied(errors) + "\n" + dumpTrees(directory)
+                round += 1
+            }
+            bias += 1
+        }
+        profile += 1
+    }
+    out
+}
+
+fn dumpMux(scene String, directory String) String {
+    const mux = DetectGpuMux(directory)
+    const ready = format.Bool(DedicatedReady(directory))
+    var out = scene + " mux present=" + format.Bool(mux.Present) + " ready=" + ready + "\n"
+    if !mux.Present return out
+    const modes = texts.Fields("dedicated hybrid weird dedicated hybrid")
+    var index = 0
+    while index < modes.Len() {
+        const outcome = settled(mux.Set(modes.At(index)))
+        out += scene + " mux set " + modes.At(index) + ": " + outcome + " current=\""
+        out += mux.Current() + "\" booted=\"" + mux.Booted + "\"\n"
+        index += 1
+    }
+    out
+}
+
+fn dumpMeter(scene String, directory String) String {
+    var meter = DetectMeter(directory)
+    var out = scene + " meter present=" + format.Bool(meter.Present) + "\n"
+    if !meter.Present return out
+    const file = directory + "/sys/class/powercap/intel-rapl:0/energy_uj"
+    const values = texts.Split(",13000000,13000000,20500000,100,junk,4100", 44)
+    const waits = texts.Fields("0 2000000 0 3000000 1500000 1000000 1000000")
+    var now u64 = 1000000000
+    var step = 0
+    while step < values.Len() {
+        if values.At(step) != "" && sysfiles.Exists(file) {
+            // The sample that follows tells whether the counter changed.
+            discard sysfiles.Put(file, values.At(step) + "\n")
+        }
+        const wait = parse.U64(waits.At(step)) else {
+            return out
+        }
+        now += wait
+        meter.Sample(now)
+        const readings = meter.Readings()
+        const names = readings.SortedNames()
+        out += scene + " meter step " + format.I32(step) + ":"
+        var index = 0
+        while index < names.Len() {
+            const value = parse.F64(readings.Get(names.At(index))) else {
+                return out
+            }
+            out += " " + names.At(index) + "=" + reals.Shortest(value)
+            index += 1
+        }
+        out += "\n"
+        step += 1
+    }
+    out
+}
+
+fn manyDisplays(prefix String, from i32, to i32) String {
+    var out = ""
+    var index = from
+    while index < to {
+        out += prefix + format.I32(index) + " " + format.I32(index) + " ddc\n"
+        index += 1
+    }
+    out
+}
+
+fn shownEntry(store BrightnessStore, key String) String {
+    const fields = texts.Fields(store.Get(key))
+    if fields.Len() != 2 return "0  false"
+    fields.At(0) + " " + fields.At(1) + " true"
+}
+
+fn dumpBrightness(scene String, directory String) String {
+    const state = directory + "/state/brightness"
+    var store = OpenBrightness(state)
+    const edid = EdidKey(directory + "/sys/class/drm/card1-eDP-1/edid")
+    const short = EdidKey(directory + "/sys/class/drm/card1-DSI-2/edid")
+    var out = scene + " edid \"" + edid + "\" \"" + short + "\"\n"
+    var id = text.Copy(edid)
+    if id == "" {
+        id = "none"
+    }
+    var inputs = texts.NewList()
+    inputs.Append("")
+    inputs.Append("bad line\n")
+    inputs.Append(
+        id + " 500 backlight\nDSI-2 1 backlight\nHDMI-A-1 900 ddc\n" +
+        "DP-3 400 backlight\nLVDS-1 0 backlight\n"
+    )
+    inputs.Append(
+        "key_bad 5 backlight\nok-1 +7 software\nok-2 -1 ddc\nok-3 1001 ddc\n" +
+        "ok-4 10 laser\nok-5 10 ddc extra\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1 ddc\n" +
+        "ok-6 1000 ddc\n  ok-7\t0   software  \nok-8 1.5 ddc\nok-9 ++5 ddc\n"
+    )
+    var index = 0
+    while index < inputs.Len() {
+        const outcome = settled(store.Merge(inputs.At(index)))
+        out += scene + " merge " + format.I32(index) + ": " + outcome + "\n"
+        const saved = fs.ReadTextSync(state, 1048576) else {
+            index += 1
+            continue
+        }
+        out += texts.Replace(saved, id, "EDID")
+        index += 1
+    }
+    out += scene + " restored " + format.I32(store.Restore(directory)) + "\n"
+    out += dumpTree(directory + "/sys/class/backlight", "")
+    var again = OpenBrightness(state)
+    out += scene + " many: " + settled(again.Merge(manyDisplays("d", 0, 70))) + "\n"
+    out += scene + " more: " + settled(again.Merge(manyDisplays("e", 60, 70))) + "\n"
+    out += scene + " get d63 " + shownEntry(again, "d63") + "\n"
+    out + scene + " get d64 " + shownEntry(again, "d64") + "\n"
+}
+
+test "profiles, the GPU switch, the meter and brightness match the reference" {
+    const root = configured("POWER_MACHINES")
+    const reference = configured("POWER_MACHINES_REFERENCE")
+    if root == "" || reference == "" return
+    var out = ""
+    const scenes = sysfiles.Children(root).Sorted()
+    var index = 0
+    while index < scenes.Len() {
+        const scene = scenes.At(index)
+        const directory = root + "/" + scene
+        index += 1
+        out += dumpProfiles(scene, directory)
+        out += dumpMux(scene, directory)
+        out += dumpMeter(scene, directory)
+        out += dumpBrightness(scene, directory)
+    }
+    const stage = configured("POWER_STAGE")
+    if stage != "" {
+        // The copy is only there to look at when the comparison fails.
+        discard sysfiles.WriteAtomic(stage, out, 420)
+    }
+    const expected = fs.ReadTextSync(reference, 16777216) else {
+        fail("the reference cannot be read")
+        return
+    }
+    expect(out == expected)
+}
