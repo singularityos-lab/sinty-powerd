@@ -1,8 +1,7 @@
 /sinty-powerd
-*.test
-*.out
+/.test/
+/.foundation/
+**/.foundation/
 
 .DS_Store
 *.swp
-/.foundation/
-**/.foundation/

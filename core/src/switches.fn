@@ -1,0 +1,51 @@
+package sinty.power
+
+extern c fn switchesNative(path String, &present u64, &state u64) i32 as power_switches
+extern c fn switchEventNative(descriptor i32, &code u32, &on i32) i32 as power_switch_event
+
+// An input device that has switches, such as the lid of a laptop or the
+// jack of its headphones.
+struct Switches {
+    // Holds the descriptor to wait on, or -1 when the device has no
+    // switches or cannot be read.
+    Descriptor i32
+    present u64
+    state u64
+
+    // Reports whether the device has a switch; 0 is the lid, 2 the
+    // headphone jack, 6 the line output and 8 a video output.
+    fn Has(self, code u64) bool {
+        code < 64 && (self.present >> code) % 2 == 1
+    }
+
+    // Reports whether a switch was on when the device was opened.
+    fn On(self, code u64) bool {
+        code < 64 && (self.state >> code) % 2 == 1
+    }
+}
+
+// Opens an input device such as `/dev/input/event3`.
+fn OpenSwitches(path String) Switches {
+    var present u64 = 0
+    var state u64 = 0
+    const descriptor = switchesNative(path, &present, &state)
+    Switches { Descriptor = descriptor present = present state = state }
+}
+
+// A switch that moved.
+struct SwitchEvent {
+    Code u32
+    On bool
+    // Tells that an event was read; false when none was waiting.
+    Found bool
+    // Tells that the device went away.
+    Gone bool
+}
+
+// Reads the next move of a switch, without waiting.
+fn NextSwitch(descriptor i32) SwitchEvent {
+    var code u32 = 0
+    var on i32 = 0
+    const got = switchEventNative(descriptor, &code, &on)
+    SwitchEvent { Code = code On = on != 0 Found = got > 0 Gone = got < 0 }
+}

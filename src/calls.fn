@@ -1,0 +1,733 @@
+package sinty.powerd
+
+import busservice
+import dbus
+import linux
+import sinty.power
+import std.format
+import std.json
+import std.text
+import sysfiles
+import texts
+
+fn propertyError(call dbus.Message, kind String, reason String) own dbus.Message {
+    dbus.NewFailure(call, "org.freedesktop.DBus.Properties.Error." + kind, reason)
+}
+
+fn general(call dbus.Message, reason String) own dbus.Message {
+    dbus.NewFailure(call, "org.freedesktop.UPower.GeneralError", reason)
+}
+
+fn powerError(call dbus.Message, kind String, reason String) own dbus.Message {
+    dbus.NewFailure(call, powerInterface() + ".Error." + kind, reason)
+}
+
+fn done(call dbus.Message) own dbus.Message {
+    dbus.NewReturn(call)
+}
+
+// Answers a call to the Properties interface for values that can only
+// be read.
+fn readProperties(
+    call dbus.Message,
+    interface String,
+    values busservice.Values
+) own dbus.Message {
+    const member = text.Copy(call.Member)
+    const known = member == "Get" || member == "GetAll" || member == "Set"
+    if !known return busservice.UnknownMethod(call)
+    const request = busservice.ReadPropertyRequest(call)
+    if !request.Valid return busservice.InvalidArguments(call)
+    if request.Interface != interface {
+        return propertyError(call, "InterfaceNotFound", "no interface " + request.Interface)
+    }
+    const missing = "no property " + request.Name
+    if member == "GetAll" return busservice.ValuesReply(call, values)
+    if !values.Has(request.Name) return propertyError(call, "PropertyNotFound", missing)
+    if member == "Set" {
+        return propertyError(call, "ReadOnly", "property " + request.Name + " cannot be set")
+    }
+    const found = busservice.ValueReply(call, values, request.Name)
+    match found {
+        Some(reply): reply
+        None: propertyError(call, "PropertyNotFound", missing)
+    }
+}
+
+// The single argument of a call, when it is of the kind asked for.
+struct argument {
+    value String
+    found bool
+}
+
+fn singleArgument(call dbus.Message, kind String) argument {
+    if call.Signature != kind return argument { value = "" found = false }
+    const arguments = call.Arguments()
+    match arguments {
+        None: argument { value = "" found = false }
+        Some(decoder): {
+            var reader = decoder
+            var value = ""
+            if kind == "s" {
+                value = reader.String()
+            }
+            if kind == "b" {
+                value = format.Bool(reader.Bool())
+            }
+            if kind == "u" {
+                value = format.U32(reader.Uint32())
+            }
+            argument { value = value found = !reader.Failed() }
+        }
+    }
+}
+
+// Who makes a call.
+struct caller {
+    user u32
+    known bool
+}
+
+fn videoDevice(path String) bool {
+    if !text.StartsWith(path, "/dev/video") return false
+    const digits = texts.Slice(path, 10, text.ByteLen(path))
+    if digits == "" return false
+    var index u64 = 0
+    while index < text.ByteLen(digits) {
+        const code = texts.ByteAt(digits, index)
+        if code < 48 || code > 57 return false
+        index += 1
+    }
+    true
+}
+
+methods Service {
+    fn callerOf(&self, call dbus.Message) caller {
+        const user = self.bus.ConnectionUser(call.Sender) else {
+            return caller { user = 0 known = false }
+        }
+        caller { user = user known = true }
+    }
+
+    // Reports why a call is refused, or nothing when it may go on:
+    // anyone at the machine may ask, and `root` narrows it to root.
+    fn refusal(&self, call dbus.Message, deed String, root bool) String {
+        const who = self.callerOf(call)
+        const person = who.user == 0 || (who.user >= 1000 && !root)
+        if who.known && person return ""
+        "not authorized to " + deed + " (caller uid " + format.U32(who.user) + ")"
+    }
+
+    // Lists the paths of every object, a line feed after each.
+    fn objectPaths(self) String {
+        var out = upowerPath() + "\n" + devicePath("DisplayDevice") + "\n"
+        var index = 0
+        while index < self.ids.Len() {
+            out += devicePath(self.ids.At(index)) + "\n"
+            index += 1
+        }
+        out += profilePaths().At(0) + "\n" + profilePaths().At(1) + "\n"
+        out + areaPath() + "\n" + brightnessPath() + "\n" + powerPath() + "\n"
+    }
+
+    fn callUPower(&self, call dbus.Message) own dbus.Message {
+        const object = busservice.Object {
+            Path = upowerPath()
+            Interface = upowerName()
+            Methods = "EnumerateDevices EnumerateKbdBacklights GetDisplayDevice GetCriticalAction"
+        }
+        const route = object.Route(call)
+        match route {
+            Peer: busservice.PeerReply(call, self.bus.ServerID)
+            Introspect: busservice.TextReply(call, describeUPower())
+            Properties: readProperties(call, upowerName(), self.managerValues())
+            NoMethod: busservice.UnknownMethod(call)
+            NoInterface: busservice.UnknownInterface(call)
+            Method: self.upowerMethod(call)
+        }
+    }
+
+    fn upowerMethod(self, call dbus.Message) own dbus.Message {
+        if call.Signature != "" return busservice.InvalidArguments(call)
+        const member = text.Copy(call.Member)
+        if member == "GetCriticalAction" return busservice.TextReply(call, "PowerOff")
+        if member == "GetDisplayDevice" {
+            var path = busservice.NewShape("o")
+            path.Text(devicePath("DisplayDevice"))
+            return busservice.ShapedReply(call, path)
+        }
+        var paths = busservice.NewShape("ao")
+        if member == "EnumerateKbdBacklights" {
+            paths.Count(0)
+            return busservice.ShapedReply(call, paths)
+        }
+        paths.Count(self.ids.Len())
+        var index = 0
+        while index < self.ids.Len() {
+            paths.Text(devicePath(self.ids.At(index)))
+            index += 1
+        }
+        busservice.ShapedReply(call, paths)
+    }
+
+    fn callDevice(&self, call dbus.Message, id String) own dbus.Message {
+        var device = self.display.Copy()
+        if id != "DisplayDevice" {
+            const found = self.supplies.Named(id)
+            match found {
+                None: {
+                    return self.callElsewhere(call)
+                }
+                Some(known): {
+                    device = known
+                }
+            }
+        }
+        const object = busservice.Object {
+            Path = devicePath(id)
+            Interface = deviceInterface()
+            Methods = "EnableChargeThreshold GetHistory GetStatistics Refresh"
+        }
+        const route = object.Route(call)
+        match route {
+            Peer: busservice.PeerReply(call, self.bus.ServerID)
+            Introspect: busservice.TextReply(call, describeDevice(id))
+            Properties: readProperties(call, deviceInterface(), deviceValues(device))
+            NoMethod: busservice.UnknownMethod(call)
+            NoInterface: busservice.UnknownInterface(call)
+            Method: self.deviceMethod(call, device)
+        }
+    }
+
+    fn deviceMethod(&self, call dbus.Message, device power.Device) own dbus.Message {
+        const member = text.Copy(call.Member)
+        if member == "Refresh" {
+            if call.Signature != "" return busservice.InvalidArguments(call)
+            self.Refresh()
+            return done(call)
+        }
+        if member == "GetStatistics" {
+            if call.Signature != "s" return busservice.InvalidArguments(call)
+            var none = busservice.NewShape("a(dd)")
+            none.Count(0)
+            return busservice.ShapedReply(call, none)
+        }
+        if member == "GetHistory" return self.history(call, device.ID)
+        const wanted = singleArgument(call, "b")
+        if !wanted.found return busservice.InvalidArguments(call)
+        const refused = self.refusal(call, "change the charge threshold", false)
+        if refused != "" return busservice.Denied(call, refused)
+        if !device.ChargeThresholdSupported || device.ID == "DisplayDevice" {
+            return general(call, "charge threshold not supported")
+        }
+        const failed = self.limitCharge(device, wanted.value == "true")
+        if failed != "" return general(call, failed)
+        self.Refresh()
+        done(call)
+    }
+
+    // Sets the charge window of a battery and remembers it. Returns why
+    // it could not, or nothing.
+    fn limitCharge(&self, device power.Device, limit bool) String {
+        var start u32 = 0
+        var end u32 = 100
+        if limit {
+            start = self.policy.ChargeStart
+            end = self.policy.ChargeEnd
+        }
+        const directory = self.root + "/sys/class/power_supply/" + device.NativePath
+        const settings = device.ChargeThresholdSettingsSupported
+        if (settings / 2) % 2 == 1 {
+            const path = directory + "/charge_control_end_threshold"
+            const written = sysfiles.Put(path, format.U32(end))
+            match written {
+                Ok: {}
+                Err(reason): {
+                    return text.Copy(reason)
+                }
+            }
+        }
+        if settings % 2 == 1 {
+            const path = directory + "/charge_control_start_threshold"
+            const written = sysfiles.Put(path, format.U32(start))
+            match written {
+                Ok: {}
+                Err(reason): {
+                    return text.Copy(reason)
+                }
+            }
+        }
+        self.limited.Set(device.NativePath, format.Bool(limit))
+        self.saveThresholds()
+        ""
+    }
+
+    fn history(self, call dbus.Message, id String) own dbus.Message {
+        if call.Signature != "suu" return busservice.InvalidArguments(call)
+        const arguments = call.Arguments()
+        var kind = ""
+        var timespan u32 = 0
+        var resolution u32 = 0
+        match arguments {
+            None: {
+                return busservice.InvalidArguments(call)
+            }
+            Some(decoder): {
+                var reader = decoder
+                kind = reader.String()
+                timespan = reader.Uint32()
+                resolution = reader.Uint32()
+            }
+        }
+        var samples = busservice.NewShape("a(udu)")
+        if !self.histories.Knows(id) {
+            samples.Count(0)
+            return busservice.ShapedReply(call, samples)
+        }
+        const kinds = texts.Fields("charge rate time-full time-empty")
+        if !kinds.Contains(kind) return general(call, "unknown history type " + kind)
+        const rows = self.histories.Get(id, kind, timespan, resolution, unixSeconds())
+        samples.Count(rows.Len())
+        var index = 0
+        while index < rows.Len() {
+            const fields = texts.Fields(rows.At(index))
+            index += 1
+            samples.Number(signedOf(fields.At(0)))
+            samples.Real(realOf(fields.At(1)))
+            samples.Number(signedOf(fields.At(2)))
+        }
+        busservice.ShapedReply(call, samples)
+    }
+
+    fn callProfiles(&self, call dbus.Message, position i32) own dbus.Message {
+        const interface = profileInterfaces().At(position)
+        const object = busservice.Object {
+            Path = profilePaths().At(position)
+            Interface = text.Copy(interface)
+            Methods = "HoldProfile ReleaseProfile SetActionEnabled"
+        }
+        const route = object.Route(call)
+        match route {
+            Peer: busservice.PeerReply(call, self.bus.ServerID)
+            Introspect: busservice.TextReply(call, describeProfiles(position))
+            Properties: self.profileProperties(call, interface)
+            NoMethod: busservice.UnknownMethod(call)
+            NoInterface: busservice.UnknownInterface(call)
+            Method: self.profileMethod(call)
+        }
+    }
+
+    fn profileProperties(&self, call dbus.Message, interface String) own dbus.Message {
+        const request = busservice.ReadPropertyRequest(call)
+        const ours = request.Valid && request.Interface == interface
+        const profile = request.Name == "ActiveProfile"
+        const aware = request.Name == "BatteryAware"
+        if call.Member != "Set" || !ours || (!profile && !aware) {
+            return readProperties(call, interface, self.profileValues())
+        }
+        const written = busservice.ReadWritten(call)
+        if profile {
+            if !written.Valid || written.Kind != "s" {
+                return propertyError(call, "InvalidArg", "ActiveProfile takes a text")
+            }
+            if !self.backend.Supports(written.Text) {
+                return busservice.Failed(call, "invalid profile " + written.Text)
+            }
+            self.choose(written.Text)
+            return done(call)
+        }
+        if !written.Valid || written.Kind != "b" {
+            return propertyError(call, "InvalidArg", "BatteryAware takes a flag")
+        }
+        self.batteryAware = written.Text == "true"
+        self.writeState("battery-aware", written.Text)
+        self.apply()
+        done(call)
+    }
+
+    fn profileMethod(&self, call dbus.Message) own dbus.Message {
+        const member = text.Copy(call.Member)
+        if member == "ReleaseProfile" {
+            const cookie = singleArgument(call, "u")
+            if !cookie.found return busservice.InvalidArguments(call)
+            const number = u32.From(signedOf(cookie.value)) else {
+                return busservice.InvalidArguments(call)
+            }
+            const position = self.holdAt(number)
+            if position < 0 return busservice.Failed(call, "invalid profile cookie")
+            self.release(position)
+            return done(call)
+        }
+        if member == "SetActionEnabled" {
+            if call.Signature != "sb" return busservice.InvalidArguments(call)
+            return busservice.Refused(call, "unknown action " + firstText(call))
+        }
+        if call.Signature != "sss" return busservice.InvalidArguments(call)
+        const arguments = call.Arguments()
+        var profile = ""
+        var reason = ""
+        var app = ""
+        match arguments {
+            None: {
+                return busservice.InvalidArguments(call)
+            }
+            Some(decoder): {
+                var reader = decoder
+                profile = reader.String()
+                reason = reader.String()
+                app = reader.String()
+            }
+        }
+        const refused = self.refusal(call, "hold a power profile", false)
+        if refused != "" return busservice.Denied(call, refused)
+        const holdable = profile == power.PowerSaver() || profile == power.Performance()
+        if !holdable || !self.backend.Supports(profile) {
+            return busservice.Failed(call, "invalid profile " + profile)
+        }
+        const cookie = self.addHold(profile, reason, app, call.Sender)
+        self.apply()
+        var shape = busservice.NewShape("u")
+        shape.Number(i64.From(cookie))
+        busservice.ShapedReply(call, shape)
+    }
+
+    fn callArea(&self, call dbus.Message) own dbus.Message {
+        const object = busservice.Object {
+            Path = areaPath()
+            Interface = areaInterface()
+            Methods = "Apply Describe Snapshot"
+        }
+        const route = object.Route(call)
+        match route {
+            Peer: busservice.PeerReply(call, self.bus.ServerID)
+            Introspect: busservice.TextReply(call, describeArea())
+            Properties: busservice.UnknownInterface(call)
+            NoMethod: busservice.UnknownMethod(call)
+            NoInterface: busservice.UnknownInterface(call)
+            Method: self.areaMethod(call)
+        }
+    }
+
+    fn describeChoices(self) String {
+        const values = texts.Fields("power-saver balanced performance")
+        const labels = texts.Split("Power Saver,Balanced,Performance", 44)
+        var out = ""
+        var index = 0
+        while index < values.Len() {
+            const value = values.At(index)
+            const label = labels.At(index)
+            index += 1
+            if !self.backend.Supports(value) continue
+            if out != "" {
+                out += ","
+            }
+            out += "{\"value\":" + texts.JSONText(value) + ",\"label\":"
+            out += texts.JSONText(label) + "}"
+        }
+        if out == "" return "null"
+        "[" + out + "]"
+    }
+
+    fn areaMethod(&self, call dbus.Message) own dbus.Message {
+        const member = text.Copy(call.Member)
+        if member == "Describe" {
+            if call.Signature != "" return busservice.InvalidArguments(call)
+            const described = "{\"id\":\"energy\",\"label\":\"Energy\"," +
+                "\"icon\":\"power-profile-balanced-symbolic\",\"options\":[{\"key\":\"mode\"," +
+                "\"label\":\"Energy Mode\",\"subtitle\":\"\",\"kind\":\"choice\",\"min\":0," +
+                "\"max\":0,\"read-only\":false,\"choices\":" + self.describeChoices() + "}]}"
+            return busservice.TextReply(call, described)
+        }
+        if member == "Snapshot" return self.areaSnapshot(call)
+        if call.Signature != "a{ss}" return busservice.InvalidArguments(call)
+        const refused = self.refusal(call, "change the energy mode", false)
+        if refused != "" return busservice.Denied(call, refused)
+        const arguments = call.Arguments()
+        var raw = ""
+        var given = false
+        match arguments {
+            None: {
+                return busservice.InvalidArguments(call)
+            }
+            Some(decoder): {
+                var reader = decoder
+                const end = reader.BeginArray(8)
+                while reader.More(end) {
+                    reader.BeginStruct()
+                    const key = reader.String()
+                    const value = reader.String()
+                    if key == "mode" {
+                        raw = text.Copy(value)
+                        given = true
+                    }
+                }
+            }
+        }
+        if !given return done(call)
+        const mode = jsonText(raw)
+        if mode == "" || !self.backend.Supports(mode) {
+            return busservice.Failed(call, "invalid profile " + raw)
+        }
+        self.choose(mode)
+        done(call)
+    }
+
+    fn areaSnapshot(self, call dbus.Message) own dbus.Message {
+        if call.Signature != "as" return busservice.InvalidArguments(call)
+        const arguments = call.Arguments()
+        var asked = false
+        match arguments {
+            None: {
+                return busservice.InvalidArguments(call)
+            }
+            Some(decoder): {
+                var reader = decoder
+                const end = reader.BeginArray(4)
+                while reader.More(end) {
+                    if reader.String() == "mode" {
+                        asked = true
+                    }
+                }
+            }
+        }
+        var shape = busservice.NewShape("a{ss}")
+        if !asked {
+            shape.Count(0)
+            return busservice.ShapedReply(call, shape)
+        }
+        shape.Count(1)
+        shape.Text("mode")
+        shape.Text(texts.JSONText(self.chosen))
+        busservice.ShapedReply(call, shape)
+    }
+
+    fn callBrightness(&self, call dbus.Message) own dbus.Message {
+        const object = busservice.Object {
+            Path = brightnessPath()
+            Interface = brightnessInterface()
+            Methods = "Store"
+        }
+        const route = object.Route(call)
+        match route {
+            Peer: busservice.PeerReply(call, self.bus.ServerID)
+            Introspect: busservice.TextReply(call, describeBrightness())
+            Properties: busservice.UnknownInterface(call)
+            NoMethod: busservice.UnknownMethod(call)
+            NoInterface: busservice.UnknownInterface(call)
+            Method: self.storeBrightness(call)
+        }
+    }
+
+    fn storeBrightness(&self, call dbus.Message) own dbus.Message {
+        const lines = singleArgument(call, "s")
+        if !lines.found return busservice.InvalidArguments(call)
+        const refused = self.refusal(call, "remember display brightness", false)
+        if refused != "" return busservice.Denied(call, refused)
+        const prefix = brightnessInterface() + ".Error."
+        if text.ByteLen(lines.value) > 8192 {
+            return dbus.NewFailure(call, prefix + "Invalid", "too much data")
+        }
+        const merged = self.bright.Merge(lines.value)
+        match merged {
+            Ok: done(call)
+            Err(reason): dbus.NewFailure(call, prefix + "Failed", reason)
+        }
+    }
+
+    fn callPower(&self, call dbus.Message) own dbus.Message {
+        const object = busservice.Object {
+            Path = powerPath()
+            Interface = powerInterface()
+            Methods = "Diagnose Processes SetEncoder SetGpuMux SetStreaming SetTerminal Usage"
+        }
+        const route = object.Route(call)
+        match route {
+            Peer: busservice.PeerReply(call, self.bus.ServerID)
+            Introspect: busservice.TextReply(call, describePower())
+            Properties: readProperties(call, powerInterface(), self.powerValues())
+            NoMethod: busservice.UnknownMethod(call)
+            NoInterface: busservice.UnknownInterface(call)
+            Method: self.powerMethod(call)
+        }
+    }
+
+    fn usageReply(self, call dbus.Message) own dbus.Message {
+        if call.Signature != "" return busservice.InvalidArguments(call)
+        const apps = self.usage.Apps()
+        var shape = busservice.NewShape("a(sdddb)")
+        shape.Count(apps.Len())
+        var index = 0
+        while index < apps.Len() {
+            const fields = texts.Split(apps.At(index), 31)
+            index += 1
+            shape.Text(fields.At(0))
+            shape.Real(realOf(fields.At(1)))
+            shape.Real(realOf(fields.At(2)))
+            shape.Real(realOf(fields.At(3)))
+            shape.Flag(fields.At(4) == "true")
+        }
+        busservice.ShapedReply(call, shape)
+    }
+
+    fn processesReply(&self, call dbus.Message) own dbus.Message {
+        const app = singleArgument(call, "s")
+        if !app.found return busservice.InvalidArguments(call)
+        const rows = self.usage.Processes(app.value)
+        var shape = busservice.NewShape("a(usd)")
+        shape.Count(rows.Len())
+        var index = 0
+        while index < rows.Len() {
+            const fields = texts.Split(rows.At(index), 31)
+            index += 1
+            shape.Number(signedOf(fields.At(0)))
+            shape.Text(fields.At(1))
+            shape.Real(realOf(fields.At(2)))
+        }
+        busservice.ShapedReply(call, shape)
+    }
+
+    // Keeps the device a video encoder runs on awake; an empty device
+    // lets it go.
+    fn holdEncoder(&self, device String) Result<void, String> {
+        var directory = ""
+        if device != "" {
+            const class = self.root + "/sys/class/video4linux/"
+            const found = linux.ResolvePath(class + sysfiles.Base(device) + "/device") else {
+                return .Err("no video device " + device)
+            }
+            directory = found
+        }
+        self.devices.Hold(directory)
+        self.encoder = text.Copy(device)
+        .Ok
+    }
+
+    fn powerMethod(&self, call dbus.Message) own dbus.Message {
+        const member = text.Copy(call.Member)
+        if member == "Usage" return self.usageReply(call)
+        if member == "Processes" return self.processesReply(call)
+        var kind = "s"
+        if member == "SetStreaming" {
+            kind = "b"
+        }
+        const given = singleArgument(call, kind)
+        if !given.found return busservice.InvalidArguments(call)
+        if member == "SetGpuMux" return self.setGpuMux(call, given.value)
+        if member == "SetTerminal" return self.setTerminal(call, given.value)
+        if member == "SetStreaming" return self.setStreaming(call, given.value == "true")
+        self.setEncoder(call, given.value)
+    }
+
+    fn setGpuMux(&self, call dbus.Message, mode String) own dbus.Message {
+        const refused = self.refusal(call, "change the GPU mode", false)
+        if refused != "" return busservice.Denied(call, refused)
+        if !self.mux.Present {
+            return powerError(call, "NotSupported", "this computer has no GPU switch")
+        }
+        const set = self.mux.Set(mode)
+        match set {
+            Err(reason): powerError(call, "Failed", reason)
+            Ok: {
+                self.publish()
+                done(call)
+            }
+        }
+    }
+
+    fn setTerminal(&self, call dbus.Message, kind String) own dbus.Message {
+        const refused = self.refusal(call, "change the device form", true)
+        if refused != "" return busservice.Denied(call, refused)
+        var form = "headless"
+        if kind != "" {
+            if !power.KnownForm(kind) return powerError(call, "Failed", "unknown terminal " + kind)
+            form = text.Copy(kind)
+        }
+        self.form = form
+        self.apply()
+        done(call)
+    }
+
+    fn setStreaming(&self, call dbus.Message, streaming bool) own dbus.Message {
+        const refused = self.refusal(call, "change the streaming state", true)
+        if refused != "" return busservice.Denied(call, refused)
+        self.streaming = streaming
+        if !streaming {
+            // Letting go of no device cannot fail.
+            discard self.holdEncoder("")
+        }
+        self.apply()
+        done(call)
+    }
+
+    fn setEncoder(&self, call dbus.Message, device String) own dbus.Message {
+        const refused = self.refusal(call, "change the video encoder", true)
+        if refused != "" return busservice.Denied(call, refused)
+        if device != "" && !videoDevice(device) {
+            return powerError(call, "Failed", "not a video device: " + device)
+        }
+        const held = self.holdEncoder(device)
+        match held {
+            Err(reason): powerError(call, "Failed", reason)
+            Ok: {
+                self.apply()
+                done(call)
+            }
+        }
+    }
+
+    // Answers a call to a path that holds no object.
+    fn callElsewhere(self, call dbus.Message) own dbus.Message {
+        const interface = text.Copy(call.Interface)
+        if interface == "org.freedesktop.DBus.Peer" {
+            return busservice.PeerReply(call, self.bus.ServerID)
+        }
+        const describing = interface == "org.freedesktop.DBus.Introspectable" || interface == ""
+        if describing && call.Member == "Introspect" {
+            return busservice.TextReply(call, busservice.ChildNodes(call.Path, self.objectPaths()))
+        }
+        busservice.UnknownInterface(call)
+    }
+
+    // Answers a method call.
+    fn answer(&self, call dbus.Message) own dbus.Message {
+        const path = text.Copy(call.Path)
+        if path == upowerPath() return self.callUPower(call)
+        if path == powerPath() return self.callPower(call)
+        if path == areaPath() return self.callArea(call)
+        if path == brightnessPath() return self.callBrightness(call)
+        if path == profilePaths().At(0) return self.callProfiles(call, 0)
+        if path == profilePaths().At(1) return self.callProfiles(call, 1)
+        const prefix = devicePath("")
+        if text.StartsWith(path, prefix) {
+            const id = texts.Slice(path, text.ByteLen(prefix), text.ByteLen(path))
+            return self.callDevice(call, id)
+        }
+        self.callElsewhere(call)
+    }
+}
+
+fn firstText(call dbus.Message) String {
+    const arguments = call.Arguments()
+    match arguments {
+        None: ""
+        Some(decoder): {
+            var reader = decoder
+            reader.String()
+        }
+    }
+}
+
+// Returns the text a JSON document is, or nothing when it is not one.
+fn jsonText(raw String) String {
+    const parsed = json.Parse(raw) else {
+        return ""
+    }
+    match parsed {
+        Text(content): content
+        Null: ""
+        Bool(flag): ""
+        Number(number): ""
+        Array(items): ""
+        Object(fields): ""
+    }
+}

@@ -558,6 +558,70 @@ struct Supplies {
         self.items.Dequeue()
     }
 
+    // Takes the device with an identifier out, keeping the order of the
+    // others; nothing when there is none.
+    fn TakeNamed(&self, id String) Option<Device> {
+        const count = self.items.Len()
+        var position = -1
+        var index = 0
+        while index < count {
+            if self.turn(id) && position < 0 {
+                position = index
+            }
+            index += 1
+        }
+        if position < 0 return .None
+        index = 0
+        while index < position {
+            // The device comes back at the end; only its place moves.
+            discard self.turn(id)
+            index += 1
+        }
+        const found = self.items.Dequeue()
+        index = position + 1
+        while index < count {
+            // The device comes back at the end; only its place moves.
+            discard self.turn(id)
+            index += 1
+        }
+        found
+    }
+
+    // Returns a copy of the device with an identifier, leaving the set
+    // as it is; nothing when there is none.
+    fn Named(&self, id String) Option<Device> {
+        var found Option<Device> = .None
+        var left = self.items.Len()
+        while left > 0 {
+            left -= 1
+            const taken = self.items.Dequeue()
+            match taken {
+                None: {}
+                Some(device): {
+                    if device.ID == id {
+                        found = .Some(device.Copy())
+                    }
+                    self.items.Enqueue($device)
+                }
+            }
+        }
+        found
+    }
+
+    // Moves the first device to the end and reports whether it has an
+    // identifier.
+    fn turn(&self, id String) bool {
+        const taken = self.items.Dequeue()
+        match taken {
+            None: false
+            Some(device): {
+                const same = device.ID == id
+                self.items.Enqueue($device)
+                same
+            }
+        }
+    }
+
     // Puts a device after the others.
     fn Put(&self, $device Device) void {
         self.items.Enqueue($device)
@@ -567,24 +631,6 @@ struct Supplies {
 // Returns an empty set of supplies.
 fn NoSupplies() own Supplies {
     own Supplies { items = collections.NewQueue<Device>() }
-}
-
-fn takeNamed(&found Supplies, id String) Option<Device> {
-    var left = found.Len()
-    while left > 0 {
-        left -= 1
-        const taken = found.Take()
-        match taken {
-            None: {
-                return .None
-            }
-            Some(device): {
-                if device.ID == id return .Some(device)
-                found.Put($device)
-            }
-        }
-    }
-    .None
 }
 
 // Reads every supply under a directory such as `/sys/class/power_supply`.
@@ -614,7 +660,7 @@ fn Scan(root String, policy ChargePolicy, limited texts.List, now u64) own Suppl
     const sorted = ids.Sorted()
     index = 0
     while index < sorted.Len() {
-        const taken = takeNamed(&found, sorted.At(index))
+        const taken = found.TakeNamed(sorted.At(index))
         index += 1
         match taken {
             None: {}

@@ -1,0 +1,77 @@
+package sinty.power
+
+import reals
+import std.format
+import std.fs
+import sysfiles
+import texts
+
+fn shownSamples(label String, samples texts.List) String {
+    var out = label + " " + format.I32(samples.Len()) + "\n"
+    var index = 0
+    while index < samples.Len() {
+        const fields = texts.Fields(samples.At(index))
+        index += 1
+        out += "  " + fields.At(0) + " " + reals.Shortest(realOf(fields.At(1))) + " "
+        out += fields.At(2) + "\n"
+    }
+    out
+}
+
+fn sampleDevice(step i64) Device {
+    var device = baseDevice("BAT0")
+    device.ID = "battery_BAT0"
+    device.Percentage = reals.Of(step % 97)
+    device.EnergyRate = reals.Of(step % 7) * 1.5
+    device.TimeToFull = step % 3 * 100
+    device.TimeToEmpty = step * 10 % 1000
+    device.State = 1
+    if (step / 50) % 2 == 1 {
+        device.State = 2
+    }
+    device
+}
+
+test "the history of a battery matches the reference" {
+    const reference = configured("POWER_HISTORY_REFERENCE")
+    const directory = configured("POWER_HISTORY_STATE")
+    if reference == "" || directory == "" return
+    var book = OpenHistories(directory)
+    const base u64 = 1700000000
+    var now = base
+    var step i64 = 0
+    while step < 5000 {
+        const passed = u64.From(step * 30) else {
+            fail("a time does not fit")
+            return
+        }
+        now = base + passed
+        book.Record(sampleDevice(step), now)
+        step += 1
+    }
+    const id = "battery_BAT0"
+    var out = shownSamples("charge all", book.Get(id, "charge", 0, 0, now))
+    out += shownSamples("rate hour", book.Get(id, "rate", 3600, 0, now))
+    out += shownSamples("time-empty thinned", book.Get(id, "time-empty", 7200, 10, now))
+    out += shownSamples("time-full seven", book.Get(id, "time-full", 0, 7, now))
+    out += shownSamples("nope", book.Get(id, "nope", 0, 0, now))
+    expect(book.Save() == "")
+    const saved = fs.ReadTextSync(directory + "/history-battery_BAT0.json", 67108864) else {
+        fail("the history was not saved")
+        return
+    }
+    out += "saved " + saved + "\n"
+    var again = OpenHistories(directory)
+    again.Record(sampleDevice(4999), now)
+    out += shownSamples("reloaded rate", again.Get(id, "rate", 600, 0, now))
+    const stage = configured("POWER_STAGE")
+    if stage != "" {
+        // The copy is only there to look at when the comparison fails.
+        discard sysfiles.WriteAtomic(stage, out, 420)
+    }
+    const expected = fs.ReadTextSync(reference, 67108864) else {
+        fail("the reference cannot be read")
+        return
+    }
+    expect(out == expected)
+}

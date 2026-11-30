@@ -1,0 +1,763 @@
+package sinty.powerd
+
+import busservice
+import dbus
+import linux
+import reals
+import sealedlog
+import sinty.power
+import std.collections
+import std.format
+import std.fs
+import std.io
+import std.json
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+fn note(message String) void {
+    // Nothing can be done about a standard error that is closed.
+    discard io.WriteStderrText("sinty-powerd: " + message + "\n")
+}
+
+fn unixSeconds() u64 {
+    linux.ClockMicroseconds() / 1000000
+}
+
+// Takes names out of a list of names that has a space between them.
+fn without(names String, excluded String) String {
+    const all = texts.Fields(names)
+    const skip = texts.Fields(excluded)
+    var out = texts.NewList()
+    var index = 0
+    while index < all.Len() {
+        if !skip.Contains(all.At(index)) {
+            out.Append(all.At(index))
+        }
+        index += 1
+    }
+    texts.Join(out, " ")
+}
+
+// The power daemon: what it knows of the machine and what it has told
+// the bus.
+struct Service {
+    bus own busservice.Bus
+    sealed sealedlog.Writer
+    root String
+    stateDir String
+    policy power.ChargePolicy
+    form String
+    supplies own power.Supplies
+    ids texts.List
+    pending own collections.Queue<own dbus.Message>
+    pendingSeconds texts.List
+    diagnosing bool
+    diagnoseUntil u64
+    diagnoseFirst power.Snapshot
+    diagnoseAwake texts.List
+    display power.Device
+    histories power.Histories
+    limited sysfiles.Settings
+    backend power.Backend
+    chosen String
+    holds texts.List
+    nextCookie u32
+    degraded String
+    guard power.Guard
+    mux power.GpuMux
+    meter power.Meter
+    usage power.Tracker
+    devices power.DeviceManager
+    bright power.BrightnessStore
+    idle bool
+    streaming bool
+    encoder String
+    settings power.Settings
+    lidPresent bool
+    lidClosed bool
+    jackIn bool
+    onBattery bool
+    batteryAware bool
+    lowHeld bool
+    lowCookie u32
+    criticalFired bool
+    energy sysfiles.Settings
+    significant texts.List
+    hot texts.List
+    hotKey String
+    managerShown busservice.Values
+    profilesShown busservice.Values
+    powerShown busservice.Values
+
+    fn statePath(self, name String) String {
+        self.stateDir + "/" + name
+    }
+
+    fn writeState(self, name String, content String) void {
+        const path = self.statePath(name)
+        // A state that cannot be kept is only lost at the next start.
+        discard sysfiles.MakeDirectories(sysfiles.Parent(path))
+        // The same goes for the file itself.
+        discard sysfiles.WriteAtomic(path, content, 420)
+    }
+
+    fn loadState(&self) void {
+        const profile = fs.ReadTextSync(self.statePath("profile"), 4096)
+        match profile {
+            Err(error): {}
+            Ok(name): {
+                if self.backend.Supports(name) {
+                    self.chosen = text.Copy(name)
+                }
+            }
+        }
+        const aware = fs.ReadTextSync(self.statePath("battery-aware"), 4096)
+        match aware {
+            Err(error): {}
+            Ok(value): {
+                self.batteryAware = value != "false"
+            }
+        }
+        const content = fs.ReadTextSync(self.statePath("charge-threshold.json"), 1048576) else {
+            return
+        }
+        const parsed = json.Parse(content) else {
+            return
+        }
+        self.limited = thresholdsOf($parsed)
+    }
+
+    fn limitedNames(self) texts.List {
+        var out = texts.NewList()
+        var index = 0
+        while index < self.limited.Len() {
+            const name = self.limited.NameAt(index)
+            index += 1
+            if self.limited.Get(name) == "true" {
+                out.Append($name)
+            }
+        }
+        out
+    }
+
+    fn saveThresholds(self) void {
+        var out = "{"
+        const names = self.limited.SortedNames()
+        var index = 0
+        while index < names.Len() {
+            if index > 0 {
+                out += ","
+            }
+            out += texts.JSONText(names.At(index)) + ":" + self.limited.Get(names.At(index))
+            index += 1
+        }
+        self.writeState("charge-threshold.json", out + "}")
+    }
+
+    // Returns the profile in force: the chosen one, unless something
+    // holds another.
+    fn effective(self) String {
+        var profile = text.Copy(self.chosen)
+        var index = 0
+        while index < self.holds.Len() {
+            const held = texts.Split(self.holds.At(index), 31).At(1)
+            index += 1
+            if held == power.PowerSaver() return power.PowerSaver()
+            if held == power.Performance() {
+                profile = power.Performance()
+            }
+        }
+        profile
+    }
+
+    fn holdShape(self) busservice.Shape {
+        var shape = busservice.NewShape("aa{sv}")
+        shape.Count(self.holds.Len())
+        var index = 0
+        while index < self.holds.Len() {
+            const fields = texts.Split(self.holds.At(index), 31)
+            index += 1
+            shape.Count(3)
+            shape.Text("Profile")
+            shape.Variant("s")
+            shape.Text(fields.At(1))
+            shape.Text("Reason")
+            shape.Variant("s")
+            shape.Text(fields.At(2))
+            shape.Text("ApplicationId")
+            shape.Variant("s")
+            shape.Text(fields.At(3))
+        }
+        shape
+    }
+
+    fn profileShape(self) busservice.Shape {
+        const known = self.backend.Profiles()
+        var shape = busservice.NewShape("aa{sv}")
+        shape.Count(known.Names.Len())
+        var index = 0
+        while index < known.Names.Len() {
+            const processor = known.CPUDrivers.At(index)
+            const platform = known.PlatformDrivers.At(index)
+            var entries = 2
+            if processor != "" {
+                entries += 1
+            }
+            if platform != "" {
+                entries += 1
+            }
+            shape.Count(entries)
+            shape.Text("Profile")
+            shape.Variant("s")
+            shape.Text(known.Names.At(index))
+            shape.Text("Driver")
+            shape.Variant("s")
+            shape.Text(known.Drivers.At(index))
+            if processor != "" {
+                shape.Text("CpuDriver")
+                shape.Variant("s")
+                shape.Text(processor)
+            }
+            if platform != "" {
+                shape.Text("PlatformDriver")
+                shape.Variant("s")
+                shape.Text(platform)
+            }
+            index += 1
+        }
+        shape
+    }
+
+    fn managerValues(self) busservice.Values {
+        var out = busservice.NoValues()
+        out.Text("DaemonVersion", "1.91.0")
+        out.Flag("OnBattery", self.onBattery)
+        out.Flag("LidIsClosed", self.lidClosed)
+        out.Flag("LidIsPresent", self.lidPresent)
+        out
+    }
+
+    fn profileValues(self) busservice.Values {
+        var out = busservice.NoValues()
+        out.Text("ActiveProfile", self.effective())
+        out.Text("PerformanceInhibited", "")
+        out.Text("PerformanceDegraded", self.degraded)
+        out.Shaped("Profiles", self.profileShape())
+        out.Texts("Actions", "")
+        var none = busservice.NewShape("aa{sv}")
+        none.Count(0)
+        out.Shaped("ActionsInfo", none)
+        out.Shaped("ActiveProfileHolds", self.holdShape())
+        out.Text("Version", "0.30")
+        out.Flag("BatteryAware", self.batteryAware)
+        out
+    }
+
+    // Lists why the machine is not at full speed, each reason as three
+    // texts.
+    fn reasons(self) busservice.Shape {
+        var rows = texts.NewList()
+        if self.guard.Present && self.degraded != "" {
+            const degrees = format.I64(self.guard.Temperature() / 1000)
+            rows.Append("thermal\n" + degrees + "\n" + format.U64(self.guard.Share()))
+        }
+        var index = 0
+        while index < self.holds.Len() {
+            const fields = texts.Split(self.holds.At(index), 31)
+            index += 1
+            rows.Append("hold-" + fields.At(1) + "\n" + fields.At(3) + "\n" + fields.At(2))
+        }
+        const profile = self.effective()
+        if self.onBattery && self.batteryAware && profile == power.Balanced() {
+            rows.Append("battery\n\n")
+        }
+        if self.idle && profile != power.Performance() {
+            rows.Append("idle\n\n")
+        }
+        var shape = busservice.NewShape("aas")
+        shape.Count(rows.Len())
+        index = 0
+        while index < rows.Len() {
+            const parts = texts.Split(rows.At(index), 10)
+            index += 1
+            shape.Count(3)
+            shape.Text(parts.At(0))
+            shape.Text(parts.At(1))
+            shape.Text(parts.At(2))
+        }
+        shape
+    }
+
+    fn powerValues(self) busservice.Values {
+        var out = busservice.NoValues()
+        out.Text("GpuMux", self.mux.Current())
+        out.Text("GpuMuxBooted", self.mux.Booted)
+        out.Shaped("Reasons", self.reasons())
+        var energy = busservice.NewShape("a{sd}")
+        const names = self.energy.SortedNames()
+        energy.Count(names.Len())
+        var index = 0
+        while index < names.Len() {
+            energy.Text(names.At(index))
+            energy.Real(realOf(self.energy.Get(names.At(index))))
+            index += 1
+        }
+        out.Shaped("Energy", energy)
+        out.Text("Form", self.form)
+        out.Flag("Streaming", self.streaming)
+        out.Text("Encoder", self.encoder)
+        var radio = busservice.NewShape("a{sb}")
+        radio.Count(2)
+        radio.Text("wireless-save")
+        radio.Flag(self.settings.WirelessSave)
+        radio.Text("wake-on-radio")
+        radio.Flag(self.settings.WakeOnRadio)
+        out.Shaped("Radio", radio)
+        var significant = ""
+        index = 0
+        while index < self.significant.Len() {
+            significant += self.significant.At(index) + "\n"
+            index += 1
+        }
+        out.Texts("Significant", significant)
+        var hot = busservice.NewShape("a(ussdx)")
+        hot.Count(self.hot.Len())
+        index = 0
+        while index < self.hot.Len() {
+            const fields = texts.Split(self.hot.At(index), 31)
+            index += 1
+            hot.Number(signedOf(fields.At(0)))
+            hot.Text(fields.At(1))
+            hot.Text(fields.At(2))
+            hot.Real(realOf(fields.At(3)))
+            hot.Number(signedOf(fields.At(4)))
+        }
+        out.Shaped("Hot", hot)
+        out
+    }
+
+    // Takes what the bus was told to be what is true now, without
+    // telling anyone.
+    fn remember(&self) void {
+        self.managerShown = self.managerValues()
+        self.profilesShown = self.profileValues()
+        self.powerShown = self.powerValues()
+    }
+
+    // Tells the bus what changed since it was last told.
+    fn publish(&self) void {
+        const manager = self.managerValues()
+        const changed = without(manager.Differing(self.managerShown), "DaemonVersion")
+        if changed != "" {
+            const told = manager.Only(changed)
+            self.bus.Announce(busservice.ChangedSignal(upowerPath(), upowerName(), told))
+        }
+        self.managerShown = manager
+        const profiles = self.profileValues()
+        const moved = without(profiles.Differing(self.profilesShown), "Version")
+        var endpoint = 0
+        while moved != "" && endpoint < 2 {
+            const path = profilePaths().At(endpoint)
+            const interface = profileInterfaces().At(endpoint)
+            endpoint += 1
+            self.bus.Announce(busservice.ChangedSignal(path, interface, profiles.Only(moved)))
+        }
+        self.profilesShown = profiles
+        const state = self.powerValues()
+        const news = without(state.Differing(self.powerShown), "GpuMuxBooted Energy")
+        if news != "" {
+            const told = state.Only(news)
+            self.bus.Announce(busservice.ChangedSignal(powerPath(), powerInterface(), told))
+        }
+        self.powerShown = state
+    }
+
+    fn announceDevice(&self, member String, id String) void {
+        var shape = busservice.NewShape("o")
+        shape.Text(devicePath(id))
+        self.bus.Announce(busservice.ShapedSignal(upowerPath(), upowerName(), member, shape))
+    }
+
+    fn tellDevice(&self, before power.Device, after power.Device) void {
+        const values = deviceValues(after)
+        const changed = values.Differing(deviceValues(before))
+        if changed == "" return
+        const told = values.Only(changed)
+        const path = devicePath(after.ID)
+        self.bus.Announce(busservice.ChangedSignal(path, deviceInterface(), told))
+    }
+
+    // Reads the supplies again and tells the bus what changed.
+    fn Refresh(&self) void {
+        const now = unixSeconds()
+        const directory = self.root + "/sys/class/power_supply"
+        var found = power.Scan(directory, self.policy, self.limitedNames(), now)
+        var left = found.Len()
+        while left > 0 {
+            left -= 1
+            const taken = found.Take()
+            match taken {
+                None: {}
+                Some(device): {
+                    const before = self.supplies.TakeNamed(device.ID)
+                    match before {
+                        None: self.announceDevice("DeviceAdded", device.ID)
+                        Some(old): self.tellDevice(old, device)
+                    }
+                    if device.HasHistory {
+                        self.histories.Record(device, now)
+                    }
+                    found.Put($device)
+                }
+            }
+        }
+        var ids = texts.NewList()
+        var listed = found.Len()
+        while listed > 0 {
+            listed -= 1
+            const next = found.Take()
+            match next {
+                None: {}
+                Some(device): {
+                    ids.Append(text.Copy(device.ID))
+                    found.Put($device)
+                }
+            }
+        }
+        self.ids = ids
+        var gone = self.supplies.Take()
+        while isDevice(gone) {
+            match gone {
+                None: {}
+                Some(device): self.announceDevice("DeviceRemoved", device.ID)
+            }
+            gone = self.supplies.Take()
+        }
+        self.supplies = found
+        const policy = self.policy
+        const display = power.Display(&self.supplies, policy, now)
+        self.tellDevice(self.display, display)
+        const percentage = display.Percentage
+        self.display = display
+        self.govern(power.OnBattery(&self.supplies), percentage)
+        self.publishEnergy()
+        self.publish()
+    }
+
+    fn publishEnergy(&self) void {
+        if !self.meter.Present return
+        self.meter.Sample(linux.MonotonicMicroseconds())
+        self.energy = self.meter.Readings()
+    }
+
+    fn addHold(&self, profile String, reason String, app String, sender String) u32 {
+        self.nextCookie += 1
+        var fields = texts.NewList()
+        fields.Append(format.U32(self.nextCookie))
+        fields.Append(text.Copy(profile))
+        fields.Append(texts.Replace(reason, texts.FromCode(31), " "))
+        fields.Append(texts.Replace(app, texts.FromCode(31), " "))
+        fields.Append(text.Copy(sender))
+        self.holds.Append(texts.Join(fields, texts.FromCode(31)))
+        self.nextCookie
+    }
+
+    // Returns the position of the hold with a cookie, or -1.
+    fn holdAt(self, cookie u32) i32 {
+        var index = 0
+        while index < self.holds.Len() {
+            if texts.Split(self.holds.At(index), 31).At(0) == format.U32(cookie) return index
+            index += 1
+        }
+        - 1
+    }
+
+    fn announceReleased(&self, cookie u32) void {
+        var endpoint = 0
+        while endpoint < 2 {
+            var shape = busservice.NewShape("u")
+            shape.Number(i64.From(cookie))
+            const path = profilePaths().At(endpoint)
+            const interface = profileInterfaces().At(endpoint)
+            endpoint += 1
+            self.bus.Announce(busservice.ShapedSignal(path, interface, "ProfileReleased", shape))
+        }
+    }
+
+    fn release(&self, position i32) void {
+        const cookie = signedOf(texts.Split(self.holds.At(position), 31).At(0))
+        self.holds = self.holds.WithoutAt(position)
+        const number = u32.From(cookie) else {
+            return
+        }
+        self.announceReleased(number)
+        self.apply()
+    }
+
+    // Lets go of what a connection that left the bus was holding.
+    fn releaseOwner(&self, sender String) void {
+        var index = self.holds.Len()
+        while index > 0 {
+            index -= 1
+            if texts.Split(self.holds.At(index), 31).At(4) == sender {
+                self.release(index)
+            }
+        }
+    }
+
+    // Puts the machine in the profile in force and tells the bus.
+    fn apply(&self) void {
+        const profile = self.effective()
+        self.settings = power.Decide(
+            power.Situation {
+            Profile = text.Copy(profile)
+            OnBattery = self.onBattery
+            BatteryAware = self.batteryAware
+            Idle = self.idle
+            Form = text.Copy(self.form)
+            Streaming = self.streaming
+            Encoder = self.encoder != ""
+        }
+        )
+        const platform = text.Copy(self.settings.Platform)
+        const bias = text.Copy(self.settings.Bias)
+        const runtime = self.settings.RuntimePM
+        const audio = self.settings.AudioSaving
+        const radio = self.settings.WakeOnRadio
+        const links = self.settings.LinkSaving
+        const watts = self.settings.PackageWatts
+        const errors = self.backend.ApplySettings(platform, bias, self.settings.Boost)
+        if errors != "" {
+            note("profile " + profile + ": " + texts.Trim(errors))
+        }
+        self.devices.Apply(runtime, audio, radio)
+        self.devices.ApplyLinks(links)
+        self.guard.SetCeilingWatts(watts)
+        self.publish()
+    }
+
+    // Makes a profile the chosen one, letting go of every hold.
+    fn choose(&self, profile String) void {
+        const changed = self.chosen != profile
+        self.chosen = text.Copy(profile)
+        var index = 0
+        while index < self.holds.Len() {
+            const cookie = u32.From(signedOf(texts.Split(self.holds.At(index), 31).At(0))) else {
+                index += 1
+                continue
+            }
+            index += 1
+            self.announceReleased(cookie)
+        }
+        self.holds = texts.NewList()
+        self.writeState("profile", profile)
+        self.apply()
+        if !changed return
+        var keys = busservice.NewShape("as")
+        keys.Count(1)
+        keys.Text("mode")
+        self.bus.Announce(busservice.ShapedSignal(areaPath(), areaInterface(), "Changed", keys))
+    }
+
+    fn powerOff(&self) void {
+        var call = dbus.NewMethodCall(
+            "org.freedesktop.login1",
+            "/org/freedesktop/login1",
+            "org.freedesktop.login1.Manager",
+            "PowerOff"
+        )
+        const created = dbus.NewEncoder()
+        match created {
+            None: {}
+            Some(encoder): {
+                var body = encoder
+                body.Bool(false)
+                if call.SetArguments("b", $body) {
+                    const sent = self.bus.Send($call)
+                    match sent {
+                        Ok(serial): {}
+                        Err(error): note("power off on critical battery: the bus refused the call")
+                    }
+                }
+            }
+        }
+    }
+
+    // Reacts to the charge: powers the machine off when the battery is
+    // about to give out, and holds the power saver while it is low.
+    fn govern(&self, onBattery bool, percentage f64) void {
+        const changed = onBattery != self.onBattery
+        self.onBattery = onBattery
+        const charged = onBattery && percentage > 0.0
+        if charged && percentage <= self.policy.PercentageAction && !self.criticalFired {
+            self.criticalFired = true
+            note("battery at " + reals.Fixed(percentage, 0) + "%, powering off")
+            // A machine without a sealed log has nowhere to put the event.
+            discard self.sealed.LogValue("battery-critical", wholeLevel(percentage))
+            self.powerOff()
+        }
+        if !onBattery {
+            self.criticalFired = false
+        }
+        const low = charged && percentage <= self.policy.PercentageLow
+        const recovered = !onBattery || percentage >= self.policy.PercentageLow + 5.0
+        if low && !self.lowHeld {
+            self.lowHeld = true
+            if self.backend.Supports(power.PowerSaver()) {
+                self.lowCookie = self.addHold(power.PowerSaver(), "Battery low", "sinty-powerd", "")
+                self.apply()
+                return
+            }
+        }
+        if !low && recovered && self.lowHeld {
+            self.lowHeld = false
+            const position = self.holdAt(self.lowCookie)
+            self.lowCookie = 0
+            if position >= 0 {
+                self.release(position)
+                return
+            }
+        }
+        if changed {
+            self.apply()
+        }
+    }
+
+    // Moves the thermal limit one step and tells whether the processor
+    // is held back.
+    fn ThermalStep(&self) void {
+        if !self.guard.Present return
+        var degraded = ""
+        if self.guard.Step() {
+            degraded = "high-operating-temperature"
+        }
+        self.degraded = degraded
+        self.publish()
+    }
+
+    // Measures the applications and tells which weigh on the machine.
+    fn SampleUsage(&self) void {
+        const now = linux.ClockMicroseconds()
+        self.usage.Sample(now)
+        var significant = texts.NewList()
+        const apps = self.usage.Apps()
+        var index = 0
+        while index < apps.Len() {
+            const fields = texts.Split(apps.At(index), 31)
+            index += 1
+            if fields.At(4) == "true" {
+                significant.Append(fields.At(0))
+            }
+        }
+        self.significant = significant.Sorted()
+        const hot = self.usage.Hot(now)
+        var key = ""
+        index = 0
+        while index < hot.Len() {
+            const fields = texts.Split(hot.At(index), 31)
+            index += 1
+            key += fields.At(0) + ":" + fields.At(4) + " "
+        }
+        if key != self.hotKey {
+            self.hot = hot
+            self.hotKey = key
+        }
+        self.publish()
+    }
+
+    // Puts everything back as it was found and saves what is kept.
+    fn Stop(&self) void {
+        self.guard.Restore()
+        self.devices.Restore()
+        self.Save()
+    }
+
+    // Saves the histories.
+    fn Save(&self) void {
+        const errors = self.histories.Save()
+        if errors != "" {
+            note(texts.Trim(errors))
+        }
+        const saved = self.usage.Save(self.statePath("usage.json"))
+        match saved {
+            Ok: {}
+            Err(reason): note("usage: " + reason)
+        }
+    }
+}
+
+// Returns a charge as a whole number of hundredths.
+fn wholeLevel(percentage f64) u64 {
+    const level = u64.From(reals.Whole(percentage)) else {
+        return 0
+    }
+    level
+}
+
+fn isDevice(value Option<power.Device>) bool {
+    match value {
+        None: false
+        Some(device): true
+    }
+}
+
+fn realOf(value String) f64 {
+    const number = parse.F64(value) else {
+        return 0.0
+    }
+    number
+}
+
+fn signedOf(value String) i64 {
+    const number = parse.I64(value) else {
+        return 0
+    }
+    number
+}
+
+// Reads which batteries have their charge limited from the saved JSON.
+fn thresholdsOf($value json.Value) sysfiles.Settings {
+    var out = sysfiles.NoSettings()
+    match value {
+        Object(fields): {
+            var object = fields
+            var running = true
+            while running {
+                const key = object.FirstKey()
+                match key {
+                    None: {
+                        running = false
+                    }
+                    Some(name): {
+                        const taken = object.Take(name)
+                        out.Set(name, format.Bool(flagOf($taken)))
+                    }
+                }
+            }
+            out
+        }
+        Array(items): out
+        Null: out
+        Bool(flag): out
+        Number(number): out
+        Text(content): out
+    }
+}
+
+fn flagOf($value Option<json.Value>) bool {
+    match value {
+        None: false
+        Some(held): {
+            match held {
+                Bool(flag): flag
+                Null: false
+                Number(number): false
+                Text(content): false
+                Array(items): false
+                Object(fields): false
+            }
+        }
+    }
+}

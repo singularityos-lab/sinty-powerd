@@ -1,23 +1,34 @@
 BIN := sinty-powerd
 PREFIX ?= /usr
+FOUNDATION ?= foundation
+FOUNDATIONC ?= foundationc
+SCRATCH ?= $(CURDIR)/.test
 
-.PHONY: all build static test vet install clean
+.PHONY: all build test check install clean
 
 all: build
 
 build:
-	go build -o $(BIN) ./cmd/sinty-powerd
-
-static:
-	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(BIN) ./cmd/sinty-powerd
+	$(FOUNDATION) build . -o $(BIN)
 
 test:
-	go test ./...
+	rm -rf $(SCRATCH) && mkdir -p $(SCRATCH)/history
+	python3 core/testdata/supplies.py $(SCRATCH)/supplies
+	python3 core/testdata/machines.py $(SCRATCH)/machines
+	python3 core/testdata/scenarios.py $(SCRATCH)/scenarios
+	cd core && \
+		POWER_FIXTURES=$(SCRATCH)/supplies POWER_REFERENCE=$(CURDIR)/core/testdata/supplies.txt \
+		POWER_MACHINES=$(SCRATCH)/machines POWER_MACHINES_REFERENCE=$(CURDIR)/core/testdata/machines.txt \
+		POWER_SCENARIOS=$(SCRATCH)/scenarios POWER_SCENARIOS_REFERENCE=$(CURDIR)/core/testdata/scenarios.txt \
+		POWER_HISTORY_STATE=$(SCRATCH)/history POWER_HISTORY_REFERENCE=$(CURDIR)/core/testdata/history.txt \
+		$(FOUNDATION) test .
+	rm -rf $(SCRATCH)
 
-vet:
-	go vet ./...
+check:
+	$(FOUNDATIONC) format --check . && $(FOUNDATIONC) lint .
+	cd core && $(FOUNDATIONC) format --check . && $(FOUNDATIONC) lint .
 
-install: static
+install: build
 	install -Dm755 $(BIN) $(DESTDIR)$(PREFIX)/libexec/$(BIN)
 	install -Dm644 packaging/sinty-powerd.service $(DESTDIR)$(PREFIX)/lib/systemd/system/sinty-powerd.service
 	install -Dm644 packaging/sinty-powerd.conf $(DESTDIR)$(PREFIX)/share/dbus-1/system.d/sinty-powerd.conf
@@ -26,4 +37,4 @@ install: static
 	done
 
 clean:
-	rm -f $(BIN)
+	rm -rf $(BIN) $(SCRATCH)

@@ -110,36 +110,31 @@ desktop find the same names, objects and properties on the system bus.
 Changing the profile, the charge threshold or the GPU mode is allowed to root and to
 regular users.
 
-## FreeBSD
+## Platforms
 
-`internal/policy` decides; it reads no file and writes none. On FreeBSD,
-`internal/mirror` keeps a sysfs-shaped tree in
-`/var/run/sinty-powerd/sys-mirror` filled from sysctl, so the readers above
-work unchanged, and sends what powerd writes there back to sysctl as soon as
-it is written. Power and lid events come from devd.
-
-| Setting | Linux | FreeBSD |
-| --- | --- | --- |
-| AC and battery | `power_supply` | `hw.acpi.acline`, `hw.acpi.battery.*` |
-| Temperature | `thermal_zone*` | `hw.acpi.thermal.tzN.temperature`, `_CRT` |
-| Energy bias | `energy_performance_preference` | `dev.hwpstate_intel.N.epp` |
-| Thermal fallback | `scaling_max_freq` | `dev.cpu.0.freq`, rounded down to `freq_levels` |
-| Events | uevent netlink, evdev lid switch | `/var/run/devd.seqpacket.pipe` |
-
-Boost, device runtime power, the RAPL package limit and idle residency have no
-FreeBSD counterpart in powerd yet: the readers find nothing in the mirror and
-leave them alone.
+The daemon runs on Linux. Everything it reads and writes is a file under the
+root it is given, so the same readers serve another kernel through a tree of
+that shape; the FreeBSD side that filled such a tree from sysctl is in the Go
+history of this repository and is not part of the Foundation sources.
 
 ## Usage
 
-    sinty-powerd [--root /] [--state /var/lib/sinty-powerd]
+    sinty-powerd [--root /] [--state /var/lib/sinty-powerd] [--form laptop]
+    sinty-powerd --diagnose 10      # what kept the machine awake over ten seconds
 
 ## Build
 
     make build            # ./sinty-powerd
-    make static           # stripped static binary for the image
-    make test
-    go build ./...        # plain build
+    make test             # compares every module with its reference
+    make check            # formatting and lint
 
-Requires Go >= 1.25. Builds for Linux and FreeBSD. The non-stdlib dependency is
-`github.com/godbus/dbus/v5`.
+Written in [Foundation](https://lang.foundation). Requires the Foundation SDK
+1.0.0, Foundation Build, Python 3 for the test fixtures, and Linux. The
+packages it uses come from the Foundation registry; the thermal events of the
+kernel and the switches of input devices are read by a small C file in
+`core/native`.
+
+`core/testdata` holds the scripts that write the machines the tests run on and
+the references they are compared with, taken from the Go implementation this
+one replaces.
+

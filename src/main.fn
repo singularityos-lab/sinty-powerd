@@ -1,0 +1,384 @@
+package sinty.powerd
+
+import busservice
+import dbus
+import linux
+import sealedlog
+import sinty.power
+import std.collections
+import std.format
+import std.io
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+// What the command line asks for.
+struct options {
+    root String
+    state String
+    form String
+    diagnose u64
+    failure String
+}
+
+// Reads the arguments the way a flag is written to this daemon:
+// `--name value`, `--name=value`, with one dash or two.
+fn readOptions(args texts.List) options {
+    var out = options {
+        root = "/"
+        state = "/var/lib/sinty-powerd"
+        form = ""
+        diagnose = 0
+        failure = ""
+    }
+    var index = 0
+    while index < args.Len() {
+        var name = args.At(index)
+        index += 1
+        if !text.StartsWith(name, "-") {
+            out.failure = "unexpected argument " + name
+            return out
+        }
+        while text.StartsWith(name, "-") {
+            name = texts.Slice(name, 1, text.ByteLen(name))
+        }
+        var value = ""
+        const halves = texts.Cut(name, "=")
+        if halves.Found {
+            name = text.Copy(halves.Before)
+            value = text.Copy(halves.After)
+        }
+        if !halves.Found {
+            if index >= args.Len() {
+                out.failure = "flag needs an argument: -" + name
+                return out
+            }
+            value = args.At(index)
+            index += 1
+        }
+        const known = name == "root" || name == "state" || name == "form" || name == "diagnose"
+        if !known {
+            out.failure = "flag provided but not defined: -" + name
+            return out
+        }
+        if name == "root" {
+            out.root = text.Copy(value)
+        }
+        if name == "state" {
+            out.state = text.Copy(value)
+        }
+        if name == "form" {
+            out.form = text.Copy(value)
+        }
+        if name == "diagnose" {
+            const seconds = parse.U64(value) else {
+                out.failure = "invalid value " + value + " for flag -diagnose"
+                return out
+            }
+            out.diagnose = seconds
+        }
+    }
+    out
+}
+
+fn say(message String) void {
+    // Nothing can be done about a standard output that is closed.
+    discard io.WriteStdoutText(message)
+}
+
+fn printSection(name String, lines texts.List) void {
+    say(name + ":\n")
+    var index = 0
+    while index < lines.Len() {
+        say("  " + lines.At(index) + "\n")
+        index += 1
+    }
+}
+
+// Prints what keeps the machine awake over some seconds.
+fn diagnose(root String, seconds u64) i32 {
+    const awake = power.NewDeviceManager(root).Awake()
+    const first = power.TakeSnapshot(root, linux.MonotonicMicroseconds())
+    const poller = linux.NewPoller() else {
+        return 1
+    }
+    const span = i64.From(seconds * 1000) else {
+        return 1
+    }
+    // Nothing is watched: the wait only lets the time pass.
+    discard poller.Wait(span)
+    const second = power.TakeSnapshot(root, linux.MonotonicMicroseconds())
+    printSection("wakers", power.Wakers(first, second, 15))
+    printSection("wakeup-sources", power.WakeupSources(first, second, 10))
+    printSection("idle", power.IdleShare(first, second, power.IdleCPUs(root)))
+    printSection("devices-awake", awake)
+    printSection("suspend", power.LastSuspend(root))
+    0
+}
+
+// Connects to the bus under every name of the daemon and gathers what
+// the machine has.
+fn start(root String, state String, form String) Result<own Service, String> {
+    const opened = busservice.StartService(upowerName()) else reason {
+        return .Err(reason)
+    }
+    var bus = opened
+    const names = texts.Fields(
+        "org.freedesktop.UPower.PowerProfiles net.hadess.PowerProfiles " +
+        "dev.sinty.Power1 dev.sinty.Brightness"
+    )
+    var index = 0
+    while index < names.Len() {
+        const name = names.At(index)
+        index += 1
+        const taken = bus.RequestName(name, dbus.DoNotQueue()) else {
+            bus.Close()
+            return .Err(name + ": the bus refused the name")
+        }
+        match taken {
+            PrimaryOwner: {}
+            AlreadyOwner: {}
+            InQueue: {
+                bus.Close()
+                return .Err(name + " already owned - not starting")
+            }
+            Exists: {
+                bus.Close()
+                return .Err(name + " already owned - not starting")
+            }
+        }
+    }
+    const policy = power.DefaultChargePolicy()
+    var none = power.NoSupplies()
+    const display = power.Display(&none, policy, unixSeconds())
+    var daemon = own Service {
+        bus = bus
+        sealed = sealedlog.Open("powerd")
+        root = text.Copy(root)
+        stateDir = text.Copy(state)
+        policy = policy
+        form = text.Copy(form)
+        supplies = none
+        ids = texts.NewList()
+        pending = collections.NewQueue<own dbus.Message>()
+        pendingSeconds = texts.NewList()
+        diagnosing = false
+        diagnoseUntil = 0
+        diagnoseFirst = power.TakeSnapshot("/nonexistent", 0)
+        diagnoseAwake = texts.NewList()
+        display = display
+        histories = power.OpenHistories(state)
+        limited = sysfiles.NoSettings()
+        backend = power.DetectBackend(root)
+        chosen = power.Balanced()
+        holds = texts.NewList()
+        nextCookie = 0
+        degraded = ""
+        guard = power.DetectGuard(root)
+        mux = power.DetectGpuMux(root)
+        meter = power.DetectMeter(root)
+        usage = power.NewTracker(root)
+        devices = power.NewDeviceManager(root)
+        bright = power.OpenBrightness(state + "/brightness")
+        idle = false
+        streaming = false
+        encoder = ""
+        settings = power.NoSettings()
+        lidPresent = false
+        lidClosed = false
+        jackIn = false
+        onBattery = false
+        batteryAware = true
+        lowHeld = false
+        lowCookie = 0
+        criticalFired = false
+        energy = sysfiles.NoSettings()
+        significant = texts.NewList()
+        hot = texts.NewList()
+        hotKey = ""
+        managerShown = busservice.NoValues()
+        profilesShown = busservice.NoValues()
+        powerShown = busservice.NoValues()
+    }
+    daemon.usage.Load(state + "/usage.json", linux.ClockMicroseconds())
+    daemon.loadState()
+    daemon.remember()
+    // A machine without a sealed log has nowhere to put the event.
+    discard daemon.sealed.Log("start")
+    .Ok(daemon)
+}
+
+// Serves the bus until the daemon is asked to end.
+fn serve(&daemon Service) void {
+    const restored = daemon.bright.Restore(daemon.root)
+    if restored > 0 {
+        note("restored the brightness of " + format.I32(restored) + " panels")
+    }
+    daemon.Refresh()
+    daemon.apply()
+    daemon.subscribe()
+    const events = watchDevices(&daemon)
+    var watched = daemon.watchSwitches()
+    note("serving org.freedesktop.UPower and the power profiles")
+    // A machine without a sealed log has nowhere to put the event.
+    discard daemon.sealed.Log("ready")
+    var now = linux.MonotonicMicroseconds()
+    var times = schedule {
+        poll = now + daemon.pollInterval()
+        thermal = 0
+        usage = now + 10000000
+        save = now + 600000000
+        settled = 0
+        attached = 0
+    }
+    daemon.ThermalStep()
+    const trip = daemon.guard.Watch()
+    if trip >= 0 && !daemon.bus.Watch(trip, 17) {
+        note("thermal events: cannot wait on them")
+    }
+    const first = daemon.thermalInterval()
+    if first > 0 {
+        times.thermal = now + first
+    }
+    var running = true
+    while running {
+        now = linux.MonotonicMicroseconds()
+        const wake = daemon.bus.Idle(times.wait(daemon.diagnoseUntil, now))
+        now = linux.MonotonicMicroseconds()
+        if wake.Ended {
+            running = false
+            continue
+        }
+        if wake.Arrived {
+            const message = daemon.bus.Next() else {
+                running = false
+                continue
+            }
+            daemon.handle($message)
+        }
+        if wake.Token == 16 {
+            noteDevices(events, &times, now)
+        }
+        if wake.Token == 17 && daemon.guard.Crossed() && times.thermal == 0 {
+            times.thermal = now
+        }
+        if wake.Token >= 32 {
+            const position = i32.From(wake.Token - 32) else {
+                continue
+            }
+            daemon.readSwitches(&watched, position)
+        }
+        runDue(&daemon, &times, now)
+    }
+    daemon.Stop()
+}
+
+// Opens the watch on the devices the daemon follows and has the bus
+// wait on it.
+fn watchDevices(&daemon Service) Option<linux.DeviceWatch> {
+    const watch = linux.WatchDevices("power_supply\npci\nusb usb_device\n") else error {
+        note("device events: " + linux.Describe(error))
+        return .None
+    }
+    if !daemon.bus.Watch(watch.Descriptor, 16) {
+        note("device events: cannot wait on them")
+    }
+    .Some(watch)
+}
+
+// Notes which jobs the device events call for.
+fn noteDevices(watching Option<linux.DeviceWatch>, &times schedule, now u64) void {
+    match watching {
+        None: {}
+        Some(events): noteEvents(events, &times, now)
+    }
+}
+
+fn noteEvents(events linux.DeviceWatch, &times schedule, now u64) void {
+    var reading = true
+    while reading {
+        const event = events.Next()
+        reading = event.Found || event.Lost
+        if !reading continue
+        const lines = "\n" + event.Properties
+        const supply = text.Contains(lines, "\nSUBSYSTEM=power_supply\n")
+        if (supply || event.Lost) && times.settled == 0 {
+            times.settled = now + 200000
+        }
+        const added = !supply && text.Contains(lines, "\nACTION=add\n")
+        if (added || event.Lost) && times.attached == 0 {
+            times.attached = now + 1000000
+        }
+    }
+}
+
+// Runs the jobs whose time has come.
+fn runDue(&daemon Service, &times schedule, now u64) void {
+    if due(times.settled, now) {
+        times.settled = 0
+        daemon.Refresh()
+    }
+    if due(times.attached, now) {
+        times.attached = 0
+        daemon.devicesAdded()
+    }
+    if due(times.poll, now) {
+        daemon.Refresh()
+        times.poll = now + daemon.pollInterval()
+    }
+    if due(times.thermal, now) {
+        daemon.ThermalStep()
+        times.thermal = 0
+        const next = daemon.thermalInterval()
+        if next > 0 {
+            times.thermal = now + next
+        }
+    }
+    if due(times.usage, now) {
+        daemon.SampleUsage()
+        times.usage = now + 10000000
+    }
+    if due(times.save, now) {
+        daemon.Save()
+        times.save = now + 600000000
+    }
+    if due(daemon.diagnoseUntil, now) {
+        daemon.finishDiagnose()
+    }
+}
+
+fn main(arguments [String]) i32 {
+    var args = texts.NewList()
+    for value in arguments {
+        args.Append(text.Copy(value))
+    }
+    const asked = readOptions(args)
+    if asked.failure != "" {
+        // Nothing can be done about a standard error that is closed.
+        discard io.WriteStderrText(asked.failure + "\n")
+        return 2
+    }
+    var root = text.Copy(asked.root)
+    while text.EndsWith(root, "/") {
+        root = texts.Slice(root, 0, text.ByteLen(root) - 1)
+    }
+    if asked.diagnose > 0 return diagnose(root, asked.diagnose)
+    var form = text.Copy(asked.form)
+    if !power.KnownForm(form) {
+        form = power.DetectForm(root)
+    }
+    note("device form: " + form)
+    const started = start(root, asked.state, form)
+    match started {
+        Err(reason): {
+            note(reason)
+            1
+        }
+        Ok(ready): {
+            var held = ready
+            serve(&held)
+            0
+        }
+    }
+}

@@ -1,0 +1,270 @@
+package sinty.powerd
+
+import busservice
+import sinty.power
+import texts
+
+fn upowerName() String {
+    "org.freedesktop.UPower"
+}
+
+fn upowerPath() String {
+    "/org/freedesktop/UPower"
+}
+
+fn deviceInterface() String {
+    "org.freedesktop.UPower.Device"
+}
+
+fn devicePath(id String) String {
+    "/org/freedesktop/UPower/devices/" + id
+}
+
+fn areaPath() String {
+    "/dev/sinty/ProfileArea/energy"
+}
+
+fn areaInterface() String {
+    "dev.sinty.ProfileArea1"
+}
+
+fn brightnessPath() String {
+    "/dev/sinty/Brightness"
+}
+
+fn brightnessInterface() String {
+    "dev.sinty.Brightness1"
+}
+
+fn powerPath() String {
+    "/dev/sinty/Power1"
+}
+
+fn powerInterface() String {
+    "dev.sinty.Power1"
+}
+
+// The two names power profiles are served under: the one UPower took
+// over and the one power-profiles-daemon had.
+fn profilePaths() texts.List {
+    texts.Fields("/org/freedesktop/UPower/PowerProfiles /net/hadess/PowerProfiles")
+}
+
+fn profileInterfaces() texts.List {
+    texts.Fields("org.freedesktop.UPower.PowerProfiles net.hadess.PowerProfiles")
+}
+
+fn startDescription(path String) busservice.Introspection {
+    var out = busservice.NewIntrospection(path)
+    out.Introspectable()
+    out
+}
+
+fn describeProperties(&out busservice.Introspection) void {
+    out.Interface("org.freedesktop.DBus.Properties")
+    out.Method("Get")
+    out.In("interface", "s")
+    out.In("property", "s")
+    out.Out("value", "v")
+    out.Method("GetAll")
+    out.In("interface", "s")
+    out.Out("props", "a{sv}")
+    out.Method("Set")
+    out.In("interface", "s")
+    out.In("property", "s")
+    out.In("value", "v")
+    out.Signal("PropertiesChanged")
+    out.Out("interface", "s")
+    out.Out("changed_properties", "a{sv}")
+    out.Out("invalidates_properties", "as")
+}
+
+fn describeUPower() String {
+    var out = startDescription(upowerPath())
+    describeProperties(&out)
+    out.Interface(upowerName())
+    out.Method("EnumerateDevices")
+    out.Out("", "ao")
+    out.Method("EnumerateKbdBacklights")
+    out.Out("", "ao")
+    out.Method("GetCriticalAction")
+    out.Out("", "s")
+    out.Method("GetDisplayDevice")
+    out.Out("", "o")
+    out.Emitting("DaemonVersion", "s", "read", "false")
+    out.Emitting("OnBattery", "b", "read", "true")
+    out.Emitting("LidIsClosed", "b", "read", "true")
+    out.Emitting("LidIsPresent", "b", "read", "true")
+    out.Peer()
+    out.Text()
+}
+
+// Lists the properties of a device with the kind of each, as
+// `Name:kind` with a space between them.
+fn deviceKinds() texts.List {
+    texts.Fields(
+        "NativePath:s Vendor:s Model:s Serial:s UpdateTime:t Type:u PowerSupply:b HasHistory:b " +
+        "HasStatistics:b Online:b Energy:d EnergyEmpty:d EnergyFull:d EnergyFullDesign:d " +
+        "EnergyRate:d Voltage:d ChargeCycles:i Luminosity:d TimeToEmpty:x TimeToFull:x " +
+        "Percentage:d Temperature:d IsPresent:b State:u IsRechargeable:b Capacity:d " +
+        "Technology:u WarningLevel:u BatteryLevel:u IconName:s ChargeStartThreshold:u " +
+        "ChargeEndThreshold:u ChargeThresholdEnabled:b ChargeThresholdSupported:b " +
+        "ChargeThresholdSettingsSupported:u VoltageMinDesign:d VoltageMaxDesign:d CapacityLevel:s"
+    )
+}
+
+fn describeDevice(id String) String {
+    var out = startDescription(devicePath(id))
+    describeProperties(&out)
+    out.Interface(deviceInterface())
+    out.Method("EnableChargeThreshold")
+    out.In("", "b")
+    out.Method("GetHistory")
+    out.In("", "s")
+    out.In("", "u")
+    out.In("", "u")
+    out.Out("", "a(udu)")
+    out.Method("GetStatistics")
+    out.In("", "s")
+    out.Out("", "a(dd)")
+    out.Method("Refresh")
+    const kinds = deviceKinds()
+    var index = 0
+    while index < kinds.Len() {
+        const halves = texts.Cut(kinds.At(index), ":")
+        out.Emitting(halves.Before, halves.After, "read", "true")
+        index += 1
+    }
+    out.Peer()
+    out.Text()
+}
+
+fn describeProfiles(position i32) String {
+    var out = startDescription(profilePaths().At(position))
+    describeProperties(&out)
+    out.Interface(profileInterfaces().At(position))
+    out.Method("HoldProfile")
+    out.In("", "s")
+    out.In("", "s")
+    out.In("", "s")
+    out.Out("", "u")
+    out.Method("ReleaseProfile")
+    out.In("", "u")
+    out.Method("SetActionEnabled")
+    out.In("", "s")
+    out.In("", "b")
+    out.Emitting("ActiveProfile", "s", "readwrite", "true")
+    out.Emitting("PerformanceInhibited", "s", "read", "true")
+    out.Emitting("PerformanceDegraded", "s", "read", "true")
+    out.Emitting("Profiles", "aa{sv}", "read", "true")
+    out.Emitting("Actions", "as", "read", "true")
+    out.Emitting("ActionsInfo", "aa{sv}", "read", "true")
+    out.Emitting("ActiveProfileHolds", "aa{sv}", "read", "true")
+    out.Emitting("Version", "s", "read", "false")
+    out.Emitting("BatteryAware", "b", "readwrite", "true")
+    out.Peer()
+    out.Text()
+}
+
+fn describeArea() String {
+    var out = startDescription(areaPath())
+    out.Interface(areaInterface())
+    out.Method("Apply")
+    out.In("", "a{ss}")
+    out.Method("Describe")
+    out.Out("", "s")
+    out.Method("Snapshot")
+    out.In("", "as")
+    out.Out("", "a{ss}")
+    out.Signal("Changed")
+    out.Carries("keys", "as")
+    out.Peer()
+    out.Text()
+}
+
+fn describeBrightness() String {
+    var out = startDescription(brightnessPath())
+    out.Interface(brightnessInterface())
+    out.Method("Store")
+    out.In("", "s")
+    out.Peer()
+    out.Text()
+}
+
+fn describePower() String {
+    var out = startDescription(powerPath())
+    describeProperties(&out)
+    out.Interface(powerInterface())
+    out.Method("Diagnose")
+    out.In("", "u")
+    out.Out("", "a{sas}")
+    out.Method("Processes")
+    out.In("", "s")
+    out.Out("", "a(usd)")
+    out.Method("SetEncoder")
+    out.In("", "s")
+    out.Method("SetGpuMux")
+    out.In("", "s")
+    out.Method("SetStreaming")
+    out.In("", "b")
+    out.Method("SetTerminal")
+    out.In("", "s")
+    out.Method("Usage")
+    out.Out("", "a(sdddb)")
+    out.Emitting("GpuMux", "s", "read", "true")
+    out.Emitting("GpuMuxBooted", "s", "read", "false")
+    out.Emitting("Reasons", "aas", "read", "true")
+    out.Emitting("Energy", "a{sd}", "read", "false")
+    out.Emitting("Form", "s", "read", "true")
+    out.Emitting("Streaming", "b", "read", "true")
+    out.Emitting("Encoder", "s", "read", "true")
+    out.Emitting("Radio", "a{sb}", "read", "true")
+    out.Emitting("Significant", "as", "read", "true")
+    out.Emitting("Hot", "a(ussdx)", "read", "true")
+    out.Peer()
+    out.Text()
+}
+
+// Returns the properties UPower publishes for a device.
+fn deviceValues(device power.Device) busservice.Values {
+    var out = busservice.NoValues()
+    out.Text("NativePath", device.NativePath)
+    out.Text("Vendor", device.Vendor)
+    out.Text("Model", device.Model)
+    out.Text("Serial", device.Serial)
+    out.Long("UpdateTime", device.UpdateTime)
+    out.Unsigned("Type", device.Type)
+    out.Flag("PowerSupply", device.PowerSupply)
+    out.Flag("HasHistory", device.HasHistory)
+    out.Flag("HasStatistics", device.HasStatistics)
+    out.Flag("Online", device.Online)
+    out.Real("Energy", device.Energy)
+    out.Real("EnergyEmpty", device.EnergyEmpty)
+    out.Real("EnergyFull", device.EnergyFull)
+    out.Real("EnergyFullDesign", device.EnergyFullDesign)
+    out.Real("EnergyRate", device.EnergyRate)
+    out.Real("Voltage", device.Voltage)
+    out.Signed("ChargeCycles", device.ChargeCycles)
+    out.Real("Luminosity", device.Luminosity)
+    out.SignedLong("TimeToEmpty", device.TimeToEmpty)
+    out.SignedLong("TimeToFull", device.TimeToFull)
+    out.Real("Percentage", device.Percentage)
+    out.Real("Temperature", device.Temperature)
+    out.Flag("IsPresent", device.IsPresent)
+    out.Unsigned("State", device.State)
+    out.Flag("IsRechargeable", device.IsRechargeable)
+    out.Real("Capacity", device.Capacity)
+    out.Unsigned("Technology", device.Technology)
+    out.Unsigned("WarningLevel", device.WarningLevel)
+    out.Unsigned("BatteryLevel", device.BatteryLevel)
+    out.Text("IconName", device.IconName)
+    out.Unsigned("ChargeStartThreshold", device.ChargeStartThreshold)
+    out.Unsigned("ChargeEndThreshold", device.ChargeEndThreshold)
+    out.Flag("ChargeThresholdEnabled", device.ChargeThresholdEnabled)
+    out.Flag("ChargeThresholdSupported", device.ChargeThresholdSupported)
+    out.Unsigned("ChargeThresholdSettingsSupported", device.ChargeThresholdSettingsSupported)
+    out.Real("VoltageMinDesign", device.VoltageMinDesign)
+    out.Real("VoltageMaxDesign", device.VoltageMaxDesign)
+    out.Text("CapacityLevel", device.CapacityLevel)
+    out
+}

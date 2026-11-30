@@ -1,0 +1,266 @@
+package sinty.power
+
+import reals
+import std.format
+import std.fs
+import std.json
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+// What the batteries did over time: for each one, the charge, the rate,
+// and the time to full and to empty, each a list of samples kept in a
+// file between runs. A sample is the time in seconds since 1970, the
+// value and the state the battery was in.
+struct Histories {
+    directory String
+    series table
+    loaded texts.List
+    dirty texts.List
+
+    fn path(self, id String) String {
+        self.directory + "/history-" + id + ".json"
+    }
+
+    fn load(&self, id String) void {
+        if self.loaded.Contains(id) return
+        self.loaded.Append(text.Copy(id))
+        const content = fs.ReadTextSync(self.path(id), 67108864) else {
+            return
+        }
+        const parsed = json.Parse(content) else {
+            return
+        }
+        var top = match objectOf($parsed) {
+            None: {
+                return
+            }
+            Some(fields): fields
+        }
+        var kinds = match objectOf(memberOf(&top, "series")) {
+            None: {
+                return
+            }
+            Some(fields): fields
+        }
+        var kind = nextKey(&kinds)
+        while kind != "" {
+            const listed = arrayOf(memberOf(&kinds, kind))
+            match listed {
+                None: {}
+                Some(items): {
+                    var samples = items
+                    self.series.put(id + texts.FromCode(31) + kind, loadedSamples(&samples))
+                }
+            }
+            kind = nextKey(&kinds)
+        }
+    }
+
+    fn add(&self, id String, kind String, time u64, value f64, state u32) void {
+        const key = id + texts.FromCode(31) + kind
+        const held = self.series.get(key)
+        const lines = texts.Split(held, 10)
+        if held != "" {
+            const last = texts.Fields(lines.At(lines.Len() - 1))
+            const same = realOf(last.At(1)) == value && last.At(2) == format.U32(state)
+            if same return
+        }
+        var next = text.Copy(held)
+        if next != "" {
+            next += "\n"
+        }
+        next += format.U64(time) + " " + format.F64(value) + " " + format.U32(state)
+        if lines.Len() >= 4096 && held != "" {
+            next = texts.Slice(next, text.ByteLen(lines.At(0)) + 1, text.ByteLen(next))
+        }
+        self.series.put(key, next)
+        if !self.dirty.Contains(id) {
+            self.dirty.Append(text.Copy(id))
+        }
+    }
+
+    // Notes what a battery is doing now. `now` is in seconds since 1970.
+    fn Record(&self, device Device, now u64) void {
+        self.load(device.ID)
+        self.add(device.ID, "charge", now, device.Percentage, device.State)
+        self.add(device.ID, "rate", now, device.EnergyRate, device.State)
+        self.add(device.ID, "time-full", now, reals.Of(device.TimeToFull), device.State)
+        self.add(device.ID, "time-empty", now, reals.Of(device.TimeToEmpty), device.State)
+    }
+
+    // Reports whether anything was ever noted for a device.
+    fn Knows(self, id String) bool {
+        self.loaded.Contains(id)
+    }
+
+    // Returns the samples of one kind over the last `timespan` seconds,
+    // the newest first, each as `time value state`; a timespan of 0
+    // takes them all, and a `resolution` above 0 thins them to that
+    // many.
+    fn Get(self, id String, kind String, timespan u32, resolution u32, now u64) texts.List {
+        var picked = texts.NewList()
+        var from u64 = 0
+        const span = u64.From(timespan)
+        if timespan > 0 && now > span {
+            from = now - span
+        }
+        const held = self.series.get(id + texts.FromCode(31) + kind)
+        const lines = texts.Split(held, 10)
+        var index = 0
+        while index < lines.Len() && held != "" {
+            const line = lines.At(index)
+            index += 1
+            if wholeOf(texts.Fields(line).At(0)) >= from {
+                picked.Append($line)
+            }
+        }
+        const wanted = i32.From(resolution) else {
+            return reversed(picked)
+        }
+        if wanted <= 0 || picked.Len() <= wanted return reversed(picked)
+        var thin = texts.NewList()
+        const step = reals.Of(i64.From(picked.Len())) / reals.Of(i64.From(wanted))
+        var position = 0
+        while position < wanted {
+            const at = i32.From(reals.Whole(reals.Of(i64.From(position)) * step)) else {
+                return reversed(thin)
+            }
+            thin.Append(picked.At(at))
+            position += 1
+        }
+        reversed(thin)
+    }
+
+    // Writes the histories that changed, and returns what could not be
+    // written, a line for each.
+    fn Save(&self) String {
+        var errors = ""
+        var left = texts.NewList()
+        var index = 0
+        while index < self.dirty.Len() {
+            const id = self.dirty.At(index)
+            index += 1
+            const saved = self.saveOne(id)
+            match saved {
+                Ok: {}
+                Err(reason): {
+                    errors += "history " + id + ": " + reason + "\n"
+                    left.Append(text.Copy(id))
+                }
+            }
+        }
+        self.dirty = left
+        errors
+    }
+
+    fn saveOne(self, id String) Result<void, String> {
+        var out = "{\"series\":{"
+        var written = 0
+        const prefix = id + texts.FromCode(31)
+        const keys = self.series.keys.Sorted()
+        var index = 0
+        while index < keys.Len() {
+            const key = keys.At(index)
+            index += 1
+            if !text.StartsWith(key, prefix) continue
+            if written > 0 {
+                out += ","
+            }
+            written += 1
+            const kind = texts.Slice(key, text.ByteLen(prefix), text.ByteLen(key))
+            out += texts.JSONText(kind) + ":[" + samplesJSON(self.series.get(key)) + "]"
+        }
+        out += "}}"
+        if !sysfiles.MakeDirectories(self.directory) {
+            return .Err("mkdir " + self.directory + ": cannot create the directory")
+        }
+        sysfiles.WriteAtomic(self.path(id), out, 420)
+    }
+}
+
+fn reversed(lines texts.List) texts.List {
+    var out = texts.NewList()
+    var index = lines.Len()
+    while index > 0 {
+        index -= 1
+        out.Append(lines.At(index))
+    }
+    out
+}
+
+fn samplesJSON(held String) String {
+    var out = ""
+    const lines = texts.Split(held, 10)
+    var index = 0
+    while index < lines.Len() && held != "" {
+        const fields = texts.Fields(lines.At(index))
+        if index > 0 {
+            out += ","
+        }
+        index += 1
+        out += "{\"t\":" + fields.At(0) + ",\"v\":" + reals.Shortest(realOf(fields.At(1)))
+        out += ",\"s\":" + fields.At(2) + "}"
+    }
+    out
+}
+
+// Reads the samples of a saved list, keeping the last 4096.
+fn loadedSamples(&saved json.Array) String {
+    var out = ""
+    var running = true
+    while running {
+        const next = saved.PopFront()
+        match next {
+            None: {
+                running = false
+            }
+            Some(value): {
+                const line = sampleLine($value)
+                if line != "" && out != "" {
+                    out += "\n"
+                }
+                out += line
+            }
+        }
+    }
+    const lines = texts.Split(out, 10)
+    if lines.Len() <= 4096 return out
+    var kept = ""
+    var index = lines.Len() - 4096
+    while index < lines.Len() {
+        if kept != "" {
+            kept += "\n"
+        }
+        kept += lines.At(index)
+        index += 1
+    }
+    kept
+}
+
+fn sampleLine($value json.Value) String {
+    const held = objectOf($value)
+    match held {
+        None: ""
+        Some(fields): {
+            var sample = fields
+            const time = parse.U64(numberOf(memberOf(&sample, "t"))) else {
+                return ""
+            }
+            const amount = realOf(numberOf(memberOf(&sample, "v")))
+            const state = wholeOf(numberOf(memberOf(&sample, "s")))
+            format.U64(time) + " " + format.F64(amount) + " " + format.U64(state)
+        }
+    }
+}
+
+// Opens the histories kept in a directory.
+fn OpenHistories(directory String) Histories {
+    Histories {
+        directory = text.Copy(directory)
+        series = newTable()
+        loaded = texts.NewList()
+        dirty = texts.NewList()
+    }
+}

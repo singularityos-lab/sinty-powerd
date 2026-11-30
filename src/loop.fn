@@ -1,0 +1,405 @@
+package sinty.powerd
+
+import busservice
+import dbus
+import linux
+import sinty.power
+import std.format
+import std.text
+import sysfiles
+import texts
+
+// The times, on a clock that never goes back, at which each periodic
+// job is due; 0 for one that is not waiting.
+struct schedule {
+    poll u64
+    thermal u64
+    usage u64
+    save u64
+    settled u64
+    attached u64
+
+    // Returns how long to wait for the first job, in milliseconds, or
+    // -1 when none is waiting. `other` is one more time to count.
+    fn wait(self, other u64, now u64) i64 {
+        var first u64 = 0
+        var times = texts.NewList()
+        times.Append(format.U64(self.poll))
+        times.Append(format.U64(self.thermal))
+        times.Append(format.U64(self.usage))
+        times.Append(format.U64(self.save))
+        times.Append(format.U64(self.settled))
+        times.Append(format.U64(self.attached))
+        times.Append(format.U64(other))
+        var index = 0
+        while index < times.Len() {
+            const due = unsignedOf(times.At(index))
+            index += 1
+            if due != 0 && (first == 0 || due < first) {
+                first = due
+            }
+        }
+        if first == 0 return -1
+        if first <= now return 0
+        const left = i64.From((first - now) / 1000 + 1) else {
+            return 60000
+        }
+        left
+    }
+}
+
+fn unsignedOf(value String) u64 {
+    const number = signedOf(value)
+    const positive = u64.From(number) else {
+        return 0
+    }
+    positive
+}
+
+fn due(time u64, now u64) bool {
+    time != 0 && time <= now
+}
+
+// The input devices whose switches the daemon follows.
+struct switches {
+    descriptors texts.List
+    roles texts.List
+    on sysfiles.Settings
+    lid bool
+}
+
+methods Service {
+    fn setLid(&self, present bool, closed bool) void {
+        self.lidPresent = present
+        self.lidClosed = closed
+        self.publish()
+    }
+
+    fn setJack(&self, plugged bool) void {
+        if self.jackIn == plugged return
+        self.jackIn = plugged
+        note("analog output jack plugged: " + format.Bool(plugged))
+        self.devices.KeepAudioAwake(plugged)
+        const runtime = self.settings.RuntimePM
+        const audio = self.settings.AudioSaving
+        const radio = self.settings.WakeOnRadio
+        self.devices.Apply(runtime, audio, radio)
+    }
+
+    fn setIdle(&self, idle bool) void {
+        if self.idle == idle return
+        self.idle = idle
+        note("session idle: " + format.Bool(idle))
+        self.apply()
+    }
+
+    fn devicesAdded(&self) void {
+        const runtime = self.settings.RuntimePM
+        const audio = self.settings.AudioSaving
+        const radio = self.settings.WakeOnRadio
+        const links = self.settings.LinkSaving
+        self.devices.Apply(runtime, audio, radio)
+        self.devices.ApplyLinks(links)
+    }
+
+    // Opens the input devices that have a lid or an analog output jack
+    // and has the bus wait on them.
+    fn watchSwitches(&self) switches {
+        var found = switches {
+            descriptors = texts.NewList()
+            roles = texts.NewList()
+            on = sysfiles.NoSettings()
+            lid = false
+        }
+        const nodes = sysfiles.ChildrenWith("/dev/input", "event")
+        var index = 0
+        while index < nodes.Len() {
+            const opened = power.OpenSwitches("/dev/input/" + nodes.At(index))
+            index += 1
+            if opened.Descriptor < 0 continue
+            const lid = opened.Has(0) && !found.lid
+            const jack = !opened.Has(8) && (opened.Has(2) || opened.Has(6))
+            const token = u64.From(found.descriptors.Len()) else {
+                continue
+            }
+            if (!lid && !jack) || !self.bus.Watch(opened.Descriptor, 32 + token) {
+                linux.CloseDescriptor(opened.Descriptor)
+                continue
+            }
+            var role = ""
+            if lid {
+                role += "lid "
+                found.lid = true
+                self.setLid(true, opened.On(0))
+            }
+            const key = format.I32(opened.Descriptor)
+            if jack {
+                role += "jack"
+                found.on.Set(key + ":2", format.Bool(opened.Has(2) && opened.On(2)))
+                found.on.Set(key + ":6", format.Bool(opened.Has(6) && opened.On(6)))
+            }
+            found.descriptors.Append($key)
+            found.roles.Append($role)
+        }
+        if !found.lid {
+            self.setLid(false, false)
+        }
+        self.setJack(anyOn(found.on))
+        found
+    }
+
+    // Reads what the switches of one device did.
+    fn readSwitches(&self, &watched switches, position i32) void {
+        const key = watched.descriptors.At(position)
+        const role = watched.roles.At(position)
+        const descriptor = i32.From(signedOf(key)) else {
+            return
+        }
+        var reading = true
+        while reading {
+            const event = power.NextSwitch(descriptor)
+            if event.Gone {
+                self.bus.Forget(descriptor)
+                linux.CloseDescriptor(descriptor)
+            }
+            reading = event.Found
+            if !event.Found continue
+            if event.Code == 0 && text.Contains(role, "lid") {
+                self.setLid(true, event.On)
+            }
+            const output = event.Code == 2 || event.Code == 6
+            if output && text.Contains(role, "jack") {
+                watched.on.Set(key + ":" + format.U32(event.Code), format.Bool(event.On))
+                self.setJack(anyOn(watched.on))
+            }
+        }
+    }
+
+    // Asks the bus for the signals the daemon follows and reads whether
+    // the session is idle.
+    fn subscribe(&self) void {
+        const owners = "type='signal',sender='org.freedesktop.DBus'," +
+            "interface='org.freedesktop.DBus',member='NameOwnerChanged',arg2=''"
+        if !self.bus.Subscribe(owners) {
+            note("watching hold owners: the bus refused")
+        }
+        const manager = "interface='org.freedesktop.login1.Manager'"
+        const sleeping = "type='signal'," + manager + ",member='PrepareForSleep'"
+        const changes = "type='signal',path='/org/freedesktop/login1'," +
+            "interface='org.freedesktop.DBus.Properties',member='PropertiesChanged'"
+        if !self.bus.Subscribe(sleeping) || !self.bus.Subscribe(changes) {
+            note("watching login1: the bus refused")
+            return
+        }
+        if !self.bus.NameHasOwner("org.freedesktop.login1") return
+        var call = dbus.NewMethodCall(
+            "org.freedesktop.login1",
+            "/org/freedesktop/login1",
+            "org.freedesktop.DBus.Properties",
+            "Get"
+        )
+        const created = dbus.NewEncoder()
+        match created {
+            None: {}
+            Some(encoder): {
+                var body = encoder
+                body.String("org.freedesktop.login1.Manager")
+                body.String("IdleHint")
+                if !call.SetArguments("ss", $body) return
+                const reply = self.bus.Call($call) else {
+                    return
+                }
+                if reply.IsReturn() && reply.Signature == "v" {
+                    self.setIdle(variantFlag(reply))
+                }
+            }
+        }
+    }
+
+    fn resumed(&self) void {
+        note("resumed, applying the power settings again")
+        self.guard.Reapply()
+        self.apply()
+        self.Refresh()
+    }
+
+    // Takes in a signal of the bus.
+    fn heard(&self, signal dbus.Message) void {
+        const member = text.Copy(signal.Member)
+        if member == "NameOwnerChanged" && signal.Signature == "sss" {
+            const names = threeTexts(signal)
+            if names.At(2) == "" {
+                self.releaseOwner(names.At(0))
+            }
+            return
+        }
+        if member == "PrepareForSleep" && signal.Signature == "b" {
+            const sleeping = singleArgument(signal, "b")
+            if sleeping.found && sleeping.value == "false" {
+                self.resumed()
+            }
+            return
+        }
+        const login = signal.Path == "/org/freedesktop/login1"
+        if member != "PropertiesChanged" || !login || signal.Signature != "sa{sv}as" return
+        const hint = idleHint(signal)
+        if hint == "true" || hint == "false" {
+            self.setIdle(hint == "true")
+        }
+    }
+
+    // Starts measuring what keeps the machine awake for a caller, or
+    // queues the call behind the measure that is running.
+    fn queueDiagnose(&self, $call own dbus.Message) void {
+        var seconds = unsignedOf(singleArgument(call, "u").value)
+        if seconds < 1 {
+            seconds = 1
+        }
+        if seconds > 60 {
+            seconds = 60
+        }
+        self.pending.Enqueue($call)
+        self.pendingSeconds.Append(format.U64(seconds))
+        self.startDiagnose()
+    }
+
+    fn startDiagnose(&self) void {
+        if self.diagnosing || self.pendingSeconds.Len() == 0 return
+        const now = linux.MonotonicMicroseconds()
+        self.diagnosing = true
+        self.diagnoseAwake = self.devices.Awake()
+        self.diagnoseFirst = power.TakeSnapshot(self.root, now)
+        self.diagnoseUntil = now + unsignedOf(self.pendingSeconds.At(0)) * 1000000
+    }
+
+    fn finishDiagnose(&self) void {
+        const second = power.TakeSnapshot(self.root, linux.MonotonicMicroseconds())
+        var report = busservice.NewShape("a{sas}")
+        report.Count(5)
+        addSection(&report, "wakers", power.Wakers(self.diagnoseFirst, second, 15))
+        addSection(&report, "wakeup-sources", power.WakeupSources(self.diagnoseFirst, second, 10))
+        const cpus = power.IdleCPUs(self.root)
+        addSection(&report, "idle", power.IdleShare(self.diagnoseFirst, second, cpus))
+        addSection(&report, "devices-awake", self.diagnoseAwake)
+        addSection(&report, "suspend", power.LastSuspend(self.root))
+        self.diagnosing = false
+        self.diagnoseUntil = 0
+        self.pendingSeconds = self.pendingSeconds.WithoutAt(0)
+        const waiting = self.pending.Dequeue()
+        match waiting {
+            None: {}
+            Some(call): self.bus.Answer(call, busservice.ShapedReply(call, report))
+        }
+        self.startDiagnose()
+    }
+
+    // Handles a message of the bus.
+    fn handle(&self, $message own dbus.Message) void {
+        if message.IsSignal() {
+            self.heard(message)
+            return
+        }
+        if !message.IsCall() return
+        const diagnose = message.Path == powerPath() && message.Member == "Diagnose"
+        const ours = message.Interface == powerInterface() || message.Interface == ""
+        if diagnose && ours && message.Signature == "u" {
+            self.queueDiagnose($message)
+            return
+        }
+        const reply = self.answer(message)
+        self.bus.Answer(message, $reply)
+    }
+
+    fn pollInterval(self) u64 {
+        if self.onBattery || self.display.State == power.StateCharging() return 30000000
+        120000000
+    }
+
+    // Returns how long until the temperature is looked at again, in
+    // microseconds, or 0 when the kernel will tell.
+    fn thermalInterval(self) u64 {
+        if !self.guard.Present return 0
+        const near = self.guard.Temperature() >= self.guard.Near()
+        if self.degraded != "" || near return 2000000
+        if self.guard.Watched() return 0
+        10000000
+    }
+}
+
+fn addSection(&report busservice.Shape, name String, lines texts.List) void {
+    report.Text(name)
+    report.Count(lines.Len())
+    var index = 0
+    while index < lines.Len() {
+        report.Text(lines.At(index))
+        index += 1
+    }
+}
+
+fn anyOn(states sysfiles.Settings) bool {
+    var index = 0
+    while index < states.Len() {
+        if states.Get(states.NameAt(index)) == "true" return true
+        index += 1
+    }
+    false
+}
+
+fn threeTexts(message dbus.Message) texts.List {
+    var out = texts.NewList()
+    const arguments = message.Arguments()
+    match arguments {
+        None: {
+            out.Append("")
+            out.Append("")
+            out.Append("x")
+            out
+        }
+        Some(decoder): {
+            var reader = decoder
+            out.Append(reader.String())
+            out.Append(reader.String())
+            out.Append(reader.String())
+            out
+        }
+    }
+}
+
+// Reads the flag a reply to `Properties.Get` carries.
+fn variantFlag(reply dbus.Message) bool {
+    const arguments = reply.Arguments()
+    match arguments {
+        None: false
+        Some(decoder): {
+            var reader = decoder
+            if reader.Signature() != "b" return false
+            reader.Bool()
+        }
+    }
+}
+
+// Returns `true` or `false` when a change of the properties of login1
+// says whether the session is idle, or nothing when it does not.
+fn idleHint(signal dbus.Message) String {
+    const arguments = signal.Arguments()
+    match arguments {
+        None: ""
+        Some(decoder): {
+            var reader = decoder
+            if reader.String() != "org.freedesktop.login1.Manager" return ""
+            var hint = ""
+            const end = reader.BeginArray(8)
+            while reader.More(end) {
+                reader.BeginStruct()
+                const name = reader.String()
+                const kind = reader.Signature()
+                if name == "IdleHint" && kind == "b" {
+                    hint = format.Bool(reader.Bool())
+                    continue
+                }
+                reader.Skip(kind)
+            }
+            hint
+        }
+    }
+}
