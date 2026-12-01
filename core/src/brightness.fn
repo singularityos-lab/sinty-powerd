@@ -117,7 +117,7 @@ fn validKey(key String) bool {
     true
 }
 
-// Reads a level as Go's `Atoi` does: digits with one sign before them.
+// Reads a level: digits with one sign before them.
 fn levelOf(value String) i64 {
     var digits = text.Copy(value)
     if text.StartsWith(digits, "+") {
