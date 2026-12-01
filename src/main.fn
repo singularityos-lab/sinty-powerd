@@ -2,13 +2,13 @@ package sinty.powerd
 
 import busservice
 import dbus
+import flags
 import linux
 import sealedlog
 import sinty.power
 import std.collections
 import std.format
 import std.io
-import std.parse
 import std.text
 import sysfiles
 import texts
@@ -18,68 +18,44 @@ struct options {
     root String
     state String
     form String
-    diagnose u64
+    diagnose i64
+    // Holds why the command line was refused, or nothing.
     failure String
+    // Tells that only the usage was asked for.
+    help bool
+    // Holds the usage text, as Go's flag package prints it.
+    usage String
 }
 
-// Reads the arguments the way a flag is written to this daemon:
-// `--name value`, `--name=value`, with one dash or two.
+fn optionSet() flags.Set {
+    var program = sysfiles.ProgramName()
+    if program == "" {
+        program = "sinty-powerd"
+    }
+    var set = flags.NewSet(program)
+    set.String("root", "/", "root of the sysfs tree to read")
+    set.Int("diagnose", 0, "print what keeps the machine awake over this " +
+        "many seconds and exit")
+    set.String("form", "", "kind of device: laptop, desktop, phone, tv or " +
+        "headless; detected when empty")
+    set.String("state", "/var/lib/sinty-powerd", "directory for the " +
+        "profile, charge threshold and battery history")
+    set
+}
+
+// Reads the arguments the way Go's flag package does.
 fn readOptions(args texts.List) options {
-    var out = options {
-        root = "/"
-        state = "/var/lib/sinty-powerd"
-        form = ""
-        diagnose = 0
-        failure = ""
+    var set = optionSet()
+    const outcome = set.Parse(args)
+    options {
+        root = set.Text("root")
+        state = set.Text("state")
+        form = set.Text("form")
+        diagnose = set.Number("diagnose")
+        failure = text.Copy(outcome.Failure)
+        help = outcome.Help
+        usage = set.Usage()
     }
-    var index = 0
-    while index < args.Len() {
-        var name = args.At(index)
-        index += 1
-        if !text.StartsWith(name, "-") {
-            out.failure = "unexpected argument " + name
-            return out
-        }
-        while text.StartsWith(name, "-") {
-            name = texts.Slice(name, 1, text.ByteLen(name))
-        }
-        var value = ""
-        const halves = texts.Cut(name, "=")
-        if halves.Found {
-            name = text.Copy(halves.Before)
-            value = text.Copy(halves.After)
-        }
-        if !halves.Found {
-            if index >= args.Len() {
-                out.failure = "flag needs an argument: -" + name
-                return out
-            }
-            value = args.At(index)
-            index += 1
-        }
-        const known = name == "root" || name == "state" || name == "form" || name == "diagnose"
-        if !known {
-            out.failure = "flag provided but not defined: -" + name
-            return out
-        }
-        if name == "root" {
-            out.root = text.Copy(value)
-        }
-        if name == "state" {
-            out.state = text.Copy(value)
-        }
-        if name == "form" {
-            out.form = text.Copy(value)
-        }
-        if name == "diagnose" {
-            const seconds = parse.U64(value) else {
-                out.failure = "invalid value " + value + " for flag -diagnose"
-                return out
-            }
-            out.diagnose = seconds
-        }
-    }
-    out
 }
 
 fn say(message String) void {
@@ -117,44 +93,65 @@ fn diagnose(root String, seconds u64) i32 {
     0
 }
 
-// Connects to the bus under every name of the daemon and gathers what
-// the machine has.
-fn start(root String, state String, form String) Result<own Service, String> {
-    const opened = busservice.StartService(upowerName()) else reason {
+// Connects to the system bus under every name of the daemon, trying again
+// each second for as long as it takes: the bus may come up after the
+// daemon, and another daemon may still hold the names.
+fn connectServing() own busservice.Bus {
+    var attempt = 0
+    while true {
+        const tried = tryServing()
+        match tried {
+            Ok(bus): {
+                return bus
+            }
+            Err(reason): {
+                if attempt % 10 == 0 {
+                    note("system bus not ready: " + reason)
+                }
+            }
+        }
+        attempt += 1
+        linux.Pause(1000)
+    }
+    panic("the bus never came")
+}
+
+fn tryServing() Result<own busservice.Bus, String> {
+    const opened = busservice.Dial(busservice.SystemSocket()) else reason {
         return .Err(reason)
     }
     var bus = opened
     const names = texts.Fields(
-        "org.freedesktop.UPower.PowerProfiles net.hadess.PowerProfiles " +
-        "dev.sinty.Power1 dev.sinty.Brightness"
+        upowerName() + " org.freedesktop.UPower.PowerProfiles " +
+        "net.hadess.PowerProfiles dev.sinty.Power1 dev.sinty.Brightness"
     )
-    var index = 0
-    while index < names.Len() {
-        const name = names.At(index)
-        index += 1
-        const taken = bus.RequestName(name, dbus.DoNotQueue()) else {
+    const owned = bus.Own(names)
+    match owned {
+        Ok: {}
+        Err(reason): {
             bus.Close()
-            return .Err(name + ": the bus refused the name")
-        }
-        match taken {
-            PrimaryOwner: {}
-            AlreadyOwner: {}
-            InQueue: {
-                bus.Close()
-                return .Err(name + " already owned - not starting")
-            }
-            Exists: {
-                bus.Close()
-                return .Err(name + " already owned - not starting")
-            }
+            return .Err(reason)
         }
     }
+    if !bus.HoldTermination() {
+        bus.Close()
+        return .Err("cannot hold the termination signals")
+    }
+    .Ok(bus)
+}
+
+// Connects to the bus and gathers what the machine has.
+fn start(root String, state String, form String) own Service {
+    var sealed = sealedlog.Open("powerd")
+    // A machine without a sealed log has nowhere to put the event.
+    discard sealed.Log("start")
+    var bus = connectServing()
     const policy = power.DefaultChargePolicy()
     var none = power.NoSupplies()
     const display = power.Display(&none, policy, unixSeconds())
     var daemon = own Service {
         bus = bus
-        sealed = sealedlog.Open("powerd")
+        sealed = sealed
         root = text.Copy(root)
         stateDir = text.Copy(state)
         policy = policy
@@ -204,9 +201,7 @@ fn start(root String, state String, form String) Result<own Service, String> {
     daemon.usage.Load(state + "/usage.json", linux.ClockMicroseconds())
     daemon.loadState()
     daemon.remember()
-    // A machine without a sealed log has nowhere to put the event.
-    discard daemon.sealed.Log("start")
-    .Ok(daemon)
+    daemon
 }
 
 // Serves the bus until the daemon is asked to end.
@@ -354,31 +349,32 @@ fn main(arguments [String]) i32 {
         args.Append(text.Copy(value))
     }
     const asked = readOptions(args)
+    if asked.help {
+        // Nothing can be done about a standard error that is closed.
+        discard io.WriteStderrText(asked.usage)
+        return 0
+    }
     if asked.failure != "" {
         // Nothing can be done about a standard error that is closed.
-        discard io.WriteStderrText(asked.failure + "\n")
+        discard io.WriteStderrText(asked.failure + "\n" + asked.usage)
         return 2
     }
     var root = text.Copy(asked.root)
     while text.EndsWith(root, "/") {
         root = texts.Slice(root, 0, text.ByteLen(root) - 1)
     }
-    if asked.diagnose > 0 return diagnose(root, asked.diagnose)
+    if asked.diagnose > 0 {
+        const seconds = u64.From(asked.diagnose) else {
+            return 2
+        }
+        return diagnose(root, seconds)
+    }
     var form = text.Copy(asked.form)
     if !power.KnownForm(form) {
         form = power.DetectForm(root)
     }
     note("device form: " + form)
-    const started = start(root, asked.state, form)
-    match started {
-        Err(reason): {
-            note(reason)
-            1
-        }
-        Ok(ready): {
-            var held = ready
-            serve(&held)
-            0
-        }
-    }
+    var daemon = start(root, asked.state, form)
+    serve(&daemon)
+    0
 }
