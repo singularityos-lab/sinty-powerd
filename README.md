@@ -124,7 +124,7 @@ history of this repository and is not part of the Foundation sources.
 
 ## Build
 
-    make build            # ./sinty-powerd
+    make build            # build/sinty-powerd
     make test             # compares every module with its reference
     make check            # formatting and lint
 

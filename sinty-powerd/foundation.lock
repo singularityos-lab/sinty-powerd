@@ -7,7 +7,7 @@ package flags 0.1.0 sha256:dc5caa461a424752301eba68285ed3f178807d76bd03533aaef51
 package linux 0.1.45 sha256:8383083e7491af5eabfc69d6243eb9497f4ae000bc5a5f5b5ecef923b02e3c42 registry foundation
 package reals 0.1.1 sha256:c799a05e53ee0c1b6caf7c4649a785cc136742355e4d8355a907bf138cb38729 registry foundation
 package sealedlog 0.1.1 sha256:b1397601ee8319c563d12f28c26121656b8d7ebe832d15b339855b3289b49e86 registry foundation
-package sinty.power 1.0.0 sha256:cf2d96e14807e422843bd4e62c164156aa543e20183eb7cae29e55a15e6c5ae5 path core
+package sinty.power 1.0.0 sha256:cf2d96e14807e422843bd4e62c164156aa543e20183eb7cae29e55a15e6c5ae5 path ../core
 package sysfiles 0.1.4 sha256:42a8ae093b0347f722a16675e0971a493ee6a2648b5ace4b9e16516883fa171a registry foundation
 package texts 0.1.10 sha256:97d0feefaf134bf1433d5f47a35e7d445bd59e39d1b589bfd3e10bf91e3e88d3 registry foundation
 edge busservice dbus
