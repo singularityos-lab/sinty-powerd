@@ -1,12 +1,12 @@
 format foundation.package/v1
 name sinty.powerd
 version 1.0.0
-language 1
+sdk ^1.1.0
 source src
 dependency sinty.power 1.0.0 path ../core
 dependency busservice ^0.1.15 registry foundation
 dependency dbus ^0.1.1 registry foundation
-dependency linux ^0.1.18 registry foundation
+dependency linux ^0.1.49 registry foundation
 dependency reals ^0.1.1 registry foundation
 dependency sealedlog ^0.1.0 registry foundation
 dependency sysfiles ^0.1.4 registry foundation

@@ -1,0 +1,53 @@
+package sinty.power
+
+import std.bytes
+
+fn tripByte(data bytes.Bytes, at u64) u64 {
+    const value = data.At(at) else { return 0 }
+    value
+}
+
+fn tripHalf(data bytes.Bytes, at u64) u64 {
+    tripByte(data, at) | (tripByte(data, at + 1) << 8)
+}
+
+fn tripWord(data bytes.Bytes, at u64) u64 {
+    tripHalf(data, at) | (tripHalf(data, at + 2) << 16)
+}
+
+fn tripAlign(value u64) u64 {
+    (value + 3) / 4 * 4
+}
+
+fn tripZoneOf(data bytes.Bytes, start u64, end u64, &zone u64) bool {
+    var place = start
+    while place + 4 <= end {
+        const size = tripHalf(data, place)
+        if size < 4 || place + size > end return false
+        if (tripHalf(data, place + 2) & 16383) == 2 && size >= 8 {
+            zone = tripWord(data, place + 4)
+            return true
+        }
+        place += tripAlign(size)
+    }
+    false
+}
+
+// Reports whether a batch of thermal netlink messages tells that a trip
+// point of the zone was crossed, up or down.
+fn tripCrossed(data bytes.Bytes, zone u32) bool {
+    const length = data.Len() else { return false }
+    var place u64 = 0
+    while place + 16 <= length {
+        const size = tripWord(data, place)
+        if size < 16 || place + size > length return false
+        const command = tripByte(data, place + 16)
+        if size >= 20 && (command == 5 || command == 6) {
+            var found u64 = 0
+            const known = tripZoneOf(data, place + 20, place + size, &found)
+            if known && found == u64.From(zone) return true
+        }
+        place += tripAlign(size)
+    }
+    false
+}

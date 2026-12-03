@@ -8,10 +8,6 @@ import std.text
 import sysfiles
 import texts
 
-extern c fn writableNative(path String) i32 as power_writable
-extern c fn thermalSubscribeNative() i32 as power_thermal_subscribe
-extern c fn thermalCrossedNative(descriptor i32, zone u32) i32 as power_thermal_crossed
-
 // A whole number read from the kernel, and whether it was one.
 struct measured {
     value i64
@@ -147,8 +143,7 @@ struct Guard {
         const path = writableTrip(self.zone)
         if path == "" return -1
         const saved = sysfiles.Trimmed(path)
-        const socket = thermalSubscribeNative()
-        if socket < 0 return -1
+        const socket = linux.JoinGenericGroup("thermal", "event") else { return -1 }
         const moved = sysfiles.Put(path, format.I64(self.Near()))
         match moved {
             Ok: {}
@@ -173,13 +168,24 @@ struct Guard {
     // crossed.
     fn Crossed(&self) bool {
         if self.tripSocket < 0 return false
-        const crossed = thermalCrossedNative(self.tripSocket, self.tripZone)
-        if crossed < 0 {
-            linux.CloseDescriptor(self.tripSocket)
-            self.tripSocket = -1
-            return true
+        var crossed = false
+        while true {
+            match linux.ReceiveKernelMessage(self.tripSocket, 16384) {
+                Ok(message): {
+                    if message.Lost || tripCrossed(message.Data, self.tripZone) {
+                        crossed = true
+                    }
+                    const size = message.Data.Len() else { return crossed }
+                    if size == 0 return crossed
+                }
+                Err(error): {
+                    linux.CloseDescriptor(self.tripSocket)
+                    self.tripSocket = -1
+                    return true
+                }
+            }
         }
-        crossed > 0
+        crossed
     }
 
     // Reads the temperature and moves the limit one step. Reports
@@ -246,7 +252,7 @@ fn writableTrip(zone String) String {
         if !text.EndsWith(name, "_type") continue
         if sysfiles.Trimmed(zone + "/" + name) != "passive" continue
         const temp = zone + "/" + texts.Slice(name, 0, text.ByteLen(name) - 5) + "_temp"
-        if writableNative(temp) != 0 return temp
+        if linux.Writable(temp) return temp
     }
     ""
 }

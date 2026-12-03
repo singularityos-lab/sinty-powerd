@@ -1,0 +1,37 @@
+package sinty.power
+
+import std.bytes
+
+fn tripBatch(first u64, firstZone u64, second u64, secondZone u64) own bytes.Bytes {
+    const head [16]u64 = [28, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    const opened = bytes.NewBuilder(64) else { panic("no builder") }
+    var builder = opened
+    var round = 0
+    while round < 2 {
+        const command = if round == 0 { first } else { second }
+        const zone = if round == 0 { firstZone } else { secondZone }
+        const tail [12]u64 = [command, 1, 0, 0, 8, 0, 2, 0, zone, 0, 0, 0]
+        var index usize = 0
+        while index < len(head) {
+            builder.WriteByte(head[index]) else { panic("cannot build") }
+            index += 1
+        }
+        index = 0
+        while index < len(tail) {
+            builder.WriteByte(tail[index]) else { panic("cannot build") }
+            index += 1
+        }
+        round += 1
+    }
+    const data = builder.Finish() else { panic("cannot finish") }
+    data
+}
+
+test "a trip of the zone is seen up or down, in any message of the batch" {
+    expect(tripCrossed(tripBatch(5, 3, 1, 3), 3))
+    expect(tripCrossed(tripBatch(1, 3, 6, 3), 3))
+    expect(!tripCrossed(tripBatch(5, 4, 6, 2), 3))
+    expect(!tripCrossed(tripBatch(1, 3, 7, 3), 3))
+    expect(!tripCrossed(bytes.FromText(""), 3))
+    expect(!tripCrossed(bytes.FromText("short"), 3))
+}

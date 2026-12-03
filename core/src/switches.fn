@@ -1,7 +1,6 @@
 package sinty.power
 
-extern c fn switchesNative(path String, &present u64, &state u64) i32 as power_switches
-extern c fn switchEventNative(descriptor i32, &code u32, &on i32) i32 as power_switch_event
+import linux
 
 // An input device that has switches, such as the lid of a laptop or the
 // jack of its headphones.
@@ -26,10 +25,19 @@ struct Switches {
 
 // Opens an input device such as `/dev/input/event3`.
 fn OpenSwitches(path String) Switches {
-    var present u64 = 0
-    var state u64 = 0
-    const descriptor = switchesNative(path, &present, &state)
-    Switches { Descriptor = descriptor present = present state = state }
+    match linux.OpenSwitches(path) {
+        Ok(opened): {
+            return Switches {
+                Descriptor = opened.Descriptor
+                present = opened.Present
+                state = opened.State
+            }
+        }
+        Err(error): {
+            discard error
+        }
+    }
+    Switches { Descriptor = -1 present = 0 state = 0 }
 }
 
 // A switch that moved.
@@ -44,8 +52,18 @@ struct SwitchEvent {
 
 // Reads the next move of a switch, without waiting.
 fn NextSwitch(descriptor i32) SwitchEvent {
-    var code u32 = 0
-    var on i32 = 0
-    const got = switchEventNative(descriptor, &code, &on)
-    SwitchEvent { Code = code On = on != 0 Found = got > 0 Gone = got < 0 }
+    match linux.NextSwitch(descriptor) {
+        Ok(change): {
+            return SwitchEvent {
+                Code = change.Code
+                On = change.On
+                Found = change.Changed
+                Gone = false
+            }
+        }
+        Err(error): {
+            discard error
+        }
+    }
+    SwitchEvent { Code = 0 On = false Found = false Gone = true }
 }
