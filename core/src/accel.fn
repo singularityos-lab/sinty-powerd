@@ -1,0 +1,195 @@
+package sinty.power
+
+import reals
+import std.parse
+import std.text
+import sysfiles
+import texts
+
+// The accelerometer that moves with the screen, with the mount matrix
+// that turns its axes into the axes of the panel.
+struct Accelerometer {
+    // Holds the directory of the sensor, or "" when there is none.
+    Directory String
+    matrix [9]f64
+
+    // Tells whether the device has an accelerometer in the screen.
+    fn Present(self) bool {
+        self.Directory != ""
+    }
+
+    // Reads the gravity on the axes of the panel; `Valid` is false when
+    // the sensor cannot be read.
+    fn Read(self) Gravity {
+        if self.Directory == "" return unread()
+        const scale = scaleOrOne(sysfiles.Trimmed(self.Directory + "/in_accel_scale"))
+        const x = axisOf(self.Directory, "x", scale)
+        const y = axisOf(self.Directory, "y", scale)
+        const z = axisOf(self.Directory, "z", scale)
+        if !x.Valid || !y.Valid || !z.Valid {
+            return unread()
+        }
+        Mounted(self.matrix, x.X, y.X, z.X)
+    }
+}
+
+// Three components of the measured gravity.
+struct Gravity {
+    X f64
+    Y f64
+    Z f64
+    Valid bool
+}
+
+// Finds the accelerometer of the screen under `root`. A sensor the
+// kernel labels as sitting in the base of a convertible is skipped.
+fn FindAccelerometer(root String) Accelerometer {
+    const base = root + "/sys/bus/iio/devices"
+    const devices = sysfiles.ChildrenWith(base, "iio:device")
+    var chosen = ""
+    var index = 0
+    while index < devices.Len() {
+        const directory = base + "/" + devices.At(index)
+        index += 1
+        if sysfiles.Trimmed(directory + "/in_accel_x_raw") == "" continue
+        const label = sysfiles.Trimmed(directory + "/label")
+        if label == "accel-base" continue
+        if label == "accel-display" || chosen == "" {
+            chosen = directory
+        }
+    }
+    if chosen == "" return Accelerometer {
+        Directory = ""
+        matrix = identity()
+    }
+    var mount = sysfiles.Trimmed(chosen + "/in_accel_mount_matrix")
+    if mount == "" {
+        mount = sysfiles.Trimmed(chosen + "/mount_matrix")
+    }
+    Accelerometer {
+        Directory = chosen
+        matrix = MountMatrix(mount)
+    }
+}
+
+// Parses a mount matrix as the kernel writes it, "a, b, c; d, e, f;
+// g, h, i"; the identity when it is missing or malformed.
+fn MountMatrix(written String) [9]f64 {
+    const rows = texts.Split(written, 59)
+    if rows.Len() != 3 return identity()
+    var out = identity()
+    var slot usize = 0
+    var row = 0
+    while row < 3 {
+        const cells = texts.Split(rows.At(row), 44)
+        if cells.Len() != 3 return identity()
+        var column = 0
+        while column < 3 {
+            const value = parse.F64(texts.Trim(cells.At(column))) else {
+                return identity()
+            }
+            out[slot] = value
+            slot += 1
+            column += 1
+        }
+        row += 1
+    }
+    out
+}
+
+// Turns a reading on the axes of the sensor into one on the axes of
+// the panel.
+fn Mounted(matrix [9]f64, x f64, y f64, z f64) Gravity {
+    Gravity {
+        X = matrix[0] * x + matrix[1] * y + matrix[2] * z
+        Y = matrix[3] * x + matrix[4] * y + matrix[5] * z
+        Z = matrix[6] * x + matrix[7] * y + matrix[8] * z
+        Valid = true
+    }
+}
+
+// The tangent of 35 degrees: a screen tilted less than that towards an
+// edge does not turn.
+fn tiltedSides() f64 {
+    0.7002075382
+}
+
+// The tangent of 5 degrees: near an axis it already points along, the
+// screen keeps its edge.
+fn sameAxis() f64 {
+    0.0874886635
+}
+
+fn unread() Gravity {
+    Gravity {
+        X = 0.0
+        Y = 0.0
+        Z = 0.0
+        Valid = false
+    }
+}
+
+// Tells which edge of the screen points up, "normal", "bottom-up",
+// "left-up" or "right-up", from the gravity on the panel, keeping
+// `previous` while the screen is near the border between two edges or
+// lies almost flat.
+fn OrientationOf(previous String, gravity Gravity) String {
+    if !gravity.Valid return text.Copy(previous)
+    const x = gravity.X
+    const y = gravity.Y
+    const z = gravity.Z
+    const across = tiltOf(x, reals.Sqrt(y * y + z * z))
+    const along = tiltOf(y, reals.Sqrt(x * x + z * z))
+    if across > tiltedSides() && along > tiltedSides() return text.Copy(previous)
+    if across > tiltedSides() {
+        const sideways = previous == "left-up" || previous == "right-up"
+        if sideways && across < sameAxis() return text.Copy(previous)
+        if x > 0.0 return "left-up"
+        return "right-up"
+    }
+    if along > tiltedSides() {
+        const upright = previous == "normal" || previous == "bottom-up"
+        if upright && along < sameAxis() return text.Copy(previous)
+        if y > 0.0 return "bottom-up"
+        return "normal"
+    }
+    text.Copy(previous)
+}
+
+fn tiltOf(component f64, rest f64) f64 {
+    const size = reals.Abs(component)
+    if rest <= 0.0 {
+        if size > 0.0 return 1000000.0
+        return 0.0
+    }
+    size / rest
+}
+
+fn identity() [9]f64 {
+    [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+}
+
+fn scaleOrOne(written String) f64 {
+    const scale = parse.F64(written) else {
+        return 1.0
+    }
+    if scale <= 0.0 return 1.0
+    scale
+}
+
+fn axisOf(directory String, axis String, scale f64) Gravity {
+    const raw = parse.F64(sysfiles.Trimmed(directory + "/in_accel_" + axis + "_raw")) else {
+        return unread()
+    }
+    const written = sysfiles.Trimmed(directory + "/in_accel_" + axis + "_scale")
+    var factor = scale
+    if written != "" {
+        factor = scaleOrOne(written)
+    }
+    Gravity {
+        X = raw * factor
+        Y = 0.0
+        Z = 0.0
+        Valid = true
+    }
+}

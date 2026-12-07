@@ -20,6 +20,7 @@ struct schedule {
     settled u64
     attached u64
     hinge u64
+    orientation u64
 
     // Returns how long to wait for the first job, in milliseconds, or
     // -1 when none is waiting. `other` is one more time to count.
@@ -33,6 +34,7 @@ struct schedule {
         times.Append(format.U64(self.settled))
         times.Append(format.U64(self.attached))
         times.Append(format.U64(self.hinge))
+        times.Append(format.U64(self.orientation))
         times.Append(format.U64(other))
         var index = 0
         while index < times.Len() {
@@ -69,6 +71,7 @@ struct switches {
     roles texts.List
     on sysfiles.Settings
     lid bool
+    tablet bool
 }
 
 methods Service {
@@ -92,12 +95,54 @@ methods Service {
         self.publish()
     }
 
+    // Reads the accelerometer again while someone claims it and tells
+    // the bus when the edge that points up changed.
+    fn ReadOrientation(&self) void {
+        if self.orientationClaims.Len() == 0 return
+        const next = power.OrientationOf(self.orientation, self.accel.Read())
+        if next == self.orientation return
+        self.orientation = next
+        self.publish()
+    }
+
+    // Returns how long until the accelerometer is read again, in
+    // microseconds, or 0 while nobody claims it.
+    fn OrientationInterval(self) u64 {
+        if !self.accel.Present() || self.orientationClaims.Len() == 0 return 0
+        if self.idle return 0
+        300000
+    }
+
+    fn dropOrientationClaim(&self, sender String) void {
+        var kept = texts.NewList()
+        var index = 0
+        while index < self.orientationClaims.Len() {
+            const claim = self.orientationClaims.At(index)
+            index += 1
+            if claim != sender {
+                kept.Append(text.Copy(claim))
+            }
+        }
+        const left = kept.Len()
+        self.orientationClaims = $kept
+        if left > 0 || self.orientation == "undefined" return
+        self.orientation = "undefined"
+        self.publish()
+    }
+
     // Returns how long until the hinge is read again, in microseconds,
     // or 0 when the device has no hinge sensor.
     fn HingeInterval(self) u64 {
         if !self.hinge.Present() return 0
         if self.idle return 2000000
         250000
+    }
+
+    fn setTablet(&self, on bool) void {
+        if self.tabletMode == on return
+        self.tabletMode = on
+        note("tablet mode: " + format.Bool(on))
+        self.publish()
     }
 
     fn setJack(&self, plugged bool) void {
@@ -128,14 +173,15 @@ methods Service {
         self.devices.ApplyLinks(links)
     }
 
-    // Opens the input devices that have a lid or an analog output jack
-    // and has the bus wait on them.
+    // Opens the input devices that have a lid, a tablet mode switch or
+    // an analog output jack and has the bus wait on them.
     fn watchSwitches(&self) switches {
         var found = switches {
             descriptors = texts.NewList()
             roles = texts.NewList()
             on = sysfiles.NoSettings()
             lid = false
+            tablet = false
         }
         const nodes = sysfiles.ChildrenWith("/dev/input", "event")
         var index = 0
@@ -144,11 +190,12 @@ methods Service {
             index += 1
             if opened.Descriptor < 0 continue
             const lid = opened.Has(0) && !found.lid
+            const tablet = opened.Has(1) && !found.tablet
             const jack = !opened.Has(8) && (opened.Has(2) || opened.Has(6))
             const token = u64.From(found.descriptors.Len()) else {
                 continue
             }
-            if (!lid && !jack) || !self.bus.Watch(opened.Descriptor, 32 + token) {
+            if (!lid && !tablet && !jack) || !self.bus.Watch(opened.Descriptor, 32 + token) {
                 linux.CloseDescriptor(opened.Descriptor)
                 continue
             }
@@ -157,6 +204,11 @@ methods Service {
                 role += "lid "
                 found.lid = true
                 self.setLid(true, opened.On(0))
+            }
+            if tablet {
+                role += "tablet "
+                found.tablet = true
+                self.setTablet(opened.On(1))
             }
             const key = format.I32(opened.Descriptor)
             if jack {
@@ -192,6 +244,9 @@ methods Service {
             if !event.Found continue
             if event.Code == 0 && text.Contains(role, "lid") {
                 self.setLid(true, event.On)
+            }
+            if event.Code == 1 && text.Contains(role, "tablet") {
+                self.setTablet(event.On)
             }
             const output = event.Code == 2 || event.Code == 6
             if output && text.Contains(role, "jack") {

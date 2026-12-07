@@ -538,7 +538,8 @@ methods Service {
         const object = busservice.Object {
             Path = powerPath()
             Interface = powerInterface()
-            Methods = "Diagnose Processes SetEncoder SetGpuMux SetStreaming SetTerminal Usage"
+            Methods = "ClaimOrientation Diagnose Processes ReleaseOrientation SetEncoder SetGpuMux " +
+                "SetStreaming SetTerminal Usage"
         }
         const route = object.Route(call)
         match route {
@@ -606,6 +607,8 @@ methods Service {
         const member = text.Copy(call.Member)
         if member == "Usage" return self.usageReply(call)
         if member == "Processes" return self.processesReply(call)
+        if member == "ClaimOrientation" return self.claimOrientation(call)
+        if member == "ReleaseOrientation" return self.releaseOrientation(call)
         var kind = "s"
         if member == "SetStreaming" {
             kind = "b"
@@ -616,6 +619,28 @@ methods Service {
         if member == "SetTerminal" return self.setTerminal(call, given.value)
         if member == "SetStreaming" return self.setStreaming(call, given.value == "true")
         self.setEncoder(call, given.value)
+    }
+
+    fn claimOrientation(&self, call dbus.Message) own dbus.Message {
+        if call.Signature != "" return busservice.InvalidArguments(call)
+        if !self.accel.Present() {
+            return powerError(call, "NotSupported", "this device has no accelerometer in the screen")
+        }
+        const sender = text.Copy(call.Sender)
+        var index = 0
+        while index < self.orientationClaims.Len() {
+            if self.orientationClaims.At(index) == sender return done(call)
+            index += 1
+        }
+        self.orientationClaims.Append($sender)
+        self.ReadOrientation()
+        done(call)
+    }
+
+    fn releaseOrientation(&self, call dbus.Message) own dbus.Message {
+        if call.Signature != "" return busservice.InvalidArguments(call)
+        self.dropOrientationClaim(text.Copy(call.Sender))
+        done(call)
     }
 
     fn setGpuMux(&self, call dbus.Message, mode String) own dbus.Message {

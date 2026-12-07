@@ -187,6 +187,10 @@ fn start(root String, state String, form String) own Service {
         lidClosed = false
         hinge = power.FindHinge(root)
         hingeAngle = -1.0
+        tabletMode = false
+        accel = power.FindAccelerometer(root)
+        orientation = "undefined"
+        orientationClaims = texts.NewList()
         jackIn = false
         onBattery = false
         batteryAware = true
@@ -230,6 +234,10 @@ fn serve(&daemon Service) void {
         settled = 0
         attached = 0
         hinge = 0
+        orientation = 0
+    }
+    if daemon.accel.Present() {
+        note("accelerometer: " + daemon.accel.Directory)
     }
     const hingeEvery = daemon.HingeInterval()
     if hingeEvery > 0 {
@@ -347,6 +355,17 @@ fn runDue(&daemon Service, &times schedule, now u64) void {
     if due(times.save, now) {
         daemon.Save()
         times.save = now + 600000000
+    }
+    const turning = daemon.OrientationInterval()
+    if turning == 0 {
+        times.orientation = 0
+    }
+    if turning > 0 && times.orientation == 0 {
+        times.orientation = now
+    }
+    if due(times.orientation, now) {
+        daemon.ReadOrientation()
+        times.orientation = now + turning
     }
     if due(times.hinge, now) {
         daemon.ReadHinge()

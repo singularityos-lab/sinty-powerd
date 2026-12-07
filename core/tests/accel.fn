@@ -1,0 +1,57 @@
+package sinty.power
+
+import sysfiles
+
+fn pull(x f64, y f64, z f64) Gravity {
+    Gravity {
+        X = x
+        Y = y
+        Z = z
+        Valid = true
+    }
+}
+
+test "the edge that points up follows gravity" {
+    expect(OrientationOf("normal", pull(0.0, -9.8, 0.0)) == "normal")
+    expect(OrientationOf("normal", pull(0.0, 9.8, 0.0)) == "bottom-up")
+    expect(OrientationOf("normal", pull(9.8, 0.0, 0.0)) == "left-up")
+    expect(OrientationOf("normal", pull(-9.8, 0.0, 0.0)) == "right-up")
+    expect(OrientationOf("left-up", pull(0.5, 0.2, 9.8)) == "left-up")
+    expect(OrientationOf("right-up", pull(6.9, 6.9, 0.0)) == "right-up")
+    expect(OrientationOf("bottom-up", pull(0.0, 0.0, 0.0)) == "bottom-up")
+    var broken = pull(9.8, 0.0, 0.0)
+    broken.Valid = false
+    expect(OrientationOf("normal", broken) == "normal")
+}
+
+test "the mount matrix turns the sensor into the panel" {
+    const swapped = MountMatrix("0, 1, 0; -1, 0, 0; 0, 0, 1")
+    const turned = Mounted(swapped, 9.8, 0.0, 0.0)
+    expect(turned.X == 0.0 && turned.Y == -9.8 && turned.Z == 0.0)
+    const plain = MountMatrix("")
+    expect(Mounted(plain, 1.0, 2.0, 3.0).Y == 2.0)
+    expect(Mounted(MountMatrix("1, 0; 0, 1"), 1.0, 2.0, 3.0).Z == 3.0)
+}
+
+test "the screen accelerometer is found and the base one skipped" {
+    const scratch = configured("TMPDIR")
+    if scratch == "" {
+        fail("TMPDIR is not set")
+        return
+    }
+    const root = scratch + "/accel-root"
+    const devices = root + "/sys/bus/iio/devices"
+    discard sysfiles.MakeDirectories(devices + "/iio:device0")
+    discard sysfiles.MakeDirectories(devices + "/iio:device1")
+    discard sysfiles.Put(devices + "/iio:device0/label", "accel-base\n")
+    discard sysfiles.Put(devices + "/iio:device0/in_accel_x_raw", "100\n")
+    discard sysfiles.Put(devices + "/iio:device1/in_accel_x_raw", "0\n")
+    discard sysfiles.Put(devices + "/iio:device1/in_accel_y_raw", "-980\n")
+    discard sysfiles.Put(devices + "/iio:device1/in_accel_z_raw", "0\n")
+    discard sysfiles.Put(devices + "/iio:device1/in_accel_scale", "0.01\n")
+    discard sysfiles.Put(devices + "/iio:device1/mount_matrix", "-1, 0, 0; 0, -1, 0; 0, 0, 1\n")
+    const sensor = FindAccelerometer(root)
+    expect(sensor.Present())
+    expect(OrientationOf("normal", sensor.Read()) == "bottom-up")
+    expect(!FindAccelerometer(scratch + "/nothing").Present())
+}
