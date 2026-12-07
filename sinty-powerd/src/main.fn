@@ -185,6 +185,8 @@ fn start(root String, state String, form String) own Service {
         settings = power.NoSettings()
         lidPresent = false
         lidClosed = false
+        hinge = power.FindHinge(root)
+        hingeAngle = -1.0
         jackIn = false
         onBattery = false
         batteryAware = true
@@ -227,6 +229,13 @@ fn serve(&daemon Service) void {
         save = now + 600000000
         settled = 0
         attached = 0
+        hinge = 0
+    }
+    const hingeEvery = daemon.HingeInterval()
+    if hingeEvery > 0 {
+        note("hinge sensor: " + daemon.hinge.Directory)
+        daemon.ReadHinge()
+        times.hinge = now + hingeEvery
     }
     daemon.ThermalStep()
     const trip = daemon.guard.Watch()
@@ -338,6 +347,10 @@ fn runDue(&daemon Service, &times schedule, now u64) void {
     if due(times.save, now) {
         daemon.Save()
         times.save = now + 600000000
+    }
+    if due(times.hinge, now) {
+        daemon.ReadHinge()
+        times.hinge = now + daemon.HingeInterval()
     }
     if due(daemon.diagnoseUntil, now) {
         daemon.finishDiagnose()

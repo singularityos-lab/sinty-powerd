@@ -1,0 +1,64 @@
+package sinty.power
+
+import std.parse
+import sysfiles
+
+// The hinge angle sensor of the industrial I/O subsystem, between the
+// two halves of a foldable or a convertible.
+struct Hinge {
+    // Holds the directory of the sensor, or "" when the device has none.
+    Directory String
+
+    // Tells whether the device has a hinge sensor.
+    fn Present(self) bool {
+        self.Directory != ""
+    }
+
+    // Reads the angle in degrees, 0 folded shut and 180 flat; -1 when
+    // the sensor cannot be read.
+    fn Angle(self) f64 {
+        if self.Directory == "" return -1.0
+        HingeDegrees(rawOf(self.Directory), scaleOf(self.Directory))
+    }
+}
+
+// Finds the hinge sensor of the sysfs tree under `root`.
+fn FindHinge(root String) Hinge {
+    const base = root + "/sys/bus/iio/devices"
+    const devices = sysfiles.ChildrenWith(base, "iio:device")
+    var index = 0
+    while index < devices.Len() {
+        const directory = base + "/" + devices.At(index)
+        index += 1
+        if sysfiles.Trimmed(directory + "/name") != "hinge" continue
+        if rawOf(directory) == "" continue
+        return Hinge { Directory = directory }
+    }
+    Hinge { Directory = "" }
+}
+
+// Turns a raw reading and its scale, as the kernel writes them, into
+// degrees; -1 when the reading is not a number. A scale that is missing
+// or not positive counts as 1.
+fn HingeDegrees(raw String, scale String) f64 {
+    const reading = parse.F64(raw) else {
+        return -1.0
+    }
+    const factor = parse.F64(scale) else {
+        return reading
+    }
+    if factor <= 0.0 return reading
+    reading * factor
+}
+
+fn rawOf(directory String) String {
+    const first = sysfiles.Trimmed(directory + "/in_angl0_raw")
+    if first != "" return first
+    sysfiles.Trimmed(directory + "/in_angl_raw")
+}
+
+fn scaleOf(directory String) String {
+    const first = sysfiles.Trimmed(directory + "/in_angl0_scale")
+    if first != "" return first
+    sysfiles.Trimmed(directory + "/in_angl_scale")
+}

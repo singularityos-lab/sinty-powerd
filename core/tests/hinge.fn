@@ -1,0 +1,33 @@
+package sinty.power
+
+import sysfiles
+
+test "a hinge reading is scaled into degrees" {
+    expect(HingeDegrees("90", "") == 90.0)
+    expect(HingeDegrees("9000", "0.01") == 90.0)
+    expect(HingeDegrees("175", "0") == 175.0)
+    expect(HingeDegrees("", "1") == -1.0)
+    expect(HingeDegrees("open", "1") == -1.0)
+}
+
+test "the hinge sensor is found by its name among the devices" {
+    const scratch = configured("TMPDIR")
+    if scratch == "" {
+        fail("TMPDIR is not set")
+        return
+    }
+    const root = scratch + "/hinge-root"
+    const devices = root + "/sys/bus/iio/devices"
+    discard sysfiles.MakeDirectories(devices + "/iio:device0")
+    discard sysfiles.MakeDirectories(devices + "/iio:device1")
+    discard sysfiles.Put(devices + "/iio:device0/name", "accel_3d\n")
+    discard sysfiles.Put(devices + "/iio:device0/in_angl0_raw", "1\n")
+    discard sysfiles.Put(devices + "/iio:device1/name", "hinge\n")
+    discard sysfiles.Put(devices + "/iio:device1/in_angl0_raw", "12000\n")
+    discard sysfiles.Put(devices + "/iio:device1/in_angl_scale", "0.01\n")
+    const hinge = FindHinge(root)
+    expect(hinge.Present())
+    expect(hinge.Angle() == 120.0)
+    expect(!FindHinge(scratch + "/no-such-root").Present())
+    expect(FindHinge(scratch + "/no-such-root").Angle() == -1.0)
+}

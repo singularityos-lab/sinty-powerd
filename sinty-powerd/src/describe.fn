@@ -216,6 +216,7 @@ fn describePower() String {
     out.Emitting("Reasons", "aas", "read", "true")
     out.Emitting("Energy", "a{sd}", "read", "false")
     out.Emitting("Form", "s", "read", "true")
+    out.Emitting("HingeAngle", "d", "read", "true")
     out.Emitting("Streaming", "b", "read", "true")
     out.Emitting("Encoder", "s", "read", "true")
     out.Emitting("Radio", "a{sb}", "read", "true")

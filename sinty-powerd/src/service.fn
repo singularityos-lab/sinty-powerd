@@ -77,6 +77,8 @@ struct Service {
     settings power.Settings
     lidPresent bool
     lidClosed bool
+    hinge power.Hinge
+    hingeAngle f64
     jackIn bool
     onBattery bool
     batteryAware bool
@@ -306,6 +308,7 @@ struct Service {
         }
         out.Shaped("Energy", energy)
         out.Text("Form", self.form)
+        out.Real("HingeAngle", self.hingeAngle)
         out.Flag("Streaming", self.streaming)
         out.Text("Encoder", self.encoder)
         var radio = busservice.NewShape("a{sb}")
