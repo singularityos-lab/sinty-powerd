@@ -391,12 +391,15 @@ struct Service {
     }
 
     fn tellDevice(&self, before power.Device, after power.Device) void {
-        const values = deviceValues(after)
-        const changed = values.Differing(deviceValues(before))
-        if changed == "" return
-        const told = values.Only(changed)
-        const path = devicePath(after.ID)
-        self.bus.Announce(busservice.ChangedSignal(path, deviceInterface(), told))
+        self.tellChanges(after.ID, deviceChanges(before, after))
+    }
+
+    // Tells the bus the new values of a device, unless none changed.
+    fn tellChanges(&self, id String, told Option<busservice.Values>) void {
+        match told {
+            Some(values): self.bus.Announce(busservice.ChangedSignal(devicePath(id), deviceInterface(), values))
+            None: {}
+        }
     }
 
     // Reads the supplies again and tells the bus what changed.
@@ -448,7 +451,8 @@ struct Service {
         self.supplies = found
         const policy = self.policy
         const display = power.Display(&self.supplies, policy, now)
-        self.tellDevice(self.display, display)
+        const told = deviceChanges(self.display, display)
+        self.tellChanges(display.ID, told)
         const percentage = display.Percentage
         self.display = display
         self.govern(power.OnBattery(&self.supplies), percentage)
@@ -771,4 +775,12 @@ fn flagOf($value Option<json.Value>) bool {
             }
         }
     }
+}
+
+// Returns the values of a device that differ from the ones it had.
+fn deviceChanges(before power.Device, after power.Device) Option<busservice.Values> {
+    const values = deviceValues(after)
+    const changed = values.Differing(deviceValues(before))
+    if changed == "" return .None
+    .Some(values.Only(changed))
 }
