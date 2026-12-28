@@ -478,9 +478,11 @@ fn peripheral(name String, attrs supplyAttrs) Device {
     device
 }
 
-fn seconds(hours f64) i64 {
+/// The seconds in some hours, or 0 when they are longer than most: near the end of a charge the rate is almost nothing.
+fn seconds(hours f64, most f64) i64 {
+    if hours > most return 0
     const time = reals.Whole(reals.Rounded(hours * 3600.0))
-    if time > 0 && time < 864000 return time
+    if time > 0 return time
     0
 }
 
@@ -489,10 +491,10 @@ fn estimate(&device Device) void {
     device.TimeToFull = 0
     if device.EnergyRate < 0.01 return
     if device.State == StateDischarging() {
-        device.TimeToEmpty = seconds(device.Energy / device.EnergyRate)
+        device.TimeToEmpty = seconds(device.Energy / device.EnergyRate, 240.0)
     }
     if device.State == StateCharging() {
-        device.TimeToFull = seconds((device.EnergyFull - device.Energy) / device.EnergyRate)
+        device.TimeToFull = seconds((device.EnergyFull - device.Energy) / device.EnergyRate, 20.0)
     }
 }
 
