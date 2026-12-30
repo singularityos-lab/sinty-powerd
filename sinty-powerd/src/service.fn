@@ -781,6 +781,6 @@ fn flagOf($value Option<json.Value>) bool {
 fn deviceChanges(before power.Device, after power.Device) Option<busservice.Values> {
     const values = deviceValues(after)
     const changed = values.Differing(deviceValues(before))
-    if changed == "" return .None
+    if without(changed, "UpdateTime") == "" return .None
     .Some(values.Only(changed))
 }

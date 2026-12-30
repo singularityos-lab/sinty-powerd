@@ -1,0 +1,64 @@
+package sinty.power
+
+import std.text
+import sysfiles
+import texts
+
+// What the kernel last said of every supply. Some firmware announces a
+// battery each time it is read, so an event that says nothing new must
+// not lead to another reading.
+struct SupplyEvents {
+    seen sysfiles.Settings
+
+    // Reports whether an event says something its supply did not say
+    // before. The charge, the voltage and the power move all the time
+    // and are read on their own schedule.
+    fn Changed(&self, properties String) bool {
+        const name = propertyOf(properties, "POWER_SUPPLY_NAME")
+        const kind = propertyOf(properties, "ACTION")
+        if name == "" || kind != "change" {
+            if name != "" {
+                self.seen.Set(name, "")
+            }
+            return true
+        }
+        const now = stableProperties(properties)
+        if self.seen.Get(name) == now return false
+        self.seen.Set(name, now)
+        true
+    }
+}
+
+// Starts with nothing heard.
+fn NewSupplyEvents() SupplyEvents {
+    SupplyEvents { seen = sysfiles.NoSettings() }
+}
+
+fn propertyOf(properties String, name String) String {
+    const lines = texts.Split(properties, 10)
+    var index = 0
+    while index < lines.Len() {
+        const halves = texts.Cut(lines.At(index), "=")
+        index += 1
+        if halves.Before == name return text.Copy(halves.After)
+    }
+    ""
+}
+
+fn stableProperties(properties String) String {
+    var out = ""
+    const lines = texts.Split(properties, 10)
+    var index = 0
+    while index < lines.Len() {
+        const line = lines.At(index)
+        index += 1
+        if !text.StartsWith(line, "POWER_SUPPLY_") || movingProperty(texts.Cut(line, "=").Before) continue
+        out += line + "\n"
+    }
+    out
+}
+
+fn movingProperty(name String) bool {
+    const moving = texts.Fields("ENERGY_NOW CHARGE_NOW CHARGE_COUNTER POWER_NOW POWER_AVG CURRENT_NOW CURRENT_AVG VOLTAGE_NOW VOLTAGE_AVG VOLTAGE_OCV TEMP TEMP_AMBIENT TIME_TO_EMPTY_NOW TIME_TO_EMPTY_AVG TIME_TO_FULL_NOW TIME_TO_FULL_AVG")
+    moving.Contains(texts.Slice(name, 13, text.ByteLen(name)))
+}

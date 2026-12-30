@@ -61,9 +61,8 @@ struct Histories {
     fn add(&self, id String, kind String, time u64, value f64, state u32) void {
         const key = id + texts.FromCode(31) + kind
         const held = self.series.get(key)
-        const lines = texts.Split(held, 10)
         if held != "" {
-            const last = texts.Fields(lines.At(lines.Len() - 1))
+            const last = texts.Fields(lastLine(held))
             const same = realOf(last.At(1)) == value && last.At(2) == format.U32(state)
             if same return
         }
@@ -72,8 +71,8 @@ struct Histories {
             next += "\n"
         }
         next += format.U64(time) + " " + format.F64(value) + " " + format.U32(state)
-        if lines.Len() >= 4096 && held != "" {
-            next = texts.Slice(next, text.ByteLen(lines.At(0)) + 1, text.ByteLen(next))
+        if held != "" && breaksOf(held) >= 4095 {
+            next = texts.Slice(next, breakFrom(next, 0) + 1, text.ByteLen(next))
         }
         self.series.put(key, next)
         if !self.dirty.Contains(id) {
@@ -178,6 +177,37 @@ struct Histories {
         }
         sysfiles.WriteAtomic(self.path(id), out, 420)
     }
+}
+
+// Returns the last line of a text, without taking the others apart.
+fn lastLine(held String) String {
+    const end = text.ByteLen(held)
+    var start = end
+    while start > 0 && texts.ByteAt(held, start - 1) != 10 {
+        start -= 1
+    }
+    texts.Slice(held, start, end)
+}
+
+// Returns where the first line break from a position on is, or the
+// length of the text.
+fn breakFrom(held String, from u64) u64 {
+    const end = text.ByteLen(held)
+    var at u64 = from
+    while at < end && texts.ByteAt(held, at) != 10 {
+        at += 1
+    }
+    at
+}
+
+fn breaksOf(held String) i32 {
+    var count = 0
+    var at = breakFrom(held, 0)
+    while at < text.ByteLen(held) {
+        count += 1
+        at = breakFrom(held, at + 1)
+    }
+    count
 }
 
 fn reversed(lines texts.List) texts.List {

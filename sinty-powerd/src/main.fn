@@ -254,6 +254,7 @@ fn serve(&daemon Service) void {
     if first > 0 {
         times.thermal = now + first
     }
+    var supplies = power.NewSupplyEvents()
     var running = true
     while running {
         now = linux.MonotonicMicroseconds()
@@ -271,7 +272,7 @@ fn serve(&daemon Service) void {
             daemon.handle($message)
         }
         if wake.Token == 16 {
-            noteDevices(events, &times, now)
+            noteDevices(events, &supplies, &times, now)
         }
         if wake.Token == 17 && daemon.guard.Crossed() && times.thermal == 0 {
             times.thermal = now
@@ -301,14 +302,24 @@ fn watchDevices(&daemon Service) Option<linux.DeviceWatch> {
 }
 
 // Notes which jobs the device events call for.
-fn noteDevices(watching Option<linux.DeviceWatch>, &times schedule, now u64) void {
+fn noteDevices(
+    watching Option<linux.DeviceWatch>,
+    &supplies power.SupplyEvents,
+    &times schedule,
+    now u64
+) void {
     match watching {
         None: {}
-        Some(events): noteEvents(events, &times, now)
+        Some(events): noteEvents(events, &supplies, &times, now)
     }
 }
 
-fn noteEvents(events linux.DeviceWatch, &times schedule, now u64) void {
+fn noteEvents(
+    events linux.DeviceWatch,
+    &supplies power.SupplyEvents,
+    &times schedule,
+    now u64
+) void {
     var reading = true
     while reading {
         const event = events.Next()
@@ -316,7 +327,8 @@ fn noteEvents(events linux.DeviceWatch, &times schedule, now u64) void {
         if !reading continue
         const lines = "\n" + event.Properties
         const supply = text.Contains(lines, "\nSUBSYSTEM=power_supply\n")
-        if (supply || event.Lost) && times.settled == 0 {
+        const news = supply && supplies.Changed(event.Properties)
+        if (news || event.Lost) && times.settled == 0 {
             times.settled = now + 200000
         }
         const added = !supply && text.Contains(lines, "\nACTION=add\n")

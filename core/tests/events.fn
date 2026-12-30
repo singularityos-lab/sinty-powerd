@@ -1,0 +1,45 @@
+package sinty.power
+
+import texts
+
+fn batteryEvent(kind String, status String, charge String) String {
+    "ACTION=" + kind + "\nSUBSYSTEM=power_supply\nPOWER_SUPPLY_NAME=BAT0\nPOWER_SUPPLY_STATUS=" + status +
+        "\nPOWER_SUPPLY_CAPACITY=26\nPOWER_SUPPLY_ENERGY_NOW=" + charge + "\nPOWER_SUPPLY_VOLTAGE_NOW=" + charge + "\nSEQNUM=" + charge
+}
+
+test "an event that says nothing new does not ask for a reading" {
+    var events = NewSupplyEvents()
+    expect(events.Changed(batteryEvent("change", "Charging", "100")))
+    expect(!events.Changed(batteryEvent("change", "Charging", "101")))
+    expect(!events.Changed(batteryEvent("change", "Charging", "102")))
+    expect(events.Changed(batteryEvent("change", "Discharging", "102")))
+    expect(events.Changed(batteryEvent("remove", "Discharging", "102")))
+    expect(events.Changed(batteryEvent("change", "Discharging", "102")))
+    expect(!events.Changed(batteryEvent("change", "Discharging", "103")))
+}
+
+test "a history keeps its last samples and skips repeated ones" {
+    var book = OpenHistories("/nonexistent")
+    var device = baseDevice("BAT0")
+    device.ID = "battery_BAT0"
+    device.State = 1
+    var step = 0
+    while step < 5000 {
+        const now = u64.From(step) else {
+            fail("a time does not fit")
+            return
+        }
+        device.Percentage = 10.0
+        if step % 2 == 0 {
+            device.Percentage = 20.0
+        }
+        book.Record(device, now)
+        book.Record(device, now)
+        step += 1
+    }
+    const kept = book.Get("battery_BAT0", "charge", 0, 0, 5000)
+    expect(kept.Len() == 4096)
+    expect(texts.Fields(kept.At(0)).At(0) == "4999")
+    expect(texts.Fields(kept.At(4095)).At(0) == "904")
+    expect(book.Get("battery_BAT0", "rate", 0, 0, 5000).Len() == 1)
+}
